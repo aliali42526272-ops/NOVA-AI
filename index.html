@@ -676,6 +676,10 @@
     .data-chart{margin-top:10px;}
     .data-stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
     .data-stat{font-size:0.64rem;font-weight:800;color:#bfe3ff;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.24);border-radius:999px;padding:3px 9px;}
+    .think-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;font-size:0.76rem;font-weight:800;border-radius:999px;transition:transform .16s ease,background .2s ease,color .2s ease,box-shadow .2s ease;}
+    .think-btn.on{color:#08101c;background:linear-gradient(135deg,#bfe9ff,#7dd3fc);border-color:transparent;box-shadow:0 0 18px rgba(125,211,252,.55);}
+    .think-btn.on svg{stroke:#08101c;}
+    .think-btn:active{transform:scale(.97);}
     .persona-bar{display:flex;gap:6px;overflow-x:auto;padding:0 2px 8px;scrollbar-width:none;-ms-overflow-style:none;}
     .persona-bar::-webkit-scrollbar{display:none;}
     .persona-chip{flex:0 0 auto;padding:6px 13px;border-radius:999px;border:1px solid var(--border,rgba(255,255,255,.12));background:rgba(255,255,255,.045);color:var(--muted,#9eb0c4);font-family:inherit;font-size:0.71rem;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .16s ease,background .16s ease,color .16s ease,border-color .16s ease;}
@@ -2020,6 +2024,10 @@
                 <span id="modeLabelText">سريع</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
+              <button id="thinkToggleBtn" class="glass-btn think-btn" type="button" aria-pressed="false" title="وضع التفكير: يخطّط قبل الرد ويستخدم الموديل الأقوى">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-1 5.8V15a3 3 0 0 0 3 3h1v3"/><path d="M15 3a3 3 0 0 1 3 3 3 3 0 0 1 1 5.8V15a3 3 0 0 1-3 3h-1v3"/><path d="M12 3v18"/></svg>
+                <span>تفكير</span>
+              </button>
             </div>
 
             <div style="display:flex;align-items:center;gap:6px;">
@@ -2066,7 +2074,7 @@
     // ===== v3.2: server-side proxy + Gemini native keys =====
     const NOVA_PROXY_ENDPOINT = "/api/chat";
     const NOVA_GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-    const NOVA_PROXY_MODEL = "gemini-3.5-flash";
+    const NOVA_PROXY_MODEL = "gemini-3.5-flash-lite";
     // Built-in Gemini key, XOR+base64 so it is not plain text in the page source.
     const NOVA_K = (function () {
       try {
@@ -2076,7 +2084,7 @@
         return out;
       } catch (_) { return ""; }
     })();
-    const NOVA_GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.8-flash", "gemini-flash-latest", "gemini-3.1-pro-preview"];
+    const NOVA_GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.6-flash", "gemini-flash-latest"];
     const NOVA_MODELS = {
       v1: {
         id: "v1",
@@ -3034,7 +3042,10 @@
     let novaForcedModel = "";
     function novaModel() { return novaForcedModel || (workspace.settings.model || "").trim() || NOTRACK_PRIMARY_MODEL; }
     function novaModelChain() {
-      const base = (workspace.settings.model || "").trim() || NOVA_PROXY_MODEL;
+      let base = (workspace.settings.model || "").trim() || NOVA_PROXY_MODEL;
+      if (novaEndpoint() === NOVA_GEMINI_ENDPOINT && workspace.settings && workspace.settings.novaQuality === true) {
+        base = "gemini-3.5-flash";
+      }
       const ep = novaEndpoint();
       if (ep !== NOVA_GEMINI_ENDPOINT) return [base];
       const chain = [base];
@@ -3170,21 +3181,32 @@
       for (let i = 0; i < chain.length; i++) {
         novaForcedModel = chain[i];
         try {
-          return await notrackRequestOnce(msgs, mCfg, useStream, onDelta, timeoutMs);
+          // first model gets a short head start; a slow starter is swapped for the fast one
+          const headStart = useStream ? (i === 0 ? ((workspace.settings && workspace.settings.deepReasoning === true) ? 35000 : 9000) : 25000) : 0;
+          return await notrackRequestOnce(msgs, mCfg, useStream, onDelta, timeoutMs, headStart);
         } catch (e) {
           lastErr = e;
           const s = Number(e && e.novaStatus);
-          if (s !== 503 && s !== 429 && s !== 404) { novaForcedModel = ""; throw e; }
+          const retryable = (s === 503 || s === 429 || s === 404 || (e && e.novaRetry));
+          if (!retryable) { novaForcedModel = ""; throw e; }
         }
       }
       novaForcedModel = "";
       throw lastErr || new Error("كل الموديلات مشغولة دلوقتي");
     }
-    async function notrackRequestOnce(msgs, mCfg, useStream, onDelta, timeoutMs) {
+    async function notrackRequestOnce(msgs, mCfg, useStream, onDelta, timeoutMs, firstTokenMs) {
       activeAbortCtrl = new AbortController();
       const ctrl = activeAbortCtrl;
-      let timedOut = false;
-      const timer = setTimeout(() => { timedOut = true; try { ctrl.abort(); } catch (_) {} }, timeoutMs || 120000);
+      let timedOut = false, slowStart = false, gotFirst = false;
+      const timer = setTimeout(() => { timedOut = true; try { ctrl.abort(); } catch (_) {} }, timeoutMs || 90000);
+      let firstTimer = null;
+      if (useStream && firstTokenMs) {
+        firstTimer = setTimeout(() => {
+          if (gotFirst) return;
+          slowStart = true;
+          try { ctrl.abort(); } catch (_) {}
+        }, firstTokenMs);
+      }
       try {
         const res = await fetch(novaEndpoint(), {
           method: "POST",
@@ -3198,7 +3220,8 @@
               return isFinite(c) && c > 0 ? Math.min(1, Math.max(0.1, c)) : mCfg.temp;
             })(),
             max_tokens: mCfg.maxTokens,
-            stream: !!useStream
+            stream: !!useStream,
+            ...(novaEndpoint() === NOVA_GEMINI_ENDPOINT ? { reasoning_effort: (mCfg.reasoning ? "low" : "none") } : {})
           })
         });
         const balHdr = res.headers.get("x-notrack-balance-usd") || res.headers.get("X-NoTrack-Balance-Usd");
@@ -3237,6 +3260,8 @@
               const j = JSON.parse(chunk);
               const d = j?.choices?.[0]?.delta?.content ?? j?.choices?.[0]?.message?.content ?? "";
               if (d) {
+                gotFirst = true;
+                if (firstTimer) { clearTimeout(firstTimer); firstTimer = null; }
                 acc += d;
                 if (typeof onDelta === "function") onDelta(acc, d);
               }
@@ -3247,10 +3272,16 @@
         if (!acc) throw new Error("رد فارغ");
         return acc;
       } catch (e) {
+        if (slowStart && !gotFirst) {
+          const s = new Error("الموديل اتأخر في أول كلمة");
+          s.novaRetry = true;
+          throw s;
+        }
         if (timedOut) { const t = new Error("انتهت مدة الانتظار"); t.novaTimeout = true; throw t; }
         throw e;
       } finally {
         clearTimeout(timer);
+        if (firstTimer) clearTimeout(firstTimer);
       }
     }
 
@@ -3280,14 +3311,14 @@
       }
 
       let v3plan = "";
-      const wantsPlan = !!mCfg.reasoning && workspace.settings.deepReasoning !== false && !atts.some(a => a.isImage);
+      const wantsPlan = !!mCfg.reasoning && workspace.settings.deepReasoning === true && !atts.some(a => a.isImage);
       if (wantsPlan) {
         try {
           const planMsgs = [
             { role: "system", content: "أنت مخطط داخلي لنموذج ذكاء اصطناعي. اكتب خطة قصيرة من 5 إلى 8 نقاط لحل الطلب التالي بأعلى جودة: الزاوية الأنسب، الخطوات، الأخطاء الشائعة اللي لازم تتجنبها، وشكل الرد النهائي. بدون تنفيذ وبدون مقدمة." },
             { role: "user", content: String(textBody || userText || "").slice(0, 4000) }
           ];
-          v3plan = await notrackRequest(planMsgs, { temp: 0.3, maxTokens: 420 }, false, null, 45000);
+          v3plan = await notrackRequest(planMsgs, { temp: 0.3, maxTokens: 420 }, false, null, 20000);
           if (v3plan && v3plan.length > 20) {
             msgs.splice(msgs.length - 1, 0, { role: "system", content: "خطة داخلية للرد (لا تعرضها للمستخدم، استخدمها بس):\n" + v3plan.slice(0, 1200) });
           }
@@ -3295,7 +3326,7 @@
       }
 
       try {
-        return await notrackRequest(msgs, mCfg, true, onDelta, 120000);
+        return await notrackRequest(msgs, mCfg, true, onDelta, 90000);
       } catch (err) {
         if (err && (err.name === "AbortError" || err.novaFatal || err.novaTimeout)) throw err;
         // one silent retry with plain JSON before showing the user an error
@@ -3390,7 +3421,7 @@
         }
         else aiMsg.text = /(من|مين)\s*(صنعك|طورك|انشاك|مطورك)/.test(text)
           ? "صنعني علي أحمد (**Ali Ahmed**) مطور قناة **TEAM BRAZIL**."
-          : `**nova Ai:** تم استلام سؤالك محلياً (تعذر الاتصال بالخادم مؤقتاً: \`${e.message}\`).`;
+          : `**nova Ai:** الموديل ما ردّش في الوقت المناسب (\`${e.message}\`). جرّب تبعتها تاني، أو اختار نموذج أسرع من فوق.`;
       } finally {
         isBusy = false;
         document.body.classList.remove("ai-thinking"); activeAbortCtrl=null; const lst2=document.getElementById("liveStatusText"); if(lst2) lst2.textContent=(NOVA_MODELS[activeModelId]||NOVA_MODELS.v2).status;
@@ -4014,6 +4045,18 @@
         sBtn.addEventListener("click", () => { workspace.settings.keySoundEnabled = !workspace.settings.keySoundEnabled; saveWorkspace(); renderHub(); });
         body.appendChild(sBtn);
 
+        const qBtn = document.createElement("button");
+        qBtn.className = "nav-item";
+        qBtn.innerHTML = `<span>جودة أعلى (أبطأ)</span><span class="nav-badge">${workspace.settings.novaQuality === true ? "مفعل" : "متوقف"}</span>`;
+        qBtn.addEventListener("click", () => {
+          workspace.settings.novaQuality = (workspace.settings.novaQuality !== true);
+          workspace.settings.deepReasoning = workspace.settings.novaQuality;
+          saveWorkspace(); renderHub();
+          if (window.novaPaintThinkToggle) window.novaPaintThinkToggle();
+          showToast(workspace.settings.novaQuality ? "بقى يستخدم الموديل الأقوى، الرد هياخد وقت أطول" : "رجع للموديل السريع");
+        });
+        body.appendChild(qBtn);
+
         const tBtn = document.createElement("button");
         tBtn.className = "nav-item";
         tBtn.innerHTML = `<span>صوت الكتابة أثناء الرد</span><span class="nav-badge">${workspace.settings.typeSoundEnabled === false ? "مكتوم" : "مفعل"}</span>`;
@@ -4371,6 +4414,27 @@
     // ===== SPLASH INTRO VIDEO CONTROLLER (GITHUB READY: ./intro.mp4) =====
     const SPLASH_VIDEO_SRC = "./nova-intro.mp4";
     // ===== v3.5: ambient chat background film =====
+    // ===== v4.4: thinking mode toggle right in the composer =====
+    (function initThinkToggle() {
+      const b = document.getElementById("thinkToggleBtn");
+      if (!b) return;
+      function paint() {
+        const on = workspace.settings && workspace.settings.deepReasoning === true;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      b.addEventListener("click", () => {
+        const on = !(workspace.settings && workspace.settings.deepReasoning === true);
+        workspace.settings.deepReasoning = on;
+        workspace.settings.novaQuality = on;
+        saveWorkspace();
+        paint();
+        showToast(on ? "وضع التفكير شغال: يخطّط قبل ما يرد، وأدق بس أبطأ" : "رجع للوضع السريع");
+      });
+      paint();
+      window.novaPaintThinkToggle = paint;
+    })();
+
     // ===== v4.0: quick persona switcher above the composer =====
     (function initPersonaBar() {
       const bar = document.getElementById("personaBar");
