@@ -2344,7 +2344,7 @@ window.novaCopy=function(text){
       <div class="composer-beam">
         <div class="composer-inner">
           <div id="attachmentStrip" class="att-strip hidden"></div>
-          <textarea id="mainInput" rows="1" placeholder="اسأل nova Ai عن أي شيء..."></textarea>
+          <textarea id="mainInput" rows="1" enterkeyhint="send" autocapitalize="sentences" placeholder="اسأل nova Ai عن أي شيء..."></textarea>
 
           <div class="composer-bar">
             <div style="display:flex;align-items:center;gap:6px;">
@@ -2954,6 +2954,33 @@ window.novaCopy=function(text){
       });
     }
 
+    function novaTidyBubble(bub) {
+      // the markdown renderer turns blank lines into <br>s; around a code card
+      // that leaves a big empty gap, and the card already carries its own margin.
+      if (!bub || !bub.querySelectorAll) return;
+      const isBlank = (n) => n && n.nodeType === 3 && !n.textContent.trim();
+      const isBr = (n) => n && n.nodeType === 1 && n.tagName === "BR";
+      [].forEach.call(bub.querySelectorAll(".code-card"), (card) => {
+        let p = card.previousSibling;
+        while (p && (isBr(p) || isBlank(p))) { const prev = p.previousSibling; if (isBr(p)) p.remove(); p = prev; }
+        let n = card.nextSibling;
+        while (n && (isBr(n) || isBlank(n))) { const next = n.nextSibling; if (isBr(n)) n.remove(); n = next; }
+      });
+    }
+
+    function novaDayLabel(d) {
+      const now = new Date();
+      const a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const diff = Math.round((a - b) / 86400000);
+      if (diff === 0) return "اليوم";
+      if (diff === 1) return "أمس";
+      if (diff === 2) return "قبل يومين";
+      const months = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+      const label = d.getDate() + " " + months[d.getMonth()];
+      return d.getFullYear() === now.getFullYear() ? label : label + " " + d.getFullYear();
+    }
+
     function renderMessages() {
       const conv = getActiveConv();
       const box = document.getElementById("chatMessages");
@@ -2961,7 +2988,17 @@ window.novaCopy=function(text){
       if (!conv.messages.length) { hero.classList.remove("hidden"); box.classList.add("hidden"); return; }
       hero.classList.add("hidden"); box.classList.remove("hidden");
       box.innerHTML = "";
+      let novaLastDay = null;
       conv.messages.forEach((m, i) => {
+        const dObj = new Date(m.ts || Date.now());
+        const dayKey = dObj.getFullYear() + "-" + dObj.getMonth() + "-" + dObj.getDate();
+        if (dayKey !== novaLastDay) {
+          novaLastDay = dayKey;
+          const dsep = document.createElement("div");
+          dsep.className = "day-divider";
+          dsep.textContent = novaDayLabel(dObj);
+          box.appendChild(dsep);
+        }
         const row = document.createElement("div");
         row.className = "msg " + (m.role === "user" ? "user" : "ai");
         const bub = document.createElement("div");
@@ -2974,6 +3011,7 @@ window.novaCopy=function(text){
           bub.innerHTML = `<div class="thinking-card"><div class="thinking-head"><span class="thinking-mark">N</span><span class="thinking-label">جاري التفكير وتحليل سؤالك...</span></div><div class="shimmer-bar" style="width:90%"></div><div class="shimmer-bar" style="width:68%"></div><div class="shimmer-bar" style="width:45%"></div></div>`;
         } else {
           bub.innerHTML = formatMarkdown(m.text || "");
+          novaTidyBubble(bub);
           if (m.compare && m.compare.text) {
             const cmp = document.createElement("div");
             cmp.className = "cmp-card";
@@ -2983,6 +3021,7 @@ window.novaCopy=function(text){
             const bodyEl = document.createElement("div");
             bodyEl.className = "cmp-body";
             bodyEl.innerHTML = formatMarkdown(m.compare.text);
+            novaTidyBubble(bodyEl);
             cmp.appendChild(head); cmp.appendChild(bodyEl);
             bub.appendChild(cmp);
           }
@@ -7388,7 +7427,7 @@ html[data-smooth="calm"] .sugg-row .sg{transition:none;}
 
 /* ================= v10.9 layout fixes ================= */
 /* 1. top bar must fit every phone width and every font size (was clipping the left button) */
-@media (max-width:430px){
+@media (max-width:520px){
   .topbar-inner{height:52px !important;padding:0 8px !important;gap:5px !important;overflow:hidden !important;}
   .topbar .icon-round,.topbar .glass-btn{width:32px !important;height:32px !important;min-width:32px !important;flex:0 0 auto !important;}
   .topbar .icon-round svg,.topbar .glass-btn svg{width:17px !important;height:17px !important;}
@@ -7401,7 +7440,7 @@ html[data-smooth="calm"] .sugg-row .sg{transition:none;}
   .composer-bar{padding:0 !important;margin-top:4px !important;gap:5px !important;}
   .composer-bar .icon-round,#sendBtn{width:38px !important;height:38px !important;}
 }
-@media (max-width:350px){
+@media (max-width:370px){
   .topbar-inner{gap:4px !important;padding:0 6px !important;}
   .topbar .icon-round,.topbar .glass-btn{width:29px !important;height:29px !important;min-width:29px !important;}
   .model-switch .model-opt{padding:3px 4px !important;font-size:9px !important;}
@@ -7436,12 +7475,28 @@ body.theme-navy .msg.ai .msg-bubble pre code, body.theme-amoled .msg.ai .msg-bub
 /* 5. time stamp never clipped by the bubble's rounded corner */
 .msg-meta{padding-inline:3px !important;}
 /* 6. persona chips: all five fit on a phone instead of one being cut off */
-@media (max-width:430px){
+@media (max-width:520px){
   .persona-bar{gap:5px !important;}
   .persona-bar button,.persona-bar .persona-chip,.persona-bar [class*=chip]{
-    font-size:10.5px !important;padding:6px 9px !important;min-height:34px !important;flex:0 0 auto !important;
+    font-size:10px !important;padding:5px 8px !important;min-height:32px !important;flex:0 0 auto !important;
   }
+  .persona-bar{overflow-x:auto !important;flex-wrap:nowrap !important;scroll-snap-type:x proximity !important;}
 }
+
+/* ================= v10.11 ================= */
+.day-divider{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin:10px 0 2px;font-size:11px;font-weight:700;color:#8a94a6;
+  font-family:inherit;letter-spacing:0;
+}
+.day-divider::before,.day-divider::after{
+  content:"";height:1px;flex:1;max-width:64px;background:rgba(15,23,42,.09);
+}
+body.theme-navy .day-divider,body.theme-amoled .day-divider{color:#94a3b8;}
+body.theme-navy .day-divider::before,body.theme-navy .day-divider::after,
+body.theme-amoled .day-divider::before,body.theme-amoled .day-divider::after{background:rgba(15,23,42,.09);}
+
+.msg-bubble .code-card{margin:10px 0 !important;}
 </style>
 <script>
 (function(){
