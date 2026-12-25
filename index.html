@@ -3167,7 +3167,7 @@ window.novaCopy=function(text){
           });
           const mdBtn = document.createElement("button");
           mdBtn.type = "button"; mdBtn.className = "msg-act-btn"; mdBtn.title = "نسخ الرد كـ Markdown";
-          mdBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7v10M4 7l3 4 3-4v10"/><path d="M16 17V7l4 5 4-5v10" transform="translate(-4 0)"/></svg><span>MD</span>';
+          mdBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 15.5V8.5l2.6 3.2L11.2 8.5v7"/><path d="M16.4 8.5v7"/><path d="M14.2 13.2l2.2 2.3 2.2-2.3"/></svg><span>MD</span>';
           mdBtn.addEventListener("click", () => {
             if (window.novaCopy) window.novaCopy(m.text || "").then((ok) => showToast(ok ? "تم نسخ الرد كـ Markdown" : "مش قادر أنسخ، حدد النص وانسخه بإيدك"));
           });
@@ -3208,9 +3208,11 @@ window.novaCopy=function(text){
         const msgMeta = document.createElement("div");
         msgMeta.className = "msg-meta";
         const tstamp = new Date(m.ts || Date.now());
-        const hh = String(tstamp.getHours()).padStart(2, "0");
+        const h24 = tstamp.getHours();
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
         const mi = String(tstamp.getMinutes()).padStart(2, "0");
-        msgMeta.innerHTML = '<span>' + hh + ':' + mi + '</span>';
+        const suffix = h24 < 12 ? "ص" : "م";
+        msgMeta.innerHTML = '<span>' + h12 + ':' + mi + ' ' + suffix + '</span>';
         if (m.role === "assistant" && m.streaming) msgMeta.innerHTML += '<span class="stream-dot"></span><span>يكتب…</span>';
         bub.appendChild(msgMeta);
         row.appendChild(bub);
@@ -7383,6 +7385,63 @@ html[data-smooth="calm"] .sugg-row .sg{transition:none;}
 .nova-install-bar span{flex:1 1 auto;line-height:1.5;}
 .nova-install-bar .nib-go{border:0;background:#4f46e5;color:#fff;font:inherit;font-weight:800;font-size:.72rem;padding:6px 13px;border-radius:999px;cursor:pointer;}
 .nova-install-bar .nib-x{border:0;background:transparent;color:#8b90a0;font:inherit;font-size:.9rem;line-height:1;padding:4px 2px;cursor:pointer;}
+
+/* ================= v10.9 layout fixes ================= */
+/* 1. top bar must fit every phone width and every font size (was clipping the left button) */
+@media (max-width:430px){
+  .topbar-inner{height:52px !important;padding:0 8px !important;gap:5px !important;overflow:hidden !important;}
+  .topbar .icon-round,.topbar .glass-btn{width:32px !important;height:32px !important;min-width:32px !important;flex:0 0 auto !important;}
+  .topbar .icon-round svg,.topbar .glass-btn svg{width:17px !important;height:17px !important;}
+  .topbar .token-pill{padding:3px 8px 3px 7px !important;font-size:10px !important;gap:3px !important;flex:0 0 auto !important;overflow:hidden !important;}
+  #exportChatBtn{display:none !important;}
+  .model-switch{padding:2px !important;gap:1px !important;flex:0 1 auto !important;min-width:0 !important;overflow:hidden !important;}
+  .model-switch .model-opt{padding:4px 5px !important;font-size:10px !important;flex:0 1 auto !important;min-width:0 !important;white-space:nowrap !important;}
+  .composer-inner{padding:7px 10px 5px !important;}
+  #mainInput{min-height:32px !important;padding-top:3px !important;padding-bottom:3px !important;}
+  .composer-bar{padding:0 !important;margin-top:4px !important;gap:5px !important;}
+  .composer-bar .icon-round,#sendBtn{width:38px !important;height:38px !important;}
+}
+@media (max-width:350px){
+  .topbar-inner{gap:4px !important;padding:0 6px !important;}
+  .topbar .icon-round,.topbar .glass-btn{width:29px !important;height:29px !important;min-width:29px !important;}
+  .model-switch .model-opt{padding:3px 4px !important;font-size:9px !important;}
+  .topbar .token-pill{padding:3px 5px !important;font-size:9px !important;}
+}
+/* 2. dark themes give the AI bubble a background, so pad it and stop the rounded corners clipping text */
+body.theme-navy .msg.ai .msg-bubble, body.theme-amoled .msg.ai .msg-bubble{
+  padding:13px 15px 9px !important; border-radius:16px !important;
+  background:#ffffff !important;
+  border:1px solid rgba(15,23,42,.09) !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.04) !important;
+  overflow:visible !important;
+  color:#1f2937 !important;
+}
+body.theme-navy .msg.ai .msg-bubble *:not(svg):not(path):not(rect):not(circle):not(polyline):not(line):not(polygon):not(g):not(defs),
+body.theme-amoled .msg.ai .msg-bubble *:not(svg):not(path):not(rect):not(circle):not(polyline):not(line):not(polygon):not(g):not(defs){
+  color:#1f2937 !important;
+}
+body.theme-navy .msg.ai .msg-bubble svg, body.theme-amoled .msg.ai .msg-bubble svg{color:#46566b !important;}
+body.theme-navy .msg.ai .msg-bubble .msg-actions button, body.theme-amoled .msg.ai .msg-bubble .msg-actions button{color:#55637a !important;}
+body.theme-navy .msg.ai .msg-bubble .msg-actions button:hover, body.theme-amoled .msg.ai .msg-bubble .msg-actions button:hover{background:rgba(15,23,42,.06) !important;color:#1f2937 !important;}
+body.theme-navy .msg.ai .msg-bubble .msg-meta, body.theme-amoled .msg.ai .msg-bubble .msg-meta{color:#7c8798 !important;}
+body.theme-navy .msg.ai .msg-bubble code, body.theme-amoled .msg.ai .msg-bubble code{background:#e9edf5 !important;color:#0f172a !important;}
+body.theme-navy .msg.ai .msg-bubble pre, body.theme-amoled .msg.ai .msg-bubble pre{background:#0f1420 !important;}
+body.theme-navy .msg.ai .msg-bubble pre code, body.theme-amoled .msg.ai .msg-bubble pre code{background:transparent !important;color:#e8eef7 !important;}
+/* 3. persona chips row: keep the first and last chip fully visible */
+.persona-bar{padding-inline:2px !important;scrollbar-width:none !important;}
+.persona-bar::-webkit-scrollbar{display:none !important;}
+/* 4. never break Latin words mid-glyph */
+.msg-bubble{overflow-wrap:break-word !important;word-break:normal !important;}
+
+/* 5. time stamp never clipped by the bubble's rounded corner */
+.msg-meta{padding-inline:3px !important;}
+/* 6. persona chips: all five fit on a phone instead of one being cut off */
+@media (max-width:430px){
+  .persona-bar{gap:5px !important;}
+  .persona-bar button,.persona-bar .persona-chip,.persona-bar [class*=chip]{
+    font-size:10.5px !important;padding:6px 9px !important;min-height:34px !important;flex:0 0 auto !important;
+  }
+}
 </style>
 <script>
 (function(){
