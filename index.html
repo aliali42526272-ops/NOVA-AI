@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- nova Ai v3.1 — Nova v3 Max + provider presets (notrack / Gemini / OpenAI / Groq) -->
+<!-- nova Ai v12 — Nova v3 Max + provider presets (notrack / Gemini / OpenAI / Groq) -->
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1998,6 +1998,10 @@ pre,code{max-width:100%;}
 <meta name="apple-mobile-web-app-title" content="nova Ai">
 
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="nova-version" content="v12">
 </head>
 <body>
 <script>
@@ -9497,5 +9501,2046 @@ body.nv11-dark .nv11-l-brand img, body.nv11-dark .nv11-ph-top img, body.nv11-dar
 
 </script>
 
+<!-- ================= nova v12 ================= -->
+<style id="nova-v12">
+/* ============================================================
+   nova v12 — premium layer + new surfaces
+   Scoped: body / .nv12-* / .nv11-* / .topbar / .model-switch
+   ============================================================ */
+
+/* ---------- 1. type + colour system ---------- */
+:root{
+  --v12-font:"IBM Plex Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  --v12-r-xs:10px; --v12-r-sm:12px; --v12-r-md:16px; --v12-r-lg:20px; --v12-r-xl:26px;
+  --v12-s1:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  --v12-s2:0 2px 4px rgba(16,24,40,.04), 0 10px 24px rgba(16,24,40,.08);
+  --v12-s3:0 6px 16px rgba(16,24,40,.08), 0 24px 56px rgba(16,24,40,.12);
+  --v12-ease:cubic-bezier(.22,1,.36,1);
+}
+body{
+  --v12-page:#f5f7fb;
+  --v12-card:#ffffff;
+  --v12-card-2:#fbfcfe;
+  --v12-line:#e7ebf2;
+  --v12-line-soft:#eef1f6;
+  --v12-ink:#101828;
+  --v12-ink-2:#344054;
+  --v12-mut:#667085;
+  --v12-acc:#1a73e8;
+  --v12-acc-soft:#eaf2fe;
+}
+body.nv11-dark{
+  --v12-page:#070b12;
+  --v12-card:#0e1520;
+  --v12-card-2:#121b28;
+  --v12-line:rgba(255,255,255,.09);
+  --v12-line-soft:rgba(255,255,255,.06);
+  --v12-ink:#eaf0f9;
+  --v12-ink-2:#c9d4e3;
+  --v12-mut:#93a1b5;
+  --v12-acc:#8fb8ff;
+  --v12-acc-soft:rgba(66,133,244,.16);
+}
+
+html,body,button,input,textarea,select,.nv12-modal,.nv11-sheet,.nv11-landing{
+  font-family:var(--v12-font) !important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body{ background:var(--v12-page); }
+body.nv11-dark{
+  background:
+    radial-gradient(120% 80% at 50% -20%, rgba(66,133,244,.16), transparent 60%),
+    radial-gradient(80% 60% at 100% 0%, rgba(155,114,203,.13), transparent 60%),
+    #070b12 !important;
+  background-attachment:fixed !important;
+}
+body,.topbar,.composer-inner,.nv12-row,.nv11-card,.glass-btn,.primary-btn,.msg-bubble{
+  transition:background-color .34s ease, color .34s ease, border-color .34s ease, box-shadow .34s ease;
+}
+
+/* headings: real Arabic type scale */
+.nv11-l-title{ font-size:clamp(1.62rem,6.4vw,2.05rem) !important; line-height:1.42 !important; font-weight:700 !important; letter-spacing:0 !important; }
+.nv11-l-sub{ font-size:.95rem !important; line-height:1.95 !important; color:var(--v12-mut) !important; max-width:34ch !important; margin-inline:auto !important; }
+.silver-title{ font-weight:700 !important; letter-spacing:0 !important; }
+h1,h2,h3,h4{ letter-spacing:0 !important; }
+
+/* ---------- 2. top bar: model row gets its own line ---------- */
+.topbar{ box-shadow:0 1px 0 rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.05) !important; }
+body.nv11-dark .topbar{ box-shadow:0 1px 0 rgba(255,255,255,.06), 0 10px 30px rgba(0,0,0,.45) !important; }
+.topbar-inner{ flex-wrap:wrap !important; row-gap:8px !important; padding:8px 12px !important; gap:8px !important; }
+.topbar-inner > div:first-child{ gap:8px !important; min-width:0 !important; }
+.topbar-inner > div:last-child{ gap:6px !important; min-width:0 !important; flex-wrap:nowrap !important; }
+.topbar .glass-btn span{ white-space:nowrap; }
+.nv12-modelrow{
+  order:5; flex:1 0 100%; display:flex; align-items:center; gap:8px; justify-content:space-between;
+  min-width:0;
+}
+.nv12-modelrow .model-switch{
+  flex:1 1 auto; display:flex !important; gap:4px !important; padding:4px !important;
+  border-radius:14px !important; background:var(--v12-page) !important;
+  border:1px solid var(--v12-line) !important; box-shadow:none !important; min-width:0 !important;
+}
+body.nv11-dark .nv12-modelrow .model-switch{ background:rgba(255,255,255,.04) !important; border-color:var(--v12-line) !important; }
+.nv12-modelrow .model-opt{
+  flex:1 1 0 !important; min-width:0 !important; justify-content:center !important;
+  padding:9px 4px !important; font-size:.78rem !important; font-weight:600 !important;
+  border-radius:11px !important; color:var(--v12-mut) !important; min-height:40px;
+  background:transparent !important; box-shadow:none !important;
+}
+.nv12-modelrow .model-opt.active{
+  background:var(--v12-card) !important; color:var(--v12-ink) !important;
+  box-shadow:var(--v12-s1) !important; font-weight:700 !important;
+}
+body.nv11-dark .nv12-modelrow .model-opt.active{ background:#1b2637 !important; color:#eaf0f9 !important; }
+.nv12-modelrow .model-opt .v2-tag,.nv12-modelrow .model-opt .v3-tag{ font-size:.5rem !important; padding:1px 4px !important; }
+.nv12-modelrow .token-pill{
+  flex:0 0 auto !important; padding:5px 9px !important; font-size:.66rem !important;
+  border-radius:11px !important; background:var(--v12-card) !important; border:1px solid var(--v12-line) !important;
+  color:var(--v12-ink-2) !important; box-shadow:none !important;
+}
+.nv12-modelrow .token-timer{ display:none; }
+@media (min-width:820px){
+  .nv12-modelrow{ justify-content:center; }
+  .nv12-modelrow .model-switch{ flex:0 1 440px; }
+}
+@media (max-width:400px){
+  .topbar-inner{ padding:7px 9px !important; gap:6px !important; }
+  .topbar-inner .brand-name{ display:none !important; }
+  .topbar-inner .glass-btn span{ display:none !important; }
+  .topbar-inner .glass-btn{ padding:8px !important; }
+  .nv12-modelrow .model-opt{ font-size:.72rem !important; padding:8px 2px !important; }
+  .nv12-modelrow .model-opt .v2-tag,.nv12-modelrow .model-opt .v3-tag{ display:none !important; }
+}
+
+/* ---------- 3. surfaces: cards, sheets, modals, buttons ---------- */
+.nv11-card{ border-radius:var(--v12-r-md) !important; border:1px solid var(--v12-line) !important; box-shadow:var(--v12-s1) !important; background:var(--v12-card) !important; }
+body.nv11-dark .nv11-card{ background:var(--v12-card-2) !important; }
+.nv11-chip{ border-radius:999px !important; box-shadow:none !important; border:1px solid var(--v12-line) !important; background:var(--v12-card) !important; }
+.glass-btn{ border-radius:12px !important; box-shadow:none !important; }
+.primary-btn{ border-radius:12px !important; box-shadow:var(--v12-s1) !important; }
+.msg-bubble{ border-radius:var(--v12-r-lg) !important; }
+
+.nv12-modal{
+  position:fixed; inset:0; z-index:9500; display:flex; align-items:flex-end; justify-content:center;
+  background:rgba(9,13,20,.42); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  padding:0; animation:nv12Fade .2s ease both;
+}
+.nv12-modal.nv12-hidden{ display:none !important; }
+.nv12-modal-card{
+  width:100%; max-width:560px; max-height:88vh; display:flex; flex-direction:column;
+  background:var(--v12-card); color:var(--v12-ink);
+  border-radius:var(--v12-r-xl) var(--v12-r-xl) 0 0; border:1px solid var(--v12-line);
+  box-shadow:var(--v12-s3); animation:nv12Up .32s var(--v12-ease) both;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+@media (min-width:640px){
+  .nv12-modal{ align-items:center; padding:24px; }
+  .nv12-modal-card{ border-radius:var(--v12-r-xl); max-height:82vh; }
+}
+.nv12-modal-head{ display:flex; align-items:flex-start; gap:10px; padding:16px 18px 10px; border-bottom:1px solid var(--v12-line-soft); }
+.nv12-modal-head h3{ margin:0; font-size:1.02rem; font-weight:700; }
+.nv12-modal-head p{ margin:2px 0 0; font-size:.74rem; color:var(--v12-mut); line-height:1.6; }
+.nv12-modal-body{ padding:14px 16px 18px; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:8px; }
+.nv12-x{ margin-inline-start:auto; flex:0 0 auto; width:34px; height:34px; border-radius:50%; border:1px solid var(--v12-line); background:var(--v12-card-2); color:var(--v12-mut); cursor:pointer; font-size:.95rem; line-height:1; }
+.nv12-x:hover{ background:var(--v12-line-soft); }
+
+.nv12-sec{ font-size:.7rem; font-weight:700; color:var(--v12-mut); margin:14px 4px 6px; letter-spacing:.01em; }
+.nv12-sec:first-child{ margin-top:2px; }
+
+.nv12-row{
+  display:flex; align-items:center; gap:12px; width:100%; min-height:54px;
+  padding:11px 14px; border-radius:var(--v12-r-sm); cursor:pointer; font-family:inherit;
+  background:var(--v12-card); border:1px solid var(--v12-line); color:var(--v12-ink);
+  text-align:start; box-shadow:none;
+}
+.nv12-row:hover{ background:var(--v12-card-2); }
+body.nv11-dark .nv12-row{ background:var(--v12-card-2); }
+body.nv11-dark .nv12-row:hover{ background:#16202f; }
+.nv12-row .lbl{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.nv12-row .lbl b{ font-size:.85rem; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
+.nv12-row .lbl span{ font-size:.71rem; color:var(--v12-mut); line-height:1.55; overflow-wrap:anywhere; }
+.nv12-row .val{ flex:0 0 auto; font-size:.72rem; color:var(--v12-mut); font-weight:600; max-width:40%; text-align:end; overflow-wrap:anywhere; }
+.nv12-row.nv12-col{ flex-direction:column; align-items:stretch; gap:9px; }
+.nv12-row.nv12-col > b{ font-size:.85rem; font-weight:600; }
+
+.nv12-switch{
+  flex:0 0 auto; width:46px; height:27px; border-radius:999px; background:#d6dbe4;
+  position:relative; transition:background .22s ease; display:inline-block;
+}
+.nv12-switch i{ position:absolute; top:3px; inset-inline-start:3px; width:21px; height:21px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(16,24,40,.28); transition:transform .24s var(--v12-ease); }
+.nv12-row[aria-checked="true"] .nv12-switch{ background:linear-gradient(135deg,#4285f4,#7c6cf6); }
+.nv12-row[aria-checked="true"] .nv12-switch i{ transform:translateX(-19px); }
+body.nv11-dark .nv12-switch{ background:#26313f; }
+body.nv11-dark .nv12-row[aria-checked="true"] .nv12-switch{ background:linear-gradient(135deg,#4285f4,#7c6cf6); }
+
+.nv12-seg{ display:flex; gap:4px; padding:4px; border-radius:11px; background:var(--v12-page); border:1px solid var(--v12-line); }
+body.nv11-dark .nv12-seg{ background:rgba(255,255,255,.04); }
+.nv12-seg button{
+  flex:1 1 0; min-width:0; border:0; background:transparent; color:var(--v12-mut);
+  font-family:inherit; font-size:.78rem; font-weight:600; padding:8px 4px; border-radius:8px; cursor:pointer;
+}
+.nv12-seg button.on{ background:var(--v12-card); color:var(--v12-ink); box-shadow:var(--v12-s1); }
+body.nv11-dark .nv12-seg button.on{ background:#1b2637; color:#eaf0f9; }
+
+.nv12-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px;
+  padding:0 18px; border-radius:12px; border:1px solid var(--v12-line); background:var(--v12-card);
+  color:var(--v12-ink); font-family:inherit; font-size:.86rem; font-weight:600; cursor:pointer;
+}
+.nv12-btn.solid{ background:linear-gradient(135deg,#1a73e8,#4f6ef7); border-color:transparent; color:#fff; box-shadow:0 6px 16px rgba(26,115,232,.28); }
+.nv12-btn.ghost{ background:transparent; }
+.nv12-btn:disabled{ opacity:.5; cursor:default; }
+.nv12-btn.block{ width:100%; }
+
+/* ---------- 4. landing: live demo + hero glow ---------- */
+.nv11-l-inner{ position:relative; }
+.nv12-glow{
+  position:absolute; top:44px; left:50%; width:min(560px,120vw); height:230px; transform:translateX(-50%);
+  background:radial-gradient(closest-side, rgba(66,133,244,.20), rgba(155,114,203,.14) 55%, transparent 75%);
+  filter:blur(12px); pointer-events:none; z-index:0;
+  animation:nv12Drift 14s ease-in-out infinite alternate;
+}
+.nv11-l-inner > *:not(.nv12-glow){ position:relative; z-index:1; }
+.nv12-demo{
+  width:100%; max-width:420px; margin:18px 0 4px; padding:14px;
+  border-radius:var(--v12-r-lg); border:1px solid var(--v12-line); background:var(--v12-card);
+  box-shadow:var(--v12-s2); text-align:start;
+}
+body.nv11-dark .nv12-demo{ background:var(--v12-card-2); }
+.nv12-demo-h{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.nv12-demo-h b{ font-size:.84rem; font-weight:700; }
+.nv12-demo-h span{ font-size:.66rem; color:var(--v12-mut); }
+.nv12-demo-in{ display:flex; gap:6px; align-items:center; }
+.nv12-demo-in input{
+  flex:1; min-width:0; height:42px; border-radius:11px; border:1px solid var(--v12-line);
+  background:var(--v12-page); color:var(--v12-ink); padding:0 12px; font-size:.83rem; font-family:inherit; outline:none;
+}
+.nv12-demo-in input:focus{ border-color:var(--v12-acc); box-shadow:0 0 0 3px var(--v12-acc-soft); }
+.nv12-demo-in button{
+  flex:0 0 auto; height:42px; padding:0 16px; border-radius:11px; border:0; cursor:pointer;
+  background:linear-gradient(135deg,#1a73e8,#4f6ef7); color:#fff; font-family:inherit; font-weight:700; font-size:.82rem;
+}
+.nv12-demo-in button:disabled{ opacity:.6; }
+.nv12-demo-out{ margin-top:10px; font-size:.82rem; line-height:1.9; color:var(--v12-ink-2); border-radius:11px; }
+.nv12-demo-out.answer{ padding:11px 12px; background:var(--v12-page); border:1px solid var(--v12-line); }
+body.nv11-dark .nv12-demo-out.answer{ background:rgba(255,255,255,.04); }
+.nv12-demo-foot{ margin-top:9px; font-size:.64rem; color:var(--v12-mut); }
+.nv12-demo-cta{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.nv12-demo-cta button{ flex:1 1 140px; }
+
+/* ---------- 5. templates ---------- */
+.nv12-search{ display:flex; align-items:center; gap:8px; padding:0 12px; height:44px; border-radius:12px; border:1px solid var(--v12-line); background:var(--v12-page); }
+.nv12-search input{ flex:1; min-width:0; border:0; background:transparent; color:var(--v12-ink); font-family:inherit; font-size:.85rem; outline:none; }
+.nv12-tpl{
+  display:flex; align-items:center; gap:10px; width:100%; padding:11px 12px; border-radius:12px;
+  border:1px solid var(--v12-line); background:var(--v12-card); cursor:pointer; font-family:inherit;
+  text-align:start; color:var(--v12-ink); min-height:52px;
+}
+body.nv11-dark .nv12-tpl{ background:var(--v12-card-2); }
+.nv12-tpl:hover{ border-color:var(--v12-acc); }
+.nv12-tpl .tx{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.nv12-tpl b{ font-size:.82rem; font-weight:600; }
+.nv12-tpl span{ font-size:.68rem; color:var(--v12-mut); line-height:1.5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nv12-tpl .go{ flex:0 0 auto; color:var(--v12-acc); font-size:.7rem; font-weight:700; }
+
+/* ---------- 6. study mode ---------- */
+.nv12-drop{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  border:1.5px dashed var(--v12-line); border-radius:var(--v12-r-md); padding:22px 14px; text-align:center;
+  background:var(--v12-page); color:var(--v12-mut); font-size:.8rem; cursor:pointer;
+}
+body.nv11-dark .nv12-drop{ background:rgba(255,255,255,.03); }
+.nv12-drop b{ color:var(--v12-ink); font-size:.86rem; }
+.nv12-shot{ width:100%; max-height:230px; object-fit:contain; border-radius:12px; border:1px solid var(--v12-line); background:#000; }
+.nv12-q{ font-size:.95rem; font-weight:600; line-height:1.8; color:var(--v12-ink); margin:4px 0 10px; }
+.nv12-opt{
+  display:flex; align-items:flex-start; gap:10px; width:100%; padding:12px 13px; margin-bottom:8px;
+  border-radius:12px; border:1px solid var(--v12-line); background:var(--v12-card); cursor:pointer;
+  font-family:inherit; font-size:.84rem; line-height:1.7; color:var(--v12-ink); text-align:start;
+}
+body.nv11-dark .nv12-opt{ background:var(--v12-card-2); }
+.nv12-opt .k{ flex:0 0 auto; width:22px; height:22px; border-radius:50%; background:var(--v12-page); display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; color:var(--v12-mut); }
+.nv12-opt.ok{ border-color:#12b76a; background:rgba(18,183,106,.10); }
+.nv12-opt.ok .k{ background:#12b76a; color:#fff; }
+.nv12-opt.no{ border-color:#f04438; background:rgba(240,68,56,.09); }
+.nv12-opt.no .k{ background:#f04438; color:#fff; }
+.nv12-why{ font-size:.76rem; line-height:1.8; color:var(--v12-mut); padding:10px 12px; border-radius:10px; background:var(--v12-page); border:1px solid var(--v12-line); margin-bottom:10px; }
+body.nv11-dark .nv12-why{ background:rgba(255,255,255,.04); }
+.nv12-prog{ display:flex; align-items:center; gap:8px; font-size:.7rem; color:var(--v12-mut); margin-bottom:6px; }
+.nv12-prog .bar{ flex:1; height:6px; border-radius:99px; background:var(--v12-line); overflow:hidden; }
+.nv12-prog .bar i{ display:block; height:100%; width:0; background:linear-gradient(90deg,#4285f4,#7c6cf6); transition:width .3s var(--v12-ease); }
+.nv12-score{ text-align:center; padding:8px 0 4px; }
+.nv12-score .big{ font-size:2.4rem; font-weight:700; background:linear-gradient(120deg,#1a73e8,#7c6cf6 60%,#d96570); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }
+
+/* ---------- 7. share view ---------- */
+.nv12-share-banner{
+  position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  margin:0 0 12px; padding:11px 13px; border-radius:14px;
+  border:1px solid var(--v12-line); background:var(--v12-card); box-shadow:var(--v12-s2);
+  font-size:.78rem; color:var(--v12-ink-2);
+}
+.nv12-share-banner b{ font-size:.82rem; color:var(--v12-ink); }
+.nv12-share-banner .grow{ flex:1; min-width:120px; }
+.nv12-share-list{ display:flex; flex-direction:column; gap:12px; }
+.nv12-share-msg{ max-width:92%; padding:11px 14px; border-radius:16px; font-size:.88rem; line-height:1.9; overflow-wrap:anywhere; }
+.nv12-share-msg.u{ align-self:flex-start; background:var(--v12-acc-soft); color:var(--v12-ink); border-end-start-radius:6px; }
+.nv12-share-msg.a{ align-self:flex-end; background:var(--v12-card); border:1px solid var(--v12-line); color:var(--v12-ink); border-end-end-radius:6px; }
+
+/* ---------- 8. aliveness ---------- */
+@keyframes nv12Fade{ from{opacity:0} to{opacity:1} }
+@keyframes nv12Up{ from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none} }
+@keyframes nv12In{ from{opacity:0; transform:translateY(10px) scale(.985)} to{opacity:1; transform:none} }
+@keyframes nv12Drift{ from{transform:translateX(-50%) translateY(-6px) scale(1)} to{transform:translateX(-50%) translateY(10px) scale(1.06)} }
+@keyframes nv12Skel{ 0%{background-position:-220px 0} 100%{background-position:220px 0} }
+@keyframes nv12Dots{ 0%,80%,100%{opacity:.25} 40%{opacity:1} }
+
+.nv12-in{ animation:nv12In .44s var(--v12-ease) both; }
+.nv12-skel{ border-radius:8px; height:12px; background:linear-gradient(90deg,var(--v12-line) 25%,var(--v12-line-soft) 37%,var(--v12-line) 63%); background-size:440px 100%; animation:nv12Skel 1.15s linear infinite; margin:7px 0; }
+html{ scroll-behavior:smooth; }
+#chatMessages{ scroll-behavior:smooth; }
+body.nv12-anim .msg{ animation:nv12In .34s var(--v12-ease) both; }
+body.nv12-anim button:not(.nv12-noscale):active{ transform:scale(.972); }
+body.nv12-anim .nv12-row:active, body.nv12-anim .nv12-tpl:active, body.nv12-anim .nv12-opt:active{ transform:scale(.985); }
+body.ai-thinking #liveStatusText::after{ content:""; display:inline-block; width:1.2em; text-align:start; animation:nv12Dots 1.2s infinite; }
+
+.nv12-typing{ display:none; }
+body.ai-thinking .nv12-typing{ display:inline-flex; align-items:center; gap:4px; margin-inline-start:6px; }
+.nv12-typing i{ width:5px; height:5px; border-radius:50%; background:var(--v12-acc); animation:nv12Dots 1.2s infinite; }
+.nv12-typing i:nth-child(2){ animation-delay:.15s } .nv12-typing i:nth-child(3){ animation-delay:.3s }
+
+/* sticky composer */
+@media (max-width:900px){
+  main.workspace > div:last-child{ position:sticky; bottom:0; z-index:18; }
+}
+
+/* confetti */
+#nv12Confetti{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:9600; }
+
+/* speaker button state */
+.nv11-act.on{ background:var(--v12-acc-soft) !important; color:var(--v12-acc) !important; border-color:transparent !important; }
+
+@media (prefers-reduced-motion: reduce){
+  html, #chatMessages{ scroll-behavior:auto; }
+  *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+  .nv12-glow{ animation:none !important; }
+}
+
+/* ---------- 9. top bar corrections (the v10 skin pins a fixed height) ---------- */
+.topbar-inner{
+  height:auto !important; min-height:56px !important; max-height:none !important;
+  overflow:visible !important; flex-wrap:wrap !important; align-content:center !important;
+  row-gap:6px !important; padding:7px 12px !important;
+}
+.topbar img{ display:block !important; width:26px !important; height:26px !important; border-radius:8px !important; object-fit:cover !important; }
+.topbar .brand-name{ display:inline !important; font-size:.95rem !important; }
+.topbar .glass-btn{ width:auto !important; min-width:34px !important; height:34px !important; padding:0 9px !important; gap:5px !important; }
+.topbar .glass-btn span{ display:inline !important; font-size:.7rem !important; font-weight:600 !important; }
+@media (max-width:430px){
+  .topbar .glass-btn{ padding:0 !important; width:34px !important; min-width:34px !important; }
+  .topbar .glass-btn span{ display:none !important; }
+  .topbar .brand-name{ display:none !important; }
+}
+.topbar-inner > div:last-child{ flex-wrap:nowrap !important; }
+.msg-actions{ flex-wrap:wrap !important; gap:6px !important; }
+
+/* ---------- 10. hub panel: scroll properly instead of cutting rows ---------- */
+.hub-panel{ position:relative !important; max-height:calc(100dvh - 132px) !important; }
+.hub-body{
+  max-height:min(58vh,520px) !important; overflow-y:auto !important;
+  overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+  padding-bottom:10px !important; scrollbar-width:thin;
+}
+.hub-body::-webkit-scrollbar{ width:6px; }
+.hub-body::-webkit-scrollbar-thumb{ background:rgba(120,135,155,.35); border-radius:99px; }
+.nv12-morehint{
+  position:absolute; inset-inline-start:50%; transform:translateX(50%); bottom:8px; z-index:4;
+  pointer-events:none; font-size:.64rem; font-weight:600; color:#fff;
+  background:rgba(16,24,40,.72); border-radius:99px; padding:3px 10px;
+  transition:opacity .2s ease; backdrop-filter:blur(4px);
+}
+body.nv11-dark .nv12-morehint{ background:rgba(255,255,255,.18); }
+
+/* hub body children must never be squeezed by the flex container */
+.hub-body > *{ flex:0 0 auto !important; }
+.nv12-row.nv12-col{ min-height:0; }
+.hub-body{ padding-bottom:34px !important; }
+.nv12-morehint{ bottom:14px !important; font-size:.62rem !important; }
+/* keep the decorative hero glow inside the viewport */
+.nv12-glow{ width:min(420px,92vw) !important; left:50% !important; }
+.nv11-l-inner{ overflow-x:clip; }
+
+</style>
+<script>
+/* ===== nova v12 core: utils, speech, motion ===== */
+(function(){
+  'use strict';
+  var V = window.NV12 = window.NV12 || {};
+  var $ = function(id){ return document.getElementById(id); };
+  V.$ = $;
+  V.reduced = function(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+  V.esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  V.toast = function(m){ try{ showToast(m); }catch(e){ try{ window.nv11 && window.nv11.toast(m); }catch(_){} } };
+  V.opt = function(k,d){ try{ return window.nv11.opt(k,d); }catch(e){ return d; } };
+  V.setOpt = function(k,v){ try{ window.nv11.setOpt(k,v); }catch(e){} };
+  V.save = function(){ try{ saveWorkspace(); }catch(e){} };
+  V.workspace = function(){ try{ return workspace; }catch(e){ return null; } };
+  V.haptic = function(ms){ if(V.reduced()) return; try{ if(navigator.vibrate) navigator.vibrate(ms||7); }catch(e){} };
+  V.el = function(tag,cls,html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
+
+  /* ---------- modal ---------- */
+  V.modal = function(title, sub){
+    var wrap = V.el('div','nv12-modal');
+    wrap.innerHTML = '<div class="nv12-modal-card" role="dialog" aria-modal="true">'+
+      '<div class="nv12-modal-head"><div><h3></h3><p></p></div><button type="button" class="nv12-x" aria-label="إغلاق">✕</button></div>'+
+      '<div class="nv12-modal-body"></div></div>';
+    wrap.querySelector('h3').textContent = title || '';
+    wrap.querySelector('p').textContent = sub || '';
+    var body = wrap.querySelector('.nv12-modal-body');
+    function close(){ wrap.remove(); document.documentElement.style.overflow=''; }
+    wrap.querySelector('.nv12-x').addEventListener('click', close);
+    wrap.addEventListener('click', function(e){ if(e.target===wrap) close(); });
+    document.body.appendChild(wrap);
+    document.documentElement.style.overflow='hidden';
+    return { node:wrap, body:body, close:close };
+  };
+
+  /* ---------- confetti (first answer only) ---------- */
+  V.confetti = function(){
+    if(V.reduced()) return;
+    try{
+      if(document.getElementById('nv12Confetti')) return;
+      var c = document.createElement('canvas'); c.id='nv12Confetti';
+      document.body.appendChild(c);
+      var dpr = Math.min(2, window.devicePixelRatio||1);
+      var w = c.width = Math.floor(window.innerWidth*dpr), h = c.height = Math.floor(window.innerHeight*dpr);
+      var ctx = c.getContext('2d');
+      var cols = ['#4285f4','#9b72cb','#d96570','#f49c46','#34a853'];
+      var ps = [];
+      for(var i=0;i<54;i++){
+        ps.push({ x: w*0.5 + (Math.random()-0.5)*w*0.35, y: h*0.42,
+          vx:(Math.random()-0.5)*7*dpr, vy:(Math.random()*-7-2)*dpr,
+          s:(3+Math.random()*5)*dpr, r:Math.random()*6.28, vr:(Math.random()-0.5)*0.3,
+          c:cols[i%cols.length], life:1 });
+      }
+      var start = performance.now();
+      function frame(t){
+        var p = Math.min(1,(t-start)/1300);
+        ctx.clearRect(0,0,w,h);
+        ps.forEach(function(o){
+          o.vy += 0.22*dpr; o.x += o.vx; o.y += o.vy; o.r += o.vr;
+          ctx.save(); ctx.translate(o.x,o.y); ctx.rotate(o.r);
+          ctx.globalAlpha = Math.max(0, 1-p);
+          ctx.fillStyle = o.c; ctx.fillRect(-o.s/2,-o.s/2,o.s,o.s*0.6);
+          ctx.restore();
+        });
+        if(p<1) requestAnimationFrame(frame); else c.remove();
+      }
+      requestAnimationFrame(frame);
+    }catch(e){}
+  };
+
+  /* ---------- speech ---------- */
+  var speakingBtn = null, stopPill = null, warnedVoice = false;
+  function pickVoice(){
+    var syn = window.speechSynthesis; if(!syn) return null;
+    var vs = []; try{ vs = syn.getVoices()||[]; }catch(e){}
+    var saved = V.opt('voice','');
+    if(saved){ for(var i=0;i<vs.length;i++){ if(vs[i].name===saved) return vs[i]; } }
+    var eg=null, any=null;
+    for(var j=0;j<vs.length;j++){
+      var l = String(vs[j].lang||'');
+      if(!eg && /^ar[-_]?eg/i.test(l)) eg = vs[j];
+      if(!any && /^ar/i.test(l)) any = vs[j];
+    }
+    return eg || any || null;
+  }
+  function cleanSpeech(t){
+    return String(t||'')
+      .replace(/```[\s\S]*?```/g,' كود برمجي. ')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')
+      .replace(/[*_`#>|~]/g,' ')
+      .replace(/\s+/g,' ').trim();
+  }
+  function pill(show){
+    if(show){
+      if(stopPill) return;
+      stopPill = V.el('button','nv12-stoppill');
+      stopPill.type='button';
+      stopPill.innerHTML='<span class="dot"></span><span>بيقرأ…</span><b>إيقاف</b>';
+      stopPill.style.cssText='position:fixed;inset-inline-start:50%;transform:translateX(50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:9400;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:#101827;color:#fff;font-family:inherit;font-size:.78rem;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer';
+      stopPill.querySelector('b').style.cssText='color:#8fb8ff;font-weight:700';
+      stopPill.addEventListener('click',function(){ V.stopSpeak(); });
+      document.body.appendChild(stopPill);
+    } else if(stopPill){ stopPill.remove(); stopPill=null; }
+  }
+  function clearState(){
+    if(speakingBtn){
+      speakingBtn.classList.remove('on');
+      var lb = speakingBtn.querySelector('span'); if(lb) lb.textContent='اسمع';
+      speakingBtn = null;
+    }
+    pill(false);
+  }
+  V.stopSpeak = function(){ try{ window.speechSynthesis.cancel(); }catch(e){} clearState(); };
+  V.speak = function(text, btn){
+    var syn = window.speechSynthesis;
+    if(!syn || typeof SpeechSynthesisUtterance === 'undefined'){ V.toast('المتصفح ده مش بيدعم القراءة الصوتية'); return; }
+    if(btn && btn === speakingBtn){ V.stopSpeak(); V.toast('وقفت القراءة'); return; }
+    try{ syn.cancel(); }catch(e){}
+    clearState();
+    var clean = cleanSpeech(text);
+    if(!clean){ V.toast('مفيش نص أقراه في الرد ده'); return; }
+    var u = new SpeechSynthesisUtterance(clean.slice(0,4000));
+    var v = pickVoice();
+    if(v){ u.voice = v; u.lang = v.lang || 'ar-EG'; } else { u.lang = 'ar-EG'; }
+    var rate = 1; try{ rate = parseFloat(V.opt('rate','1'))||1; }catch(e){}
+    u.rate = rate; u.pitch = 1; u.volume = 1;
+    u.onend = clearState; u.onerror = clearState;
+    speakingBtn = btn || null;
+    if(btn){ btn.classList.add('on'); var l=btn.querySelector('span'); if(l) l.textContent='إيقاف'; }
+    pill(true);
+    try{ syn.speak(u); }catch(e){ clearState(); V.toast('مش قادر أشغّل الصوت دلوقتي'); return; }
+    if(!v && !warnedVoice){
+      warnedVoice = true;
+      setTimeout(function(){ if(speakingBtn) V.toast('مفيش صوت عربي على الجهاز، بجرّب الصوت الافتراضي'); }, 700);
+    }
+  };
+  /* the app calls speakText() from its own code paths (auto-read, sheets) */
+  try{ window.speakText = function(text, btn){ V.speak(text, btn); }; }catch(e){}
+  try{
+    var syn0 = window.speechSynthesis;
+    if(syn0 && syn0.addEventListener) syn0.addEventListener('voiceschanged', function(){ /* voices now available */ });
+  }catch(e){}
+
+  /* auto-read toggle helper (the app reads workspace.settings.autoRead) */
+  V.autoRead = function(on){
+    var w = V.workspace(); if(!w) return;
+    w.settings = w.settings || {};
+    w.settings.autoRead = !!on;
+    V.save();
+  };
+
+  /* ---------- misc boot: motion class, ripple-ish press, haptics ---------- */
+  function motionBoot(){
+    if(V.reduced()) return;
+    document.body.classList.add('nv12-anim');
+  }
+  V.stagger = function(root, sel){
+    if(V.reduced()) return;
+    var nodes = (root||document).querySelectorAll(sel);
+    for(var i=0;i<nodes.length && i<14;i++){
+      nodes[i].style.animationDelay = (i*38)+'ms';
+    }
+  };
+  V.boot = function(){
+    motionBoot();
+    document.addEventListener('pointerdown', function(e){
+      var t = e.target && e.target.closest ? e.target.closest('button,.nv12-row,.nv12-tpl,.model-opt,.conv-btn') : null;
+      if(t) V.haptic(6);
+    }, {passive:true});
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', V.boot); else V.boot();
+})();
+
+</script>
+<script>
+/* ===== nova v12: top bar, settings, message speaker ===== */
+(function(){
+  'use strict';
+  var V = window.NV12, $ = V.$;
+
+  /* ---------------- top bar: give the model tabs their own line ---------------- */
+  function reworkTopbar(){
+    var inner = document.querySelector('.topbar-inner');
+    if(!inner || inner.dataset.v12) return;
+    var sw = inner.querySelector('.model-switch');
+    if(!sw) return;
+    var row = document.createElement('div');
+    row.className = 'nv12-modelrow';
+    row.appendChild(sw);
+    var pill = $('v2TokenPill');
+    if(pill) row.appendChild(pill);
+    var status = $('liveStatusPill');
+    if(status) status.style.display = 'none';
+    inner.appendChild(row);
+    inner.dataset.v12 = '1';
+    // keep the tablist honest
+    Array.prototype.forEach.call(sw.querySelectorAll('.model-opt'), function(b){
+      b.setAttribute('aria-selected', b.classList.contains('active') ? 'true' : 'false');
+    });
+  }
+  function watchModel(){
+    var sw = document.querySelector('.model-switch');
+    if(!sw) return;
+    new MutationObserver(function(){
+      Array.prototype.forEach.call(sw.querySelectorAll('.model-opt'), function(b){
+        b.setAttribute('aria-selected', b.classList.contains('active') ? 'true' : 'false');
+      });
+    }).observe(sw, {subtree:true, attributes:true, attributeFilter:['class']});
+  }
+
+  /* ---------------- settings rebuild ---------------- */
+  function W(){ return V.workspace() || {settings:{}}; }
+  function S(){ var w = W(); w.settings = w.settings || {}; return w.settings; }
+
+  function rowToggle(label, sub, checked, onChange){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'nv12-row'; b.setAttribute('role','switch');
+    b.setAttribute('aria-checked', checked ? 'true' : 'false');
+    b.innerHTML = '<span class="lbl"><b>'+V.esc(label)+'</b>'+(sub?'<span>'+V.esc(sub)+'</span>':'')+'</span><span class="nv12-switch"><i></i></span>';
+    b.addEventListener('click', function(){ onChange(!checked); });
+    return b;
+  }
+  function rowSeg(label, options, current, onChange){
+    var d = document.createElement('div');
+    d.className = 'nv12-row nv12-col';
+    var b = document.createElement('b'); b.textContent = label; d.appendChild(b);
+    var seg = document.createElement('div'); seg.className = 'nv12-seg';
+    options.forEach(function(o){
+      var x = document.createElement('button'); x.type='button';
+      x.textContent = o[1];
+      if(String(current) === String(o[0])) x.className = 'on';
+      x.addEventListener('click', function(){ onChange(o[0]); });
+      seg.appendChild(x);
+    });
+    d.appendChild(seg);
+    return d;
+  }
+  function rowAction(label, sub, value, onClick){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'nv12-row';
+    b.innerHTML = '<span class="lbl"><b>'+V.esc(label)+'</b>'+(sub?'<span>'+V.esc(sub)+'</span>':'')+'</span>'+(value?'<span class="val">'+V.esc(value)+'</span>':'');
+    if(onClick) b.addEventListener('click', onClick);
+    return b;
+  }
+  function sec(body, text){
+    var d = document.createElement('div'); d.className='nv12-sec'; d.textContent = text; body.appendChild(d);
+  }
+
+  function pickVoiceSheet(){
+    var syn = window.speechSynthesis;
+    if(!syn){ V.toast('المتصفح مش بيدعم الصوت'); return; }
+    var m = V.modal('صوت القراءة','اختار صوت عربي يناسبك');
+    var voices = (syn.getVoices()||[]).filter(function(v){ return /^ar/i.test(v.lang||''); });
+    var cur = V.opt('voice','');
+    if(!voices.length){
+      m.body.innerHTML = '<div class="nv12-why">مفيش أصوات عربية على الجهاز ده. هقرأ بالصوت الافتراضي، وتقدر تضيف صوت عربي من إعدادات النظام.</div>';
+    }
+    voices.forEach(function(v){
+      var b = document.createElement('button'); b.type='button'; b.className='nv12-row';
+      b.innerHTML = '<span class="lbl"><b>'+V.esc(v.name)+'</b><span>'+V.esc(v.lang||'')+'</span></span>'+(cur===v.name?'<span class="val">مختار</span>':'');
+      b.addEventListener('click', function(){ V.setOpt('voice', v.name); m.close(); V.speak('أهلاً، ده صوت القراءة الجديد', null); });
+      m.body.appendChild(b);
+    });
+    var auto = document.createElement('button'); auto.type='button'; auto.className='nv12-btn ghost block';
+    auto.textContent='رجّع الصوت التلقائي';
+    auto.addEventListener('click', function(){ V.setOpt('voice',''); m.close(); V.toast('رجع للصوت التلقائي'); });
+    m.body.appendChild(auto);
+  }
+
+  function paintSettings(body){
+    var s = S(), w = W();
+    body.innerHTML = '';
+    body.style.display='flex'; body.style.flexDirection='column'; body.style.gap='6px';
+
+    /* account */
+    var u = w.user;
+    sec(body,'الحساب');
+    body.appendChild(rowAction(u && u.name ? ('أهلاً '+u.name) : 'مش داخل بحساب',
+      u && u.isGuest ? 'داخل كضيف، بياناتك محفوظة على الجهاز بس' : 'بياناتك محفوظة في المتصفح على جهازك',
+      u && u.name ? 'تغيير' : 'دخول',
+      function(){ $('workspaceHubPanel').classList.add('hidden'); $('authScreen').classList.remove('hidden-screen'); }));
+
+    /* sound */
+    sec(body,'الصوت والقراءة');
+    body.appendChild(rowToggle('قراءة الردود تلقائياً',
+      'كل رد جديد يتقرأ لوحده. متوقف افتراضياً.', !!s.autoRead,
+      function(v){ V.autoRead(v); if(!v) V.stopSpeak(); paintSettings(body); V.toast(v?'هيقرأ كل رد جديد':'وقف القراءة التلقائية'); }));
+    body.appendChild(rowSeg('سرعة القراءة', [['0.8','بطيء'],['1','عادي'],['1.3','سريع']], V.opt('rate','1'),
+      function(v){ V.setOpt('rate',v); paintSettings(body); V.speak('ده شكل سرعة القراءة', null); }));
+    body.appendChild(rowAction('صوت القراءة', 'أصوات عربية متاحة على الجهاز', V.opt('voice','') ? 'مختار' : 'تلقائي', pickVoiceSheet));
+    body.appendChild(rowToggle('تكتكة الكيبورد', 'صوت خفيف مع كل حرف', s.keySoundEnabled !== false,
+      function(v){ S().keySoundEnabled = v; V.save(); paintSettings(body); }));
+    body.appendChild(rowToggle('صوت الكتابة أثناء الرد', 'نغمات خفيفة والرد بيتكتب', s.typeSoundEnabled !== false,
+      function(v){ S().typeSoundEnabled = v; V.save(); paintSettings(body); }));
+
+    /* look */
+    sec(body,'الشكل');
+    body.appendChild(rowToggle('الوضع الليلي', 'شكل غامق مريح للعين بالليل', V.opt('dark',false) === true,
+      function(v){ V.setOpt('dark', v); try{ window.nv11ApplyTheme(); }catch(e){} paintSettings(body); }));
+    body.appendChild(rowSeg('حجم الخط', [['sm','صغير'],['md','عادي'],['lg','كبير'],['xl','أكبر']], s.fontScale || 'md',
+      function(v){ S().fontScale = v; V.save(); try{ applyNovaLook(); }catch(e){} paintSettings(body); }));
+    body.appendChild(rowSeg('سلاسة الحركة', [['calm','خفيفة'],['normal','متوسطة'],['wow','كاملة']],
+      (window.novaSmooth ? window.novaSmooth() : 'normal'),
+      function(v){ if(window.novaSetSmooth) window.novaSetSmooth(v); paintSettings(body); }));
+    body.appendChild(rowToggle('النجوم المتحركة', 'خلفية نجوم خفيفة ورا الشات', s.particlesEnabled !== false,
+      function(v){ S().particlesEnabled = v; V.save(); paintSettings(body); }));
+
+    /* model + reply */
+    sec(body,'الموديل والرد');
+    body.appendChild(rowToggle('تفكير مزدوج في v3', 'يخطط قبل ما يرد: أدق وأبطأ شوية', s.deepReasoning === true,
+      function(v){ S().deepReasoning = v; V.save(); try{ window.novaPaintThinkToggle && window.novaPaintThinkToggle(); }catch(e){} paintSettings(body); }));
+    body.appendChild(rowToggle('جودة أعلى (أبطأ)', 'يستخدم الموديل الأقوى في كل رد', s.novaQuality === true,
+      function(v){ S().novaQuality = v; S().deepReasoning = v; V.save(); try{ window.novaPaintThinkToggle && window.novaPaintThinkToggle(); }catch(e){} paintSettings(body); }));
+    body.appendChild(rowSeg('أسلوب الرد', [['masri','مصري'],['fusha','فصحى'],['en','English']], V.opt('style','masri'),
+      function(v){ V.setOpt('style', v); paintSettings(body); }));
+    body.appendChild(rowToggle('تصحيح الفرانكو', 'يحوّل العربي المكتوب بحروف إنجليزي قبل الإرسال', V.opt('franco',true) === true,
+      function(v){ V.setOpt('franco', v); paintSettings(body); }));
+    body.appendChild(rowToggle('تصحيح الأخطاء الإملائية', 'تصحيح خفيف قبل الإرسال', V.opt('spell',true) === true,
+      function(v){ V.setOpt('spell', v); paintSettings(body); }));
+    body.appendChild(rowToggle('فلتر المحتوى الضار', 'يرفض الطلبات اللي تضر حد', V.opt('filter',true) === true,
+      function(v){ V.setOpt('filter', v); paintSettings(body); }));
+    body.appendChild(rowToggle('تنبيه المعلومة غير المؤكدة', 'يعلّم الجزء اللي مش متأكد منه', V.opt('uncertain',true) === true,
+      function(v){ V.setOpt('uncertain', v); paintSettings(body); }));
+    body.appendChild(rowToggle('تذكير إن المعلومة بتتغير', 'ينصحك تتأكد من المصدر الرسمي', V.opt('sources',true) === true,
+      function(v){ V.setOpt('sources', v); paintSettings(body); }));
+
+    /* instructions */
+    sec(body,'تعليمات دائمة');
+    var instr = document.createElement('div');
+    instr.className = 'nv12-row nv12-col';
+    instr.innerHTML = '<b>تعليمات لـ Nova</b><span style="font-size:.71rem;color:var(--v12-mut);line-height:1.6">بتتضاف لكل محادثة جديدة</span>';
+    var ta = document.createElement('textarea');
+    ta.className = 'field-input';
+    ta.rows = 3;
+    ta.style.cssText = 'width:100%;font-family:inherit;font-size:.82rem;resize:vertical;border-radius:10px;';
+    ta.placeholder = 'مثال: اكتب بالمصري، اختصر، وحط الخطوات في نقاط.';
+    ta.value = V.opt('instr','');
+    ta.addEventListener('change', function(){ V.setOpt('instr', ta.value.slice(0,600)); V.toast('اتحفظت التعليمات'); });
+    instr.appendChild(ta);
+    body.appendChild(instr);
+
+    /* data */
+    sec(body,'البيانات والتطبيق');
+    body.appendChild(rowAction('نسخة احتياطية', 'صدّر أو استورد كل بياناتك', 'تصدير', function(){
+      try{
+        var blob = new Blob([JSON.stringify(W(), null, 2)], {type:'application/json'});
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'nova-backup-' + new Date().toISOString().slice(0,10) + '.json';
+        a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+        V.toast('اتصدّرت نسخة من بياناتك');
+      }catch(e){ V.toast('تعذر التصدير'); }
+    }));
+    body.appendChild(rowAction('استيراد نسخة', 'من ملف JSON صدّرته قبل كده', '', function(){
+      var inp = document.createElement('input');
+      inp.type='file'; inp.accept='.json,application/json';
+      inp.onchange = function(){
+        var f = inp.files && inp.files[0]; if(!f) return;
+        f.text().then(function(txt){
+          try{
+            var data = JSON.parse(txt);
+            if(!data || !Array.isArray(data.conversations)){ V.toast('الملف مش نسخة صالحة'); return; }
+            var w = W();
+            w.conversations = data.conversations;
+            if(Array.isArray(data.memory)) w.memory = data.memory;
+            if(Array.isArray(data.library)) w.library = data.library;
+            if(Array.isArray(data.projects)) w.projects = data.projects;
+            if(Array.isArray(data.tasks)) w.tasks = data.tasks;
+            if(data.settings && typeof data.settings === 'object') w.settings = Object.assign(w.settings||{}, data.settings);
+            w.activeConvId = (data.conversations[0] && data.conversations[0].id) || '';
+            V.save();
+            try{ updateBadges(); renderConvList(); renderMessages(); }catch(e){}
+            paintSettings(body); V.toast('اتستوردت النسخة');
+          }catch(e){ V.toast('تعذر قراءة الملف'); }
+        });
+      };
+      inp.click();
+    }));
+    body.appendChild(rowAction('ثبّت Nova على الشاشة', 'يفتح كتطبيق من غير شريط المتصفح', (window.novaInstallState ? window.novaInstallState().label : 'تطبيق'),
+      function(){ if(window.novaInstall) window.novaInstall(); }));
+    body.appendChild(rowAction('إيه الجديد في v12', 'الصوت، القوالب، المشاركة، المذاكرة، الديمو', 'افتح',
+      function(){ if(window.nv12WhatsNew) window.nv12WhatsNew(); }));
+    body.appendChild(rowAction('خطط Nova والأسعار', 'اللي متاح دلوقتي واللي جاي', 'شوف',
+      function(){ if(window.nv11Plans) window.nv11Plans(); }));
+    body.appendChild(rowAction('الشروط والخصوصية', 'بالعربي وببساطة', 'اقرأ',
+      function(){ if(window.nv11Terms) window.nv11Terms(); }));
+    body.appendChild(rowAction('امسح كل بياناتي', 'المحادثات والذاكرة والإعدادات من المتصفح', 'مسح', function(){
+      if(!window.confirm('ده هيمسح كل المحادثات والذاكرة والإعدادات من المتصفح. متأكد؟')) return;
+      try{ localStorage.clear(); }catch(e){}
+      V.toast('اتمسحت البيانات، جاري إعادة التحميل...');
+      setTimeout(function(){ location.reload(); }, 700);
+    }));
+
+    var note = document.createElement('div');
+    note.className = 'nv12-why';
+    note.textContent = 'محادثاتك بتتحفظ في المتصفح على جهازك، والردود بتتولد من موديل خارجي. كل الإعدادات دي محفوظة وهتفضل زي ما هي بعد ما تقفل وتفتح.';
+    body.appendChild(note);
+
+    V.stagger(body, '.nv12-row');
+  }
+
+  /* hub body scroll hint so long panels (features / what's new) never look cut */
+  function hintHub(){
+    var body = $('hubPanelBody');
+    if(!body || body.dataset.v12hint) return;
+    body.dataset.v12hint = '1';
+    var panel = body.closest('.hub-panel') || body.parentNode;
+    var tip = document.createElement('div');
+    tip.className = 'nv12-morehint';
+    tip.textContent = 'في المزيد ↓';
+    panel.appendChild(tip);
+    function upd(){
+      var more = body.scrollHeight - body.clientHeight - body.scrollTop > 24;
+      tip.style.opacity = more ? '1' : '0';
+    }
+    body.addEventListener('scroll', upd, {passive:true});
+    setTimeout(upd, 60); setTimeout(upd, 400);
+    window.__nv12Hint = upd;
+  }
+
+  try{
+    var prev = window.renderHub;
+    window.renderHub = function(){
+      var r = prev ? prev.apply(this, arguments) : undefined;
+      try{
+        if(typeof activeHubTab !== 'undefined' && activeHubTab === 'settings'){
+          var body = $('hubPanelBody');
+          if(body) paintSettings(body);
+        }
+        hintHub();
+      }catch(e){ console.warn('v12 settings', e); }
+      return r;
+    };
+  }catch(e){}
+
+  /* ---------------- speaker on every assistant message ---------------- */
+  function addSpeaker(row, text){
+    var bub = row.querySelector('.msg-bubble'); if(!bub) return;
+    /* one listen control per message: drop the older duplicate in the tools row */
+    Array.prototype.forEach.call(row.querySelectorAll('.msg-actions button, .msg-tools button'), function(b){
+      if(/^\s*استمع\s*$/.test(b.textContent||'')) b.style.display='none';
+    });
+    var host = bub.querySelector('.nv11-acts');
+    var btn = document.createElement('button');
+    btn.type='button';
+    btn.className = 'nv11-act nv12-say';
+    btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>اسمع</span>';
+    btn.addEventListener('click', function(){ V.speak(text, btn); });
+    if(host){ host.appendChild(btn); }
+    else {
+      var wrap = document.createElement('div');
+      wrap.className = 'nv12-sayrow';
+      wrap.style.cssText = 'display:flex;gap:6px;margin-top:8px';
+      wrap.appendChild(btn);
+      bub.appendChild(wrap);
+    }
+  }
+  function decorate(){
+    var box = $('chatMessages'); if(!box) return;
+    var conv = null; try{ conv = getActiveConv(); }catch(e){}
+    var ai = (conv && conv.messages) ? conv.messages.filter(function(m){ return m.role !== 'user'; }) : [];
+    var rows = box.querySelectorAll('.msg.ai');
+    Array.prototype.forEach.call(rows, function(row, i){
+      if(row.querySelector('.nv12-say')) return;
+      var src = ai[i];
+      var txt = src && typeof src.text === 'string' ? src.text : '';
+      if(!txt){ var b = row.querySelector('.msg-bubble'); txt = b ? b.textContent : ''; }
+      txt = String(txt||'').trim();
+      if(txt.length < 2) return;
+      addSpeaker(row, txt);
+    });
+    V.stagger(box, '.msg');
+  }
+  try{
+    var prevR = window.renderMessages;
+    window.renderMessages = function(){
+      var r = prevR ? prevR.apply(this, arguments) : undefined;
+      try{ decorate(); }catch(e){}
+      return r;
+    };
+  }catch(e){}
+
+  function boot(){
+    reworkTopbar(); watchModel();
+    setTimeout(function(){ try{ decorate(); }catch(e){} }, 800);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  setTimeout(boot, 1400);
+})();
+
+</script>
+<script>
+/* ===== nova v12: template library ===== */
+(function(){
+  'use strict';
+  var V = window.NV12, $ = V.$;
+
+  var GROUPS = [
+    { g:'سيرة ووظائف', items:[
+      { t:'سيرة ذاتية كاملة', p:'اكتبلي سيرة ذاتية احترافية لوظيفة [اسم الوظيفة]، عندي خبرة [عدد] سنين، ومهاراتي [المهارات]. خليها مناسبة للسوق المصري وفي صفحة واحدة، وبصيغة ATS.' },
+      { t:'خطاب تقديم (Cover letter)', p:'اكتبلي خطاب تقديم مختصر لوظيفة [اسم الوظيفة] في شركة [اسم الشركة]. اذكر إن خبرتي [خبرة] وإني مهتم بالوظيفة، وخليه في ٣ فقرات بس.' },
+      { t:'رسالة لينكدإن لمسؤول التوظيف', p:'اكتبلي رسالة لينكدإن قصيرة (أقل من ٦٠ كلمة) لمسؤول توظيف في [اسم الشركة] بخصوص وظيفة [اسم الوظيفة]، بأسلوب مهذب من غير إلحاح.' },
+      { t:'إجابة «ليه سايب شغلك؟»', p:'اكتبلي إجابة مقنعة ومهنية لسؤال «ليه سايب شغلك القديم؟» في انترفيو لوظيفة [اسم الوظيفة]، من غير ما أتكلم عن حد بشكل وحش.' }
+    ]},
+    { g:'شغل وإيميلات', items:[
+      { t:'إيميل رسمي', p:'اكتبلي إيميل رسمي ومهذب لـ [الجهة] بخصوص [الموضوع]. خليه واضح ومختصر، وفيه سلام وتقدير في الآخر.' },
+      { t:'إيميل متابعة', p:'اكتبلي إيميل متابعة مهذب بعد ما بعتّ [طلب/عرض] لـ [الجهة] من [عدد] أيام، ومحدش رد. من غير ما أبان زنّان.' },
+      { t:'إيميل اعتذار لعميل', p:'اكتبلي إيميل اعتذار لعميل اسمه [الاسم] اتأخرت عليه [المدة] في [الموضوع]، مع حل واضح ومهلة جديدة.' },
+      { t:'رد على عميل زعلان', p:'اكتبلي رد على عميل زعلان بيقول: «[شكوى العميل]». رد بهدوء، اعترف بالمشكلة، واقترح حل عملي في خطوتين.' },
+      { t:'طلب أجازة من المدير', p:'اكتبلي رسالة طلب أجازة من [التاريخ] لـ [التاريخ] لسبب [السبب]، وفيه إن الشغل هيتم تسليمه لـ [الزميل].' }
+    ]},
+    { g:'كتابة ومحتوى', items:[
+      { t:'بوست سوشيال', p:'اكتبلي ٣ بوستات قصيرة لـ [المنصة] عن [الموضوع]، بأسلوب مصري جذاب، وكل بوست فيه هاشتاجات مناسبة.' },
+      { t:'إعلان منتج في ٥ أسطر', p:'اكتبلي إعلان تسويقي لمنتج [المنتج] في ٥ أسطر، مع عنوان قوي، ٣ مميزات، ودعوة للشراء.' },
+      { t:'وصف منتج للمتجر', p:'اكتبلي وصف منتج لمتجر إلكتروني لـ [المنتج]: عنوان، وصف قصير، ٥ نقاط مميزات، ومقاسات/مواصفات. مناسب لـ [المنصة].' },
+      { t:'سكريبت ريلز ٣٠ ثانية', p:'اكتبلي سكريبت ريلز ٣٠ ثانية عن [الموضوع]: هوك في أول ٣ ثواني، ٣ مشاهد، وجملة نهاية تدعو للمتابعة.' },
+      { t:'عناوين قوية لمقال', p:'اقترحلي ١٠ عناوين لمقال عن [الموضوع]، نصهم فضولي ونصهم مباشر، وكلهم أقل من ٦٠ حرف.' }
+    ]},
+    { g:'تسويق وبيع', items:[
+      { t:'خطة تسويق أسبوعية', p:'اعملي خطة تسويق أسبوعية لـ [المنتج/الخدمة] بميزانية [الميزانية]: ٣ أفكار محتوى، قناة أساسية، ومقياس نجاح لكل يوم.' },
+      { t:'رسالة واتساب للعملاء', p:'اكتبلي رسالة واتساب قصيرة لعملائي القدام عن [العرض]، بأسلوب ودود من غير إزعاج، وفيه سبب واضح للرد.' },
+      { t:'تحليل منافس', p:'حلّل منافس اسمه [المنافس] في مجال [المجال]: نقاط قوته، نقط ضعفه، والفرصة اللي أقدر أخدها منه. في جدول قصير.' }
+    ]},
+    { g:'مذاكرة وتعليم', items:[
+      { t:'خطة مذاكرة أسبوعية', p:'اعملي خطة مذاكرة أسبوعية لمادة [المادة]، عندي [عدد] ساعات في اليوم، والامتحان بعد [عدد] أيام. حط مراجعة ووقت راحة.' },
+      { t:'اشرح ببساطة', p:'اشرحلي [المفهوم] كأني عندي ١٢ سنة، بمثال من الحياة اليومية، وبعدها ٣ نقط سريعة أفتكرها.' },
+      { t:'أسئلة مراجعة', p:'اعملي [عدد] أسئلة مراجعة على [الموضوع] بمستويات مختلفة، والإجابات في آخر الرد.' },
+      { t:'تلخيص صفحة/فصل', p:'لخّص [النص أو الفصل] في ٧ نقط أساسية، وبعدها ٣ أسئلة أتأكد بيها إني فهمت.' },
+      { t:'امتحان تجريبي', p:'اعملي امتحان تجريبي على [المادة] من [عدد] أسئلة اختيار من متعدد، وبعد كل سؤال الإجابة الصحيحة والسبب.' }
+    ]},
+    { g:'ترجمة ولغات', items:[
+      { t:'ترجمة عربي ↔ إنجليزي', p:'ترجم النص ده لـ [اللغة]: «[النص]». حافظ على المعنى والأسلوب، وقولي لو فيه تعبير مش ليه مقابل مباشر.' },
+      { t:'تبسيط نص صعب', p:'بسّط النص ده من غير ما تخسر المعنى: «[النص]». جمل قصيرة، وكلمات سهلة.' },
+      { t:'تصحيح إنجليزي', p:'صحّح الإنجليزي في النص ده: «[النص]». وريني التصحيح، واشرح الغلط في سطر.' }
+    ]},
+    { g:'كود وتقنية', items:[
+      { t:'اشرح كود', p:'اشرح الكود ده سطر بسطر، وقولي هو بيعمل إيه وإيه اللي ممكن يبوّظ: «[الكود]».' },
+      { t:'إصلاح خطأ', p:'الكود ده بيدي الخطأ: «[رسالة الخطأ]». الكود: «[الكود]». قولي السبب والحل، وبعدها الكود بعد التصليح.' },
+      { t:'فكرة تطبيق لخطة تنفيذ', p:'عندي فكرة تطبيق: [الفكرة]. حوّلها لخطة تنفيذ: الشاشات، التقنية، أول نسخة في أسبوع، وإيه اللي أستبعده دلوقتي.' }
+    ]},
+    { g:'حياة يومية', items:[
+      { t:'خطة أسبوع متوازنة', p:'اعملي خطة أسبوع فيها شغل ومذاكرة ورياضة ووقت راحة، أنا فاضي [الساعات] في اليوم، وأهم حاجة عندي [الأولوية].' },
+      { t:'رد على رسالة صعبة', p:'ساعدني أرد على الرسالة دي بهدوء ومن غير مشاكل: «[الرسالة]». عايز الرد يحل الموضوع ويحافظ على العلاقة.' }
+    ]}
+  ];
+
+  function fillComposer(text){
+    var inp = $('mainInput');
+    if(!inp){ V.toast('خانة الكتابة مش ظاهرة'); return; }
+    inp.value = text;
+    inp.dispatchEvent(new Event('input', {bubbles:true}));
+    try{ inp.focus({preventScroll:true}); }catch(e){ inp.focus(); }
+    try{ inp.setSelectionRange(text.length, text.length); }catch(e){}
+    var beam = document.querySelector('.composer-beam');
+    if(beam) beam.scrollIntoView({behavior: V.reduced() ? 'auto' : 'smooth', block:'center'});
+  }
+  V.fillComposer = fillComposer;
+
+  function openTemplates(){
+    var m = V.modal('مكتبة القوالب', '٣٠ قالب جاهز بالمصري. دوسة واحدة تحطّه في خانة الكتابة وتعدّل اللي بين الأقواس.');
+    var search = document.createElement('div');
+    search.className = 'nv12-search';
+    search.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+    var inp = document.createElement('input');
+    inp.type = 'search'; inp.placeholder = 'دوّر على قالب… سيرة، إيميل، بوست';
+    search.appendChild(inp);
+    m.body.appendChild(search);
+    var list = document.createElement('div');
+    list.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+    m.body.appendChild(list);
+
+    function render(q){
+      list.innerHTML = '';
+      var term = String(q||'').trim().toLowerCase();
+      var count = 0;
+      GROUPS.forEach(function(grp){
+        var items = grp.items.filter(function(it){
+          return !term || (it.t+' '+it.p+' '+grp.g).toLowerCase().indexOf(term) >= 0;
+        });
+        if(!items.length) return;
+        var h = document.createElement('div'); h.className='nv12-sec'; h.textContent = grp.g; list.appendChild(h);
+        items.forEach(function(it){
+          count++;
+          var b = document.createElement('button'); b.type='button'; b.className='nv12-tpl';
+          b.innerHTML = '<span class="tx"><b>'+V.esc(it.t)+'</b><span>'+V.esc(it.p.slice(0,90))+'</span></span><span class="go">حطّه</span>';
+          b.addEventListener('click', function(){
+            m.close(); fillComposer(it.p); V.toast('عدّل اللي بين الأقواس وابعت');
+          });
+          list.appendChild(b);
+        });
+      });
+      if(!count){
+        var e = document.createElement('div'); e.className='nv12-why';
+        e.textContent='مفيش قالب بالاسم ده. جرّب كلمة تانية زي «سيرة» أو «إيميل» أو «بوست».';
+        list.appendChild(e);
+      }
+      V.stagger(list, '.nv12-tpl');
+    }
+    inp.addEventListener('input', function(){ render(inp.value); });
+    render('');
+    setTimeout(function(){ try{ inp.focus({preventScroll:true}); }catch(e){} }, 260);
+  }
+  V.openTemplates = openTemplates;
+
+  /* toolbar + empty-state entry points */
+  function pill(id, label, icon, fn){
+    var row = document.querySelector('.chip-row');
+    if(!row || document.getElementById(id)) return;
+    var b = document.createElement('button');
+    b.type='button'; b.className='glass-btn action-pill'; b.id=id;
+    b.innerHTML = icon + '<span>'+label+'</span>';
+    b.addEventListener('click', fn);
+    row.appendChild(b);
+  }
+  function addEntries(){
+    pill('nv12TplBtn','قوالب','<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>', openTemplates);
+    pill('nv12StudyBtn','امتحنّي','<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M8 7h8M8 11h6"/></svg>', function(){ if(V.openStudy) V.openStudy(); });
+    pill('nv12ShareBtn','شارك المحادثة','<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>', function(){ if(V.shareCurrent) V.shareCurrent(); });
+
+    var empty = $('nv11Empty');
+    if(empty && !empty.querySelector('.nv12-emptyrow')){
+      var row = document.createElement('div');
+      row.className = 'nv12-emptyrow';
+      row.style.cssText = 'display:flex;gap:8px;width:100%;margin-top:8px;flex-wrap:wrap';
+      var a = document.createElement('button'); a.type='button'; a.className='nv12-btn'; a.style.flex='1 1 140px';
+      a.innerHTML = '📚 مكتبة القوالب';
+      a.addEventListener('click', openTemplates);
+      var b2 = document.createElement('button'); b2.type='button'; b2.className='nv12-btn'; b2.style.flex='1 1 140px';
+      b2.innerHTML = '📝 امتحنّي على صفحة';
+      b2.addEventListener('click', function(){ if(V.openStudy) V.openStudy(); });
+      row.appendChild(a); row.appendChild(b2);
+      empty.appendChild(row);
+    }
+  }
+  V.addEntries = addEntries;
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(addEntries, 700); }); else setTimeout(addEntries, 700);
+  setTimeout(addEntries, 1600);
+  setTimeout(addEntries, 3200);
+})();
+
+</script>
+<script>
+/* ===== nova v12: model helper + study mode ===== */
+(function(){
+  'use strict';
+  var V = window.NV12, $ = V.$;
+
+  /* ---------- direct model call (same endpoint the app uses) ---------- */
+  function endpoint(){ try{ return NOTRACK_ENDPOINT; }catch(e){ return 'https://api.notrack.ai/v1/chat/completions'; } }
+  function apiKey(){ try{ return NOTRACK_DEFAULT_KEY; }catch(e){ return 'sk-notrack-fbe0e3b8cd6c69f99f050ae44a3d9952a8fe47d42affe670'; } }
+  function modelName(){ try{ return NOTRACK_PRIMARY_MODEL || 'notrack-uncensored'; }catch(e){ return 'notrack-uncensored'; } }
+
+  V.chat = function(messages, o){
+    o = o || {};
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, o.timeout || 50000);
+    var body = {
+      model: modelName(),
+      messages: messages,
+      temperature: o.temp == null ? 0.4 : o.temp,
+      max_tokens: o.maxTokens || 700
+    };
+    return fetch(endpoint(), {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+apiKey() },
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    }).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(j){
+      var c = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if(!c) throw new Error('empty');
+      return String(c);
+    }).finally(function(){ clearTimeout(timer); });
+  };
+
+  V.shrink = function(file, maxDim){
+    return new Promise(function(resolve, reject){
+      var fr = new FileReader();
+      fr.onerror = function(){ reject(new Error('read')); };
+      fr.onload = function(){
+        var img = new Image();
+        img.onerror = function(){ reject(new Error('img')); };
+        img.onload = function(){
+          var w = img.width, h = img.height, lim = maxDim || 1280;
+          var sc = Math.min(1, lim / Math.max(w,h));
+          var c = document.createElement('canvas');
+          c.width = Math.round(w*sc); c.height = Math.round(h*sc);
+          var cx = c.getContext('2d');
+          cx.fillStyle = '#fff'; cx.fillRect(0,0,c.width,c.height);
+          cx.drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  };
+
+  function parseJson(txt){
+    var s = String(txt||'').replace(/```[a-zA-Z]*\s*/g,'').replace(/```/g,'').trim();
+    var i = s.indexOf('{');
+    if(i < 0) throw new Error('nojson');
+    var j = s.lastIndexOf('}');
+    if(j < i) j = s.length - 1;
+    var body = s.slice(i, j+1);
+    try{ return JSON.parse(body); }
+    catch(e){
+      // trim a truncated tail back to the last balanced brace
+      var cut = body.lastIndexOf('}');
+      while(cut > 0){
+        try{ return JSON.parse(body.slice(0, cut+1)); }catch(_){ cut = body.lastIndexOf('}', cut-1); }
+      }
+      throw e;
+    }
+  }
+  function normQuiz(j){
+    var qs = (j && j.questions) || [];
+    return qs.map(function(q){
+      if(!q || !q.q) return null;
+      var opts = (q.options || q.choices || []).map(function(o){ return typeof o === 'string' ? o : (o && (o.text || o.label)) || ''; }).filter(function(o){ return String(o).trim(); });
+      var raw = q.answer;
+      if(raw == null) raw = q.correct;
+      if(raw == null) raw = q.answerIndex;
+      if(raw == null) raw = q.a;
+      var idx = -1;
+      if(typeof raw === 'number') idx = raw;
+      else if(typeof raw === 'string'){
+        var t = raw.trim();
+        if(/^\d+$/.test(t)) idx = parseInt(t, 10);
+        else idx = opts.indexOf(t);
+      }
+      return { q: String(q.q), options: opts, answer: idx, why: String(q.why || q.explanation || '') };
+    }).filter(function(q){ return q && q.options.length >= 2 && q.answer >= 0 && q.answer < q.options.length; });
+  }
+
+  /* ---------- study mode ---------- */
+  var studyState = { image:'', title:'', questions:[], idx:0, score:0, answered:false, busy:false };
+
+  function openStudy(){
+    studyState = { image:'', title:'', questions:[], idx:0, score:0, answered:false, busy:false };
+    var m = V.modal('وضع المذاكرة', 'صوّر صفحة من الكتاب، وأنا أعملك كويز قصير عليها.');
+    var body = m.body;
+
+    var drop = document.createElement('div');
+    drop.className = 'nv12-drop';
+    drop.innerHTML = '<b>صوّر الصفحة أو ارفعها</b><span>صورة واضحة، وإضاءة كويسة، وكل النص ظاهر</span>';
+    body.appendChild(drop);
+
+    var cam = document.createElement('input');
+    cam.type='file'; cam.accept='image/*'; cam.setAttribute('capture','environment'); cam.style.display='none'; cam.id='nv12StudyCam';
+    var up = document.createElement('input');
+    up.type='file'; up.accept='image/*'; up.style.display='none'; up.id='nv12StudyUp';
+    body.appendChild(cam); body.appendChild(up);
+
+    var acts = document.createElement('div');
+    acts.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+    var bCam = document.createElement('button'); bCam.type='button'; bCam.className='nv12-btn solid'; bCam.style.flex='1 1 140px'; bCam.textContent='صوّر الصفحة';
+    var bUp = document.createElement('button'); bUp.type='button'; bUp.className='nv12-btn'; bUp.style.flex='1 1 140px'; bUp.textContent='ارفع صورة';
+    bCam.addEventListener('click', function(){ cam.click(); });
+    bUp.addEventListener('click', function(){ up.click(); });
+    drop.addEventListener('click', function(){ up.click(); });
+    acts.appendChild(bCam); acts.appendChild(bUp);
+    body.appendChild(acts);
+
+    var preview = document.createElement('img');
+    preview.className='nv12-shot'; preview.style.display='none'; preview.alt='الصفحة اللي هتتذاكر';
+    body.appendChild(preview);
+
+    var go = document.createElement('button');
+    go.type='button'; go.className='nv12-btn solid block'; go.textContent='امتحنّي'; go.disabled = true;
+    body.appendChild(go);
+
+    function take(file){
+      if(!file) return;
+      V.shrink(file, 1100).then(function(url){
+        studyState.image = url;
+        preview.src = url; preview.style.display='block';
+        go.disabled = false;
+        drop.querySelector('b').textContent = 'الصفحة جاهزة ✅';
+        drop.querySelector('span').textContent = 'دوس «امتحنّي» وأنا أعملك ٥ أسئلة عليها';
+      }).catch(function(){ V.toast('مش قادر أقرا الصورة دي، جرّب صورة تانية'); });
+    }
+    cam.addEventListener('change', function(){ take(cam.files && cam.files[0]); });
+    up.addEventListener('change', function(){ take(up.files && up.files[0]); });
+
+    go.addEventListener('click', function(){
+      if(!studyState.image || studyState.busy) return;
+      studyState.busy = true;
+      body.innerHTML = '';
+      var load = document.createElement('div');
+      load.innerHTML = '<div class="nv12-skel" style="width:60%"></div><div class="nv12-skel" style="width:92%"></div><div class="nv12-skel" style="width:80%"></div><div class="nv12-skel" style="width:45%"></div>';
+      body.appendChild(load);
+      var note = document.createElement('div'); note.className='nv12-why'; note.textContent='بقرا الصفحة وبعمل الأسئلة… ثانية واحدة';
+      body.appendChild(note);
+      makeQuiz(studyState.image).then(function(quiz){
+        studyState.busy = false;
+        studyState.questions = quiz.questions;
+        studyState.title = quiz.title || '';
+        studyState.idx = 0; studyState.score = 0;
+        paintQuiz(m);
+      }).catch(function(err){
+        studyState.busy = false;
+        body.innerHTML = '';
+        var e = document.createElement('div'); e.className='nv12-why';
+        e.textContent = 'مش قادر أطلع أسئلة من الصورة دي. جرّب صورة أوضح أو صفحة أقصر، أو جرّب تاني.';
+        body.appendChild(e);
+        var retry = document.createElement('button'); retry.type='button'; retry.className='nv12-btn solid block'; retry.textContent='جرّب تاني';
+        retry.addEventListener('click', function(){ m.close(); setTimeout(openStudy, 120); });
+        body.appendChild(retry);
+        console.warn('v12 study', err && err.message);
+      });
+    });
+
+    V.stagger(body, '.nv12-btn');
+  }
+  V.openStudy = openStudy;
+
+  function makeQuiz(imageUrl){
+    var sys = 'أنت مدرّس مصري بيعمل كويز قصير على صفحة من كتاب. اقرا النص اللي في الصورة كويس. '+
+      'رجّع JSON فقط، من غير أي كلام قبله أو بعده، بالشكل ده بالظبط: '+
+      '{"title":"عنوان قصير للدرس","questions":[{"q":"السؤال","options":["أ","ب","ج","د"],"answer":0,"why":"سبب قصير"}]} '+
+      'اعمل ٥ أسئلة اختيار من متعدد على أهم الأفكار في الصفحة، كل سؤال ٤ اختيارات، وanswer رقم الاختيار الصح من صفر. '+
+      'الأسئلة والاختيارات بالمصري البسيط. ممنوع أي شرح برة الـJSON.';
+    var msgs = [
+      { role:'system', content: sys },
+      { role:'user', content:[
+        { type:'text', text:'اعمل الكويز على الصفحة دي.' },
+        { type:'image_url', image_url:{ url: imageUrl } }
+      ]}
+    ];
+    function attempt(msgs){
+      return V.chat(msgs, { temp:0.25, maxTokens:1600, timeout:90000 }).then(function(txt){
+        window.__nv12QuizRaw = txt;
+        var j = parseJson(txt);
+        var qs = normQuiz(j).slice(0,5);
+        if(qs.length < 2) throw new Error('few questions: ' + String(txt).slice(0,80));
+        return { title: j.title || '', questions: qs };
+      });
+    }
+    return attempt(msgs).catch(function(err){
+      console.warn('v12 study retry', err && err.message);
+      var repair = msgs.slice(0, 2).concat([
+        { role:'user', content: 'رجّع نفس الأسئلة بس في JSON صحيح ١٠٠٪: {"title":"...","questions":[{"q":"...","options":["...","...","...","..."],"answer":0,"why":"..."}]} من غير أي كلام تاني، وanswer رقم صحيح من صفر.' }
+      ]);
+      return attempt(repair);
+    });
+  }
+
+  function paintQuiz(m){
+    var body = m.body;
+    var st = studyState;
+    body.innerHTML = '';
+
+    var prog = document.createElement('div');
+    prog.className = 'nv12-prog';
+    prog.innerHTML = '<span></span><span class="bar"><i></i></span><span></span>';
+    body.appendChild(prog);
+
+    var card = document.createElement('div');
+    body.appendChild(card);
+
+    function paintProgress(){
+      var pct = Math.round((st.idx / st.questions.length) * 100);
+      prog.children[0].textContent = 'سؤال ' + Math.min(st.idx+1, st.questions.length) + ' من ' + st.questions.length;
+      prog.querySelector('i').style.width = pct + '%';
+      prog.children[2].textContent = 'صح ' + st.score;
+    }
+
+    function paintQuestion(){
+      card.innerHTML = '';
+      var q = st.questions[st.idx];
+      var t = document.createElement('div'); t.className='nv12-q'; t.textContent = q.q;
+      card.appendChild(t);
+      st.answered = false;
+      var keys = ['أ','ب','ج','د','هـ'];
+      q.options.forEach(function(opt, i){
+        var b = document.createElement('button'); b.type='button'; b.className='nv12-opt';
+        b.innerHTML = '<span class="k">'+keys[i]+'</span><span>'+V.esc(opt)+'</span>';
+        b.addEventListener('click', function(){
+          if(st.answered) return;
+          st.answered = true;
+          var ok = i === q.answer;
+          if(ok) st.score++;
+          Array.prototype.forEach.call(card.querySelectorAll('.nv12-opt'), function(x, xi){
+            if(xi === q.answer) x.classList.add('ok');
+            else if(xi === i) x.classList.add('no');
+            x.disabled = true;
+          });
+          if(ok) V.haptic(10);
+          if(q.why){
+            var w = document.createElement('div'); w.className='nv12-why'; w.textContent = (ok?'صح. ':'الإجابة الصح: '+keys[q.answer]+'. ') + q.why;
+            card.appendChild(w);
+          }
+          var nx = document.createElement('button');
+          nx.type='button'; nx.className='nv12-btn solid block';
+          nx.textContent = st.idx >= st.questions.length-1 ? 'شوف النتيجة' : 'السؤال اللي بعده';
+          nx.addEventListener('click', function(){
+            if(st.idx >= st.questions.length-1){ paintScore(); }
+            else { st.idx++; paintQuestion(); paintProgress(); }
+          });
+          card.appendChild(nx);
+          paintProgress();
+        });
+        card.appendChild(b);
+      });
+      paintProgress();
+    }
+
+    function paintScore(){
+      body.innerHTML = '';
+      var s = document.createElement('div'); s.className='nv12-score';
+      var total = st.questions.length;
+      var msg = st.score === total ? 'كامل! الصفحة دي في جيبك.' : st.score >= Math.ceil(total*0.6) ? 'كويس جداً، راجع الغلطة اللي فاتت وخلاص.' : 'محتاج مراجعة سريعة للصفحة، وجرّب الكويز تاني.';
+      s.innerHTML = '<div class="big">'+st.score+' / '+total+'</div><div style="font-size:.9rem;color:var(--v12-ink-2);margin-top:6px">'+V.esc(msg)+'</div>';
+      body.appendChild(s);
+      var again = document.createElement('button'); again.type='button'; again.className='nv12-btn solid block'; again.textContent='كويز تاني على نفس الصفحة';
+      again.addEventListener('click', function(){
+        st.idx=0; st.score=0; st.questions=[]; 
+        body.innerHTML='<div class="nv12-skel" style="width:70%"></div><div class="nv12-skel" style="width:90%"></div>';
+        makeQuiz(st.image).then(function(q){ st.questions=q.questions; st.idx=0; st.score=0; paintQuiz(m); })
+          .catch(function(){ V.toast('مش قادر أعمل كويز تاني، جرّب صورة تانية'); });
+      });
+      body.appendChild(again);
+      var done = document.createElement('button'); done.type='button'; done.className='nv12-btn ghost block'; done.textContent='خلصت';
+      done.addEventListener('click', m.close);
+      body.appendChild(done);
+      if(st.score >= Math.ceil(total*0.6)) V.confetti();
+    }
+
+    paintQuestion();
+  }
+})();
+
+</script>
+<script>
+/* ===== nova v12: share a conversation as a link (no server) ===== */
+(function(){
+  'use strict';
+  var V = window.NV12, $ = V.$;
+
+  function b64url(bytes){
+    var s = '', CH = 0x8000;
+    for(var i=0;i<bytes.length;i+=CH){
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i+CH));
+    }
+    return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function unb64url(str){
+    var s = String(str).replace(/-/g,'+').replace(/_/g,'/');
+    while(s.length % 4) s += '=';
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function lz77(bytes){
+    var out = [], i = 0, n = bytes.length;
+    while(i < n){
+      var bestLen = 0, bestOff = 0;
+      var start = Math.max(0, i-512);
+      for(var j=i-1;j>=start;j--){
+        var len = 0;
+        while(len < 255 && i+len < n && bytes[j+len] === bytes[i+len]) len++;
+        if(len > bestLen){ bestLen = len; bestOff = i-j; }
+        if(bestLen >= 60) break;
+      }
+      if(bestLen >= 3){ out.push(1, bestOff & 255, (bestOff>>8) & 255, bestLen); i += bestLen; }
+      else { out.push(0, bytes[i]); i++; }
+    }
+    return new Uint8Array(out);
+  }
+  function unlz77(bytes){
+    var out = [], i = 0;
+    while(i < bytes.length){
+      var tag = bytes[i++];
+      if(tag === 0){ out.push(bytes[i++]); }
+      else {
+        var off = bytes[i] | (bytes[i+1] << 8); i += 2;
+        var len = bytes[i++];
+        var start = out.length - off;
+        for(var k=0;k<len;k++) out.push(out[start+k]);
+      }
+    }
+    return new Uint8Array(out);
+  }
+  function deflate(bytes){
+    if(typeof CompressionStream === 'undefined') return Promise.resolve(null);
+    try{
+      var cs = new CompressionStream('deflate-raw');
+      var w = cs.writable.getWriter();
+      w.write(bytes); w.close();
+      return new Response(cs.readable).arrayBuffer().then(function(b){ return new Uint8Array(b); }).catch(function(){ return null; });
+    }catch(e){ return Promise.resolve(null); }
+  }
+  function inflate(bytes){
+    var ds = new DecompressionStream('deflate-raw');
+    var w = ds.writable.getWriter();
+    w.write(bytes); w.close();
+    return new Response(ds.readable).arrayBuffer().then(function(b){ return new TextDecoder().decode(b); });
+  }
+
+  function encode(obj){
+    var json = JSON.stringify(obj);
+    var bytes = new TextEncoder().encode(json);
+    return deflate(bytes).then(function(zipped){
+      if(zipped && zipped.length){
+        var lz = lz77(bytes);
+        if(lz.length < zipped.length) return 'l' + b64url(lz);
+        return 'z' + b64url(zipped);
+      }
+      var lz2 = lz77(bytes);
+      if(lz2.length < bytes.length) return 'l' + b64url(lz2);
+      return 'p' + b64url(bytes);
+    });
+  }
+  function decode(payload){
+    var tag = payload.charAt(0);
+    var data = unb64url(payload.slice(1));
+    var text;
+    if(tag === 'z') text = inflate(data);
+    else if(tag === 'l') text = Promise.resolve(new TextDecoder().decode(unlz77(data)));
+    else text = Promise.resolve(new TextDecoder().decode(data));
+    return Promise.resolve(text).then(function(t){ return JSON.parse(t); });
+  }
+
+  function payloadFor(conv, limit){
+    var msgs = (conv.messages||[]).filter(function(m){ return m && m.text && !m.imageUrl; });
+    if(limit && msgs.length > limit) msgs = msgs.slice(-limit);
+    return {
+      v: 1,
+      t: String(conv.title||'محادثة').slice(0,80),
+      m: msgs.map(function(m){ return [m.role === 'user' ? 'u' : 'a', String(m.text).slice(0, 3000)]; })
+    };
+  }
+  function baseUrl(){
+    var u = location.href.split('#')[0];
+    return u;
+  }
+
+  function shareConv(conv){
+    if(!conv || !(conv.messages||[]).length){ V.toast('المحادثة فاضية، مفيش حاجة تتشارك'); return; }
+    var m = V.modal('شارك المحادثة', 'لينك فيه المحادثة نفسها، من غير سيرفر ولا داتابيز.');
+    var body = m.body;
+    body.innerHTML = '<div class="nv12-skel" style="width:70%"></div><div class="nv12-skel" style="width:92%"></div>';
+
+    function build(limit){
+      return encode(payloadFor(conv, limit)).then(function(code){
+        return baseUrl() + '#c=' + code;
+      });
+    }
+
+    function show(url, limit){
+      body.innerHTML = '';
+      var tooLong = url.length > 12000;
+      var box = document.createElement('div');
+      box.className = 'nv12-why';
+      box.textContent = 'طول اللينك: ' + url.length.toLocaleString('en-US') + ' حرف' + (limit ? ' · آخر ' + limit + ' رسالة' : '');
+      body.appendChild(box);
+
+      var ta = document.createElement('textarea');
+      ta.className = 'field-input';
+      ta.readOnly = true;
+      ta.rows = 3;
+      ta.style.cssText = 'width:100%;font-family:inherit;font-size:.74rem;direction:ltr;text-align:left;border-radius:10px;resize:vertical';
+      ta.value = url;
+      body.appendChild(ta);
+
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+      var cp = document.createElement('button'); cp.type='button'; cp.className='nv12-btn solid'; cp.style.flex='1 1 140px'; cp.textContent='انسخ اللينك';
+      cp.addEventListener('click', function(){
+        var done = function(ok){ V.toast(ok?'اتنسخ اللينك':'حدد اللينك وانسخه بإيدك'); if(ok) cp.textContent='اتنسخ ✅'; };
+        try{
+          if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){done(true);}, function(){ ta.select(); done(false); }); }
+          else { ta.select(); done(document.execCommand('copy')); }
+        }catch(e){ ta.select(); done(false); }
+      });
+      var wa = document.createElement('a');
+      wa.className='nv12-btn'; wa.style.flex='1 1 140px'; wa.style.textDecoration='none';
+      wa.href = 'https://wa.me/?text=' + encodeURIComponent('محادثة من nova Ai: ' + url);
+      wa.target = '_blank'; wa.rel='noopener'; wa.textContent='واتساب';
+      var test = document.createElement('button'); test.type='button'; test.className='nv12-btn ghost'; test.style.flex='1 1 140px'; test.textContent='افتح اللينك';
+      test.addEventListener('click', function(){ window.open(url, '_blank'); });
+      row.appendChild(cp); row.appendChild(wa); row.appendChild(test);
+      body.appendChild(row);
+
+      if(tooLong){
+        var warn = document.createElement('div'); warn.className='nv12-why';
+        warn.textContent = 'اللينك طويل شوية وبعض التطبيقات ممكن تقطعه. تحب أشارك آخر ٢٠ رسالة بس؟';
+        body.appendChild(warn);
+        var less = document.createElement('button'); less.type='button'; less.className='nv12-btn block'; less.textContent='شارك آخر ٢٠ رسالة';
+        less.addEventListener('click', function(){
+          build(20).then(function(u){ show(u, 20); });
+        });
+        body.appendChild(less);
+      }
+    }
+
+    build(0).then(function(url){
+      if(url.length > 12000){
+        return build(20).then(function(u2){
+          if(u2.length > 12000) return build(10).then(function(u3){ show(u3, 10); });
+          show(u2, 20);
+        });
+      }
+      show(url, 0);
+    }).catch(function(e){
+      body.innerHTML = '';
+      var err = document.createElement('div'); err.className='nv12-why';
+      err.textContent = 'مش قادر أعمل اللينك دلوقتي. جرّب تاني.';
+      body.appendChild(err);
+      console.warn('v12 share', e && e.message);
+    });
+  }
+  V.shareConv = shareConv;
+  V.shareCurrent = function(){ try{ shareConv(getActiveConv()); }catch(e){ V.toast('مفيش محادثة نشطة'); } };
+
+  /* share icon on every conversation row */
+  function decorateList(){
+    var list = $('conversationList'); if(!list) return;
+    var rows = list.querySelectorAll('.conv-row');
+    Array.prototype.forEach.call(rows, function(row){
+      if(row.dataset.v12share) return;
+      row.dataset.v12share = '1';
+      var btn = row.querySelector('.conv-btn'); if(!btn) return;
+      var sh = document.createElement('button');
+      sh.type='button'; sh.className='conv-mini'; sh.title='شارك المحادثة كلينك'; sh.textContent='🔗';
+      sh.style.fontSize='11px';
+      sh.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var title = (btn.textContent||'').replace(/^★\s*/,'').split('·')[0].trim();
+        var conv = null;
+        try{
+          var ws = V.workspace();
+          conv = (ws.conversations||[]).filter(function(c){ return (c.title||'جلسة جديدة') === title; })[0];
+          if(!conv && ws.conversations.length === 1) conv = ws.conversations[0];
+        }catch(e){}
+        if(!conv){ try{ conv = getActiveConv(); }catch(e){} }
+        shareConv(conv);
+      });
+      row.appendChild(sh);
+    });
+  }
+  try{
+    var prev = window.renderConvList;
+    window.renderConvList = function(){
+      var r = prev ? prev.apply(this, arguments) : undefined;
+      try{ decorateList(); }catch(e){}
+      return r;
+    };
+  }catch(e){}
+
+  /* ---------- read-only view for #c= ---------- */
+  function openShared(payload){
+    return decode(payload).then(function(data){
+      if(!data || !data.m) throw new Error('bad');
+      var wrap = document.createElement('div');
+      wrap.className = 'nv12-modal';
+      wrap.style.zIndex = '9700';
+      wrap.style.alignItems = 'stretch';
+      var card = document.createElement('div');
+      card.className = 'nv12-modal-card';
+      card.style.cssText = 'max-width:720px;margin:0 auto;height:100%;max-height:100%;border-radius:0';
+      var head = document.createElement('div');
+      head.className = 'nv12-modal-head';
+      head.innerHTML = '<div><h3></h3><p>محادثة متشاركة من nova Ai · للقراءة بس</p></div>';
+      head.querySelector('h3').textContent = data.t || 'محادثة';
+      var x = document.createElement('button'); x.type='button'; x.className='nv12-x'; x.textContent='✕';
+      head.appendChild(x);
+      var body = document.createElement('div');
+      body.className = 'nv12-modal-body';
+      body.style.gap = '10px';
+
+      var banner = document.createElement('div');
+      banner.className = 'nv12-share-banner';
+      banner.innerHTML = '<span class="grow"><b>بتشوف محادثة متشاركة.</b> مش موجودة في سجلك لحد ما تفتح نسخة عندك.</span>';
+      var take = document.createElement('button'); take.type='button'; take.className='nv12-btn solid'; take.textContent='افتح نسخة عندك';
+      take.addEventListener('click', function(){
+        try{
+          var ws = V.workspace();
+          var conv = { id:'conv_'+Date.now(), title:(data.t||'محادثة متشاركة'), messages:[] };
+          data.m.forEach(function(pair){
+            conv.messages.push({ role: pair[0]==='u'?'user':'assistant', text: pair[1], ts: Date.now() });
+          });
+          ws.conversations.unshift(conv);
+          ws.activeConvId = conv.id;
+          V.save();
+          try{ renderConvList(); renderMessages(); updateBadges(); }catch(e){}
+          var l = $('nv11Landing'); if(l){ l.classList.add('nv11-out'); setTimeout(function(){ l.style.display='none'; }, 240); }
+          document.documentElement.style.overflow = '';
+          wrap.remove();
+          history.replaceState(null,'',baseUrl());
+          V.toast('اتفتحت نسخة في محادثاتك');
+        }catch(e){ V.toast('مش قادر أفتح نسخة، جرّب تاني'); }
+      });
+      banner.appendChild(take);
+      body.appendChild(banner);
+
+      var list = document.createElement('div');
+      list.className = 'nv12-share-list';
+      data.m.forEach(function(pair){
+        var b = document.createElement('div');
+        b.className = 'nv12-share-msg ' + (pair[0]==='u' ? 'u' : 'a');
+        b.textContent = pair[1];
+        list.appendChild(b);
+      });
+      body.appendChild(list);
+
+      card.appendChild(head); card.appendChild(body);
+      wrap.appendChild(card);
+      document.body.appendChild(wrap);
+      document.documentElement.style.overflow='hidden';
+      var close = function(){ wrap.remove(); document.documentElement.style.overflow=''; history.replaceState(null,'',baseUrl()); };
+      x.addEventListener('click', close);
+      V.stagger(list, '.nv12-share-msg');
+      return true;
+    });
+  }
+
+  function checkHash(){
+    var h = location.hash || '';
+    if(h.indexOf('#c=') !== 0) return;
+    var payload = h.slice(3);
+    if(!payload) return;
+    openShared(payload).catch(function(){
+      V.toast('اللينك ده مش مظبوط أو ناقص');
+      history.replaceState(null,'',baseUrl());
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(checkHash, 500); }); else setTimeout(checkHash, 500);
+  window.addEventListener('hashchange', checkHash);
+})();
+
+</script>
+<script>
+/* ===== nova v12: landing demo, first-answer moment, what's new ===== */
+(function(){
+  'use strict';
+  var V = window.NV12, $ = V.$;
+  var DEMO_KEY = 'nova_demo_v1';
+
+  function used(){
+    try{ return localStorage.getItem(DEMO_KEY) === '1'; }catch(e){ return false; }
+  }
+  function markUsed(){ try{ localStorage.setItem(DEMO_KEY,'1'); }catch(e){} }
+
+  function buildDemo(){
+    var landing = $('nv11Landing');
+    if(!landing || $('nv12Demo')) return;
+    var micro = landing.querySelector('.nv11-l-micro');
+    var wrap = document.createElement('div');
+    wrap.className = 'nv12-demo';
+    wrap.id = 'nv12Demo';
+    wrap.innerHTML =
+      '<div class="nv12-demo-h"><b>جرّب سؤال واحد دلوقتي</b><span>من غير تسجيل</span></div>'+
+      '<div class="nv12-demo-in"><input id="nv12DemoInput" type="text" inputmode="text" autocomplete="off" placeholder="مثال: اشرحلي الذكاء الاصطناعي في سطرين" /><button id="nv12DemoGo" type="button">اسأل</button></div>'+
+      '<div class="nv12-demo-out" id="nv12DemoOut" hidden></div>'+
+      '<div class="nv12-demo-foot" id="nv12DemoFoot">سؤال واحد لكل زائر · الرد بياخد ثواني</div>';
+
+    if(micro && micro.parentNode) micro.parentNode.insertBefore(wrap, micro.nextSibling);
+    else landing.querySelector('.nv11-l-inner').appendChild(wrap);
+
+    var inp = wrap.querySelector('#nv12DemoInput');
+    var go = wrap.querySelector('#nv12DemoGo');
+    var out = wrap.querySelector('#nv12DemoOut');
+    var foot = wrap.querySelector('#nv12DemoFoot');
+
+    if(used()){
+      inp.disabled = true; go.disabled = true;
+      inp.placeholder = 'استخدمت سؤالك المجاني';
+      foot.textContent = 'سؤالك المجاني اتستخدم. افتح Nova وهتلاقي كل حاجة.';
+      var cta = document.createElement('div'); cta.className = 'nv12-demo-cta';
+      var b = document.createElement('button'); b.type='button'; b.className='nv12-btn solid'; b.textContent='افتح Nova وكمّل';
+      b.addEventListener('click', function(){ var s = $('nv11StartBtn'); if(s) s.click(); });
+      cta.appendChild(b); wrap.appendChild(cta);
+      return;
+    }
+
+    function ask(){
+      var q = (inp.value||'').trim();
+      if(q.length < 3){ inp.focus(); return; }
+      if(go.disabled) return;
+      go.disabled = true; inp.disabled = true; go.textContent = '…';
+      out.hidden = false;
+      out.className = 'nv12-demo-out';
+      out.innerHTML = '<div class="nv12-skel" style="width:92%"></div><div class="nv12-skel" style="width:70%"></div>';
+      foot.textContent = 'بيفكر…';
+      var msgs = [
+        { role:'system', content:'أنت Nova، شات ذكاء اصطناعي مصري. رد على السؤال في ٣ أسطر كحد أقصى، بالمصري، من غير مقدمات ولا حشو. لو السؤال محتاج تفاصيل، ادّي أهم نقطتين بس.' },
+        { role:'user', content: q }
+      ];
+      V.chat(msgs, { temp:0.6, maxTokens:220, timeout:40000 }).then(function(txt){
+        var answer = String(txt||'').trim();
+        if(!answer) throw new Error('empty');
+        markUsed();
+        out.className = 'nv12-demo-out answer';
+        out.textContent = answer;
+        V.haptic(10);
+        if(!V.reduced()) V.confetti();
+        foot.textContent = 'دي إجابة سريعة. جوه التطبيق فيه موديلات وذاكرة وملفات وقوالب.';
+        var cta = document.createElement('div'); cta.className = 'nv12-demo-cta';
+        var b = document.createElement('button'); b.type='button'; b.className='nv12-btn solid'; b.textContent='كمّل معايا في التطبيق';
+        b.addEventListener('click', function(){ var s = $('nv11StartBtn'); if(s) s.click(); });
+        cta.appendChild(b);
+        wrap.appendChild(cta);
+        inp.disabled = true; go.disabled = true; go.textContent = 'تم';
+      }).catch(function(err){
+        out.className = 'nv12-demo-out';
+        out.innerHTML = '';
+        var e = document.createElement('div'); e.className='nv12-why';
+        e.textContent = 'السؤال مش راضي يشتغل دلوقتي. تقدر تفتح التطبيق وتجرّب على طول.';
+        out.appendChild(e);
+        var cta = document.createElement('div'); cta.className='nv12-demo-cta';
+        var b = document.createElement('button'); b.type='button'; b.className='nv12-btn solid'; b.textContent='افتح Nova';
+        b.addEventListener('click', function(){ var s = $('nv11StartBtn'); if(s) s.click(); });
+        cta.appendChild(b); out.appendChild(cta);
+        foot.textContent = 'مفيش مشكلة، سؤالك المجاني لسه متاح.';
+        inp.disabled = false; go.disabled = false; go.textContent = 'جرّب تاني';
+        console.warn('v12 demo', err && err.message);
+      });
+    }
+    go.addEventListener('click', ask);
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); ask(); } });
+  }
+
+  /* hero glow */
+  function addGlow(){
+    var inner = document.querySelector('.nv11-l-inner');
+    if(!inner || inner.querySelector('.nv12-glow')) return;
+    var g = document.createElement('div'); g.className = 'nv12-glow'; g.setAttribute('aria-hidden','true');
+    inner.insertBefore(g, inner.firstChild);
+  }
+
+  /* what's new */
+  window.nv12WhatsNew = function(){
+    var body = document.createElement('div');
+    body.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+    [
+      ['الرد بالصوت','زرار «اسمع» تحت كل رد، وزرار إيقاف وهو بيقرا، وإعداد يخلي كل رد جديد يتقرأ لوحده. بيختار صوت عربي (مصري لو موجود) وبيتعامل لو مفيش صوت عربي على الجهاز.'],
+      ['مكتبة القوالب','٣٠ قالب جاهز بالمصري: سيرة، إيميلات، إعلانات، خطة مذاكرة، ترجمة، كود. بحث فوري، ودوسة واحدة تحطّه في خانة الكتابة.'],
+      ['شارك المحادثة كلينك','المحادثة بتتضغط جوه اللينك نفسه، مفيش سيرفر. اللي يفتحه يشوفها للقراءة بس، وزرار «افتح نسخة عندك» ينقلها لسجله.'],
+      ['وضع المذاكرة','صوّر صفحة من الكتاب، وهيطلعلك ٥ أسئلة اختيار من متعدد، بتشوف الإجابة والسبب، وفي الآخر درجتك.'],
+      ['ديمو حي على الصفحة الرئيسية','سؤال واحد من غير تسجيل، بإجابة حقيقية قصيرة. بعدها دعوة تكمل في التطبيق.'],
+      ['شكل أفخم','خط عربي جديد (IBM Plex Sans Arabic)، مقاسات ومسافات أظبط، حواف وظلال أنعم، ووضع ليلي بعمق بدل الأسود المسطح.'],
+      ['الحركة والحياة','دخول متتابع للرسايل والكروت، تفاعل على كل زرار، مؤشر كتابة، هيكل تحميل، كونفيتي أول إجابة، واهتزاز خفيف على الموبايل. كل ده بيتوقف لو الجهاز طالب حركة أقل.'],
+      ['الإعدادات اتعادت بنائها','كل مفتاح بقى شغال وبيتحفظ بعد ما تقفل وتفتح، والتسميات بتقول الحالة الحقيقية مش حاجة تانية.']
+    ].forEach(function(n){
+      var c = document.createElement('div'); c.className = 'nv11-row';
+      c.style.cssText = 'flex-direction:column;align-items:stretch;gap:3px';
+      c.innerHTML = '<b>'+V.esc(n[0])+'</b><span>'+V.esc(n[1])+'</span>';
+      body.appendChild(c);
+    });
+    if(window.nv11Sheet) window.nv11Sheet('إيه الجديد في v12','كل اللي اتضاف في النسخة دي', body);
+    else V.modal('إيه الجديد في v12','').body.appendChild(body);
+  };
+
+  /* first answer moment */
+  var pending = false;
+  try{
+    var prevSend = window.sendPrompt;
+    if(typeof prevSend === 'function'){
+      window.sendPrompt = function(){ pending = true; return prevSend.apply(this, arguments); };
+    }
+  }catch(e){}
+  try{
+    var prevR = window.renderMessages;
+    window.renderMessages = function(){
+      var r = prevR ? prevR.apply(this, arguments) : undefined;
+      try{
+        if(pending && !isBusy){
+          var conv = getActiveConv();
+          var last = conv && conv.messages && conv.messages[conv.messages.length-1];
+          if(last && last.role === 'assistant' && last.text && String(last.text).trim().length > 8){
+            pending = false;
+            var seen = false;
+            try{ seen = localStorage.getItem('nova_confetti_v1') === '1'; }catch(e){}
+            if(!seen){
+              V.confetti(); V.haptic(12);
+              try{ localStorage.setItem('nova_confetti_v1','1'); }catch(e){}
+            }
+          }
+        }
+      }catch(e){}
+      return r;
+    };
+  }catch(e){}
+
+  function boot(){
+    addGlow();
+    buildDemo();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  setTimeout(boot, 900);
+  setTimeout(boot, 2400);
+})();
+
+</script>
+<script>
+/* ===== nova v12: Studio on the v3 path (better images) ===== */
+(function(){
+  'use strict';
+  var V = window.NV12, $ = V.$;
+
+  var NEG = 'blurry, lowres, jpeg artifacts, watermark, signature, extra fingers, extra limbs, deformed hands, mutated anatomy, bad face, asymmetric eyes, distorted text, gibberish letters';
+  var V3_SUFFIX = 'professional photography, razor sharp focus, natural skin texture, anatomically correct hands with five fingers, cinematic lighting, high dynamic range, 8k detail';
+  var AR_NOTE = 'render the Arabic text exactly as written, correct Arabic letterforms joined properly, no latin letters, clean typography';
+
+  function quality(){ try{ return (workspace.settings.imgQuality || 'high'); }catch(e){ return 'high'; } }
+  function isV3(){ try{ return activeModelId === 'v3'; }catch(e){ return true; } }
+
+  function sizeFor(ratio, q){
+    var max = q === 'max' ? 1344 : 1024;
+    var base = q === 'max' ? 1152 : 896;
+    if(ratio === '16:9') return { w: max, h: Math.round(max*9/16/8)*8 };
+    if(ratio === '9:16') return { w: Math.round(base*9/16/8)*8, h: max };
+    if(ratio === '4:3')  return { w: max, h: Math.round(max*3/4/8)*8 };
+    return { w: q === 'max' ? 1152 : 1024, h: q === 'max' ? 1152 : 1024 };
+  }
+
+  var origBuild = window.buildPollinationsUrl;
+  window.buildPollinationsUrl = function(promptEn, ratio, seed){
+    if(!isV3() || typeof origBuild !== 'function') {
+      return origBuild ? origBuild.apply(this, arguments) : 'https://image.pollinations.ai/prompt/' + encodeURIComponent(promptEn||'art');
+    }
+    var q = quality();
+    var sz = sizeFor(ratio, q);
+    var prompt = String(promptEn || 'art') + ', ' + V3_SUFFIX;
+    var url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt)
+      + '?width=' + sz.w + '&height=' + sz.h
+      + '&seed=' + seed
+      + '&nologo=true&model=flux&enhance=true&private=true'
+      + '&negative_prompt=' + encodeURIComponent(NEG);
+    return url;
+  };
+
+  /* richer prompt build for v3, including Arabic-text instructions */
+  var origEnhance = window.enhanceImagePromptToEnglish;
+  window.enhanceImagePromptToEnglish = function(rawArabicPrompt, styleTag){
+    if(!isV3() || typeof origEnhance !== 'function'){
+      return origEnhance ? origEnhance.apply(this, arguments) : Promise.resolve(String(rawArabicPrompt||''));
+    }
+    var raw = String(rawArabicPrompt || '');
+    var hasArabic = /[\u0600-\u06FF]/.test(raw);
+    var quoted = (raw.match(/[«"“]([^»"”]{2,40})[»"”]/) || [])[1] || '';
+    var sys = 'You are a senior art director writing one image-generation prompt in English. '+
+      'Take the user request and write a single vivid, concrete prompt (max 45 words) that describes: subject, action, setting, lighting, camera (lens and framing), colour palette and mood. '+
+      'Be specific and physical, never abstract. No lists, no quotes, no explanation, no preamble.';
+    if(quoted && /[\u0600-\u06FF]/.test(quoted)){
+      sys += ' The image must contain the Arabic text "' + quoted + '" — keep that exact Arabic string inside the prompt, wrapped in double quotes, and say it is written clearly and correctly.';
+    }
+    if(/\b(يد|إيد|ايد|وش|وجه|طفل|بنت|ست|راجل|شاب|ناس)\b/.test(raw)){
+      sys += ' Emphasise natural anatomy: correct hands with five fingers and a realistic face.';
+    }
+    var key = ''; try{ key = novaKey(); }catch(e){}
+    var ep = ''; try{ ep = novaEndpoint(); }catch(e){}
+    var model = ''; try{ model = novaModel(); }catch(e){}
+    if(!key || !ep) return Promise.resolve(raw + ', ' + (styleTag||''));
+    return fetch(ep, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+key },
+      body: JSON.stringify({
+        model: model,
+        messages: [ { role:'system', content: sys }, { role:'user', content: raw } ],
+        temperature: 0.55,
+        max_tokens: 160
+      })
+    }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      var en = ((d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '').trim().replace(/^["']|["']$/g,'');
+      if(en.length > 8) return en + (styleTag ? ', ' + styleTag : '') + (quoted && /[\u0600-\u06FF]/.test(quoted) ? ', with the Arabic text "' + quoted + '"' : '');
+      return raw + ', ' + (styleTag||'');
+    }).catch(function(){ return raw + ', ' + (styleTag||''); });
+  };
+
+  /* ---------- studio quality control ---------- */
+  function addQualityControl(){
+    var bar = $('imgStudioBar');
+    if(!bar || bar.querySelector('#nv12QualityGroup')) return;
+    var grp = document.createElement('div');
+    grp.className = 'studio-group';
+    grp.id = 'nv12QualityGroup';
+    [['high','عالي'],['max','أقصى']].forEach(function(pair){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'studio-pill' + (quality() === pair[0] ? ' active' : '');
+      b.textContent = 'جودة ' + pair[1];
+      b.addEventListener('click', function(){
+        try{ workspace.settings.imgQuality = pair[0]; saveWorkspace(); }catch(e){}
+        Array.prototype.forEach.call(grp.children, function(x){ x.classList.remove('active'); });
+        b.classList.add('active');
+        V.toast('جودة الصور: ' + pair[1]);
+      });
+      grp.appendChild(b);
+    });
+    var cost = bar.querySelector('.cost-tag');
+    if(cost) bar.insertBefore(grp, cost);
+    else bar.appendChild(grp);
+  }
+
+  /* entering image mode should land on v3 */
+  function forceV3ForImages(){
+    var btn = $('quickCreateImageBtn');
+    if(!btn || btn.dataset.v12) return;
+    btn.dataset.v12 = '1';
+    btn.addEventListener('click', function(){
+      setTimeout(function(){
+        try{ if(activeModelId !== 'v3' && typeof setNovaModel === 'function') setNovaModel('v3'); }catch(e){}
+        addQualityControl();
+      }, 120);
+    }, true);
+  }
+
+  /* ---------- Arabic text overlay (exact letterforms, not model guesswork) ---------- */
+  function quotedArabic(raw){
+    var m = String(raw||'').match(/[«"“]([^»"”]{2,40})[»"”]/);
+    return m && /[\u0600-\u06FF]/.test(m[1]) ? m[1].trim() : '';
+  }
+  V.quotedArabic = quotedArabic;
+  V.stampArabic = function(imgEl, text){
+    return new Promise(function(resolve){
+      try{
+        var img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function(){
+          try{
+            var c = document.createElement('canvas');
+            c.width = img.naturalWidth; c.height = img.naturalHeight;
+            var cx = c.getContext('2d');
+            cx.drawImage(img, 0, 0);
+            var band = Math.round(c.height * 0.16);
+            var g = cx.createLinearGradient(0, c.height-band, 0, c.height);
+            g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.55)');
+            cx.fillStyle = g; cx.fillRect(0, c.height-band, c.width, band);
+            var fs = Math.round(c.height * 0.075);
+            cx.font = '700 ' + fs + 'px "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif';
+            cx.textAlign = 'center'; cx.textBaseline = 'middle';
+            cx.direction = 'rtl';
+            cx.shadowColor = 'rgba(0,0,0,.55)'; cx.shadowBlur = fs*0.18;
+            cx.fillStyle = '#fff';
+            cx.fillText(text, c.width/2, c.height - band/2);
+            resolve(c.toDataURL('image/jpeg', 0.92));
+          }catch(e){ resolve(null); }
+        };
+        img.onerror = function(){ resolve(null); };
+        img.src = imgEl.currentSrc || imgEl.src;
+      }catch(e){ resolve(null); }
+    });
+  };
+
+  function boot(){
+    addQualityControl(); forceV3ForImages();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 900); }); else setTimeout(boot, 900);
+  setTimeout(boot, 2200);
+  setTimeout(boot, 4200);
+})();
+
+/* ---------- apply the exact Arabic text to v3 images that asked for it ---------- */
+(function(){
+  'use strict';
+  var V = window.NV12;
+  function run(){
+    var box = document.getElementById('chatMessages');
+    if(!box) return;
+    var conv = null; try{ conv = getActiveConv(); }catch(e){ return; }
+    var ai = (conv.messages||[]).filter(function(m){ return m.role !== 'user'; });
+    var rows = box.querySelectorAll('.msg.ai');
+    Array.prototype.forEach.call(rows, function(row, i){
+      var m = ai[i];
+      if(!m || !m.imageUrl || m.__stamped) return;
+      var text = V.quotedArabic ? V.quotedArabic(m.imagePrompt) : '';
+      if(!text) return;
+      m.__stamped = true;
+      var img = row.querySelector('.gen-img-card img');
+      if(!img) return;
+      V.stampArabic(img, text).then(function(dataUrl){
+        if(!dataUrl) return;
+        img.src = dataUrl;
+        m.imageUrl = dataUrl;
+        try{ saveWorkspace(); }catch(e){}
+      });
+    });
+  }
+  try{
+    var prev = window.renderMessages;
+    window.renderMessages = function(){
+      var r = prev ? prev.apply(this, arguments) : undefined;
+      try{ setTimeout(run, 400); }catch(e){}
+      return r;
+    };
+  }catch(e){}
+})();
+
+/* ---------- honest model label + graceful retry when the free image service is busy ---------- */
+(function(){
+  'use strict';
+  var V = window.NV12;
+  try{
+    var prevSend = window.sendPrompt;
+    if(typeof prevSend === 'function'){
+      window.sendPrompt = function(){
+        var p = prevSend.apply(this, arguments);
+        Promise.resolve(p).then(function(){
+          try{
+            var cv = getActiveConv();
+            var m = cv.messages[cv.messages.length-1];
+            if(m && m.imageUrl && /Nova v2 Pro/.test(m.text||'')){
+              var label = (typeof activeModelId !== 'undefined' && activeModelId === 'v3') ? 'Nova v3 Max' : 'Nova v2 Pro';
+              m.text = String(m.text).replace('Nova v2 Pro', label);
+              saveWorkspace(); renderMessages();
+            }
+          }catch(e){}
+        }).catch(function(){});
+        return p;
+      };
+    }
+  }catch(e){}
+
+  var retried = new WeakMap();
+  function watchImages(){
+    var box = document.getElementById('chatMessages');
+    if(!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.gen-img-card img'), function(img){
+      if(img.dataset.v12watch) return;
+      img.dataset.v12watch = '1';
+      img.addEventListener('error', function(){
+        var n = retried.get(img) || 0;
+        if(n >= 2) return;
+        retried.set(img, n+1);
+        var card = img.closest('.gen-img-card');
+        var loader = card && card.querySelector('.gen-img-loader');
+        if(loader){
+          loader.innerHTML = '<span style="color:#fbbf24;">خدمة الصور المجانية مزحومة دلوقتي. هنعيد المحاولة بعد ٤٥ ثانية…</span>';
+          loader.style.display = '';
+          img.style.opacity = '0';
+        }
+        setTimeout(function(){
+          try{
+            var base = img.src.split('&r=')[0];
+            img.src = base + '&r=' + Date.now();
+          }catch(e){}
+        }, 46000);
+      });
+    });
+  }
+  try{
+    var prev = window.renderMessages;
+    window.renderMessages = function(){
+      var r = prev ? prev.apply(this, arguments) : undefined;
+      try{ setTimeout(watchImages, 500); }catch(e){}
+      return r;
+    };
+  }catch(e){}
+})();
+
+/* studio bar label: say which model is actually generating */
+(function(){
+  function fix(){
+    var bar = document.getElementById('imgStudioBar');
+    if(!bar) return;
+    var lab = bar.querySelector('span');
+    if(!lab) return;
+    var v3 = false;
+    try{ v3 = activeModelId === 'v3'; }catch(e){}
+    var want = v3 ? 'استوديو v3:' : 'استوديو v2:';
+    if(lab.textContent !== want) lab.textContent = want;
+  }
+  setInterval(fix, 1200);
+})();
+
+</script>
 </body>
 </html>
