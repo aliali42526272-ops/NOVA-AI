@@ -47,7 +47,7 @@ svg{display:block}
 .app{position:relative;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 
 /* ---------- top bar ---------- */
-.topbar{display:flex;align-items:center;gap:8px;padding:12px var(--gutter) 8px;flex:none;direction:ltr}
+.topbar{display:flex;align-items:center;gap:8px;padding:12px var(--gutter) 8px;flex:none;direction:ltr;position:relative;z-index:41;background:var(--bg)}
 .circ{width:44px;height:44px;border-radius:var(--r4);background:var(--surface-2);display:grid;place-items:center;color:#eaeaea;flex:none;transition:background var(--motion)}
 .circ:active{background:var(--surface-3)}
 
@@ -63,6 +63,8 @@ bdi{unicode-bidi:isolate}
 .tokens-card .t3{font-size:10px;color:#8A8A8A;margin-top:6px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .buy-note{font-size:12.5px;color:var(--muted);line-height:1.7;padding:8px 4px 10px}
 .buy-cta{width:100%;height:44px;font-size:15px;opacity:.55}
+html[data-theme="light"] .buy-cta{opacity:1;background:#E8E8E8;color:#8A8A8A}
+html[data-theme="light"] .buy-cta.on{background:#0A0A0A;color:#FFFFFF;opacity:1}
 .buy-cta.on{opacity:1}
 
 .refill-note{display:flex;align-items:center;gap:6px;align-self:center;font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r4);padding:6px 10px;margin:2px 0}
@@ -302,6 +304,8 @@ html[data-theme="light"] .pack-row.sel{background:#FFFFFF;border-color:#0A0A0A;b
 .s-row .v{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .s-row.danger{color:#f08c8c}
 html[data-theme="light"] .s-row.danger{color:#c0392b}
+html[data-theme="light"] .sheet .buy-cta{background:#E8E8E8;color:#8A8A8A;opacity:1}
+html[data-theme="light"] .sheet .buy-cta.on{background:#0A0A0A;color:#FFFFFF;opacity:1}
 .s-head{padding:12px 12px 6px;font-size:15px;font-weight:600}
 .s-sep{height:1px;background:var(--line);margin:6px 12px}
 .seg{display:flex;background:var(--surface-2);border-radius:var(--r4);padding:2px}
@@ -491,6 +495,24 @@ html[data-theme="light"] .ss-seg button.on{background:#0A0A0A;color:#fff}
 html[data-theme="light"] .ss-about .nmark{color:#0A0A0A}
 html.no-cost .cost-note{display:none}
 body.noanim *,body.noanim *::before,body.noanim *::after{transition:none !important;animation:none !important}
+
+/* ---------- artifacts, bot panel, search ---------- */
+.artifact .art-dl{color:var(--text);border-color:var(--line)}
+.artifact iframe{min-height:320px}
+.bot-stat{font-size:12px;color:var(--muted);padding:0 2px 12px}
+.bot-out{margin-top:12px}
+.bot-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.bot-copy{font-size:11px;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.bot-text{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;font-size:13.5px;line-height:1.65}
+.bot-q{display:block;width:100%;text-align:right;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r2);padding:11px 12px;margin-bottom:8px;font-size:13.5px;color:var(--text)}
+.bot-q:hover{background:var(--surface-3)}
+.bot-wait{font-size:12.5px;color:var(--muted)}
+.p-count{font-size:11.5px;color:var(--muted-2);margin:0 2px 8px}
+mark{background:#ffffff;color:#000000;border-radius:3px;padding:0 1px}
+html[data-theme="light"] mark{background:#111111;color:#ffffff}
+html[data-theme="light"] .bot-text,
+html[data-theme="light"] .bot-q{background:#F5F5F5;border-color:#E2E2E2;color:#0A0A0A}
+html[data-theme="light"] .artifact .art-dl{color:#0A0A0A;border-color:#DADADA}
 </style>
 <script>
 (function(){var l="en";try{l=localStorage.getItem("nova_lang")||"en";}catch(e){}
@@ -1024,7 +1046,9 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     document.documentElement.lang = (LANG === "ar") ? "ar" : "en";
     document.documentElement.dir = (LANG === "ar") ? "rtl" : "ltr";
     document.documentElement.classList.add("lang-ready");
+      try{ renderMoney(); }catch(_){}
   }
+
   function setLang(l){
     LANG = (l === "ar") ? "ar" : "en";
     try{ localStorage.setItem("nova_lang", LANG); }catch(_){}
@@ -1044,6 +1068,35 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       sheet = $("sheet"), modeChip = $("modeChip"), modeLabel = $("modeLabel"),
       tokensValue = $("tokensValue"), drawerTokens = $("drawerTokens");
 
+  function renderMoney(){
+    Array.prototype.forEach.call(document.querySelectorAll(".model-row"), function(r){
+      var c = r.querySelector(".cost"), v = r.getAttribute("data-cost");
+      if(!c || !v) return;
+      var one = String(v) === "1";
+      var txt = (LANG === "ar" ? arNum(v) : v) + (LANG === "ar" ? (one ? " توكن" : " توكنز") : (one ? " token" : " tokens"));
+      if(c.textContent.trim() !== txt) c.textContent = txt;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".pack-row"), function(b){
+      var n = b.getAttribute("data-pack"), pr = b.getAttribute("data-price");
+      if(!n || !pr) return;
+      var ns = b.querySelector(".pk-n"), ps = b.querySelector(".pk-p"), tag = b.querySelector(".pk-tag");
+      var t1 = (LANG === "ar" ? arNum(n) : n) + (LANG === "ar" ? " توكنز" : " tokens");
+      var t2 = (LANG === "ar" ? arNum(pr) : pr) + (LANG === "ar" ? " ج.م" : " EGP");
+      if(ns && ns.textContent.replace(/\s+/g, " ").trim() !== t1) ns.innerHTML = "<bdi>" + (LANG === "ar" ? arNum(n) : n) + "</bdi> " + (LANG === "ar" ? "توكنز" : "tokens");
+      if(ps && ps.textContent.replace(/\s+/g, " ").trim() !== t2) ps.innerHTML = "<bdi>" + (LANG === "ar" ? arNum(pr) : pr) + "</bdi> " + (LANG === "ar" ? "ج.م" : "EGP");
+      if(tag){ var t3 = LANG === "ar" ? "الأكثر توفيراً" : "Best value"; if(tag.textContent.trim() !== t3) tag.textContent = t3; }
+      var u = b.querySelector(".pk-u");
+      if(u){
+        var pn = parseFloat(pr), tn = parseFloat(n);
+        var unitAr = (pn * 100 / tn).toFixed(1).replace(/\.0$/, "");
+        var unitEn = (pn / tn).toFixed(3);
+        var uTxt = LANG === "ar" ? unitAr + " قرش / توكن" : unitEn + " EGP / token";
+        if(u.textContent.replace(/\s+/g, " ").trim() !== uTxt) u.innerHTML = "<bdi>" + (LANG === "ar" ? arNum(unitAr) : unitEn) + "</bdi> " + (LANG === "ar" ? "قرش / توكن" : "EGP / token");
+      }
+      var lab = (LANG === "ar" ? arNum(n) : n) + (LANG === "ar" ? " توكنز" : " tokens");
+      if(b.getAttribute("data-label") !== lab) b.setAttribute("data-label", lab);
+    });
+  }
   function arNum(n){
     if(LANG !== "ar") return String(n);
     return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; });
@@ -1443,13 +1496,17 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       saveTok(); renderTokens();
       state.busy = false;
       setSending(false);
-      if(full && sendMode) renderArtifact(bodyEl.parentNode, full, sendMode);
+      if(full && sendMode){
+        var rendered = renderArtifact(bodyEl.parentNode, full, sendMode);
+        if(!rendered) repairArtifact(bodyEl.parentNode, full, sendMode);
+      }
       if(sendMode) setMode(null);
       if(full) attachActions(bodyEl.parentNode, full, model.cost);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
     var body = buildBody(state.model);
+    if(sendMode) body.max_tokens = Math.max(body.max_tokens || 800, 2600);
     var chain = [body];
 
     function attempt(i){
@@ -1563,7 +1620,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     closeDrawer(); closeSheet(); closeSettings(); closeBuy();
     panel.classList.add("on"); panel.setAttribute("aria-hidden","false");
     panelTitle.textContent = "بحث";
-    panelBody.innerHTML = '<input class="p-search" id="pSearch" placeholder="دوّر في المحادثات والرسايل" />' +
+    panelBody.innerHTML = '<input class="p-search" id="pSearch" placeholder="' + (LANG === "ar" ? "دوّر في المحادثات والرسايل" : "Search chats and messages") + '" />' +
       '<div id="pResults"></div>';
     var inp = $("pSearch");
     inp.addEventListener("input", function(){ paintSearch(inp.value.trim()); });
@@ -1574,56 +1631,118 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     var out = $("pResults");
     if(!out) return;
     out.innerHTML = "";
-    var hits = [];
-    store.threads.forEach(function(t){
-      if(!q){ hits.push({ t:t, kind:"محادثة", snip:"" }); return; }
-      var inTitle = (t.title || "").indexOf(q) >= 0;
-      var snip = "";
-      for(var i=0;i<t.msgs.length;i++){
-        var tx = t.msgs[i].text || "";
-        if(tx.indexOf(q) >= 0){ snip = tx.replace(/\s+/g, " "); break; }
+    var needle = String(q || "").toLowerCase();
+    function findIn(msgs){
+      for(var i = msgs.length - 1; i >= 0; i--){
+        var tx = msgs[i].text || "";
+        if(tx && tx.toLowerCase().indexOf(needle) >= 0) return tx.replace(/\s+/g, " ");
       }
-      if(inTitle || snip) hits.push({ t:t, kind: snip ? "رسالة" : "عنوان", snip:snip });
+      return "";
+    }
+    function hl(str){
+      var e = esc(str);
+      if(!q) return e;
+      var qe = esc(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      try{ return e.replace(new RegExp(qe, "gi"), function(mm){ return "<mark>" + mm + "</mark>"; }); }catch(_){ return e; }
+    }
+    var hits = [];
+    if(cur && cur.msgs.length){
+      var cs = q ? findIn(cur.msgs) : "";
+      var ct = (cur.title || "").toLowerCase();
+      if(!q || cs || ct.indexOf(needle) >= 0) hits.push({ id: cur.id, title: cur.title || (LANG === "ar" ? "المحادثة الحالية" : "Current chat"), msgs: cur.msgs, kind: LANG === "ar" ? "الحالية" : "current", snip: cs, live: true });
+    }
+    store.threads.forEach(function(t){
+      if(cur && t.id === cur.id) return;
+      var inTitle = q ? (t.title || "").toLowerCase().indexOf(needle) >= 0 : true;
+      var snip = q ? findIn(t.msgs) : "";
+      if(inTitle || snip) hits.push({ id: t.id, title: t.title || (LANG === "ar" ? "محادثة" : "Chat"), msgs: t.msgs, kind: snip ? (LANG === "ar" ? "رسالة" : "message") : (LANG === "ar" ? "عنوان" : "title"), snip: snip });
     });
     if(!hits.length){
-      out.innerHTML = '<div class="hist-empty">' + (q ? "مفيش نتايج لـ \"" + esc(q) + "\"." : "مفيش محادثات محفوظة لسه.") + '</div>';
+      out.innerHTML = '<div class="hist-empty">' + (q
+        ? (LANG === "ar" ? 'مفيش نتايج لـ "' + esc(q) + '".' : 'No results for "' + esc(q) + '".')
+        : (LANG === "ar" ? "مفيش محادثات محفوظة لسه." : "No saved chats yet.")) + '</div>';
       return;
     }
+    var cnt = document.createElement("div");
+    cnt.className = "p-count";
+    cnt.textContent = LANG === "ar" ? arNum(hits.length) + " نتيجة" : hits.length + " result" + (hits.length === 1 ? "" : "s");
+    out.appendChild(cnt);
     hits.slice(0, 40).forEach(function(h){
       var b = document.createElement("button");
       b.className = "p-hit";
-      var bt = document.createElement("b"); bt.textContent = h.t.title || "محادثة";
+      var bt = document.createElement("b"); bt.innerHTML = hl(h.title);
       b.appendChild(bt);
-      if(h.snip){ var sp = document.createElement("span"); sp.textContent = h.snip.slice(0, 90); b.appendChild(sp); }
-      var ii = document.createElement("i"); ii.textContent = h.kind + " · " + arNum(h.t.msgs.length) + " رسالة"; b.appendChild(ii);
-      b.addEventListener("click", function(){ openThread(h.t.id); });
+      if(h.snip){ var sp = document.createElement("span"); sp.innerHTML = hl(h.snip.slice(0, 110)); b.appendChild(sp); }
+      var ii = document.createElement("i"); ii.textContent = h.kind + " · " + arNum(h.msgs.length) + (LANG === "ar" ? " رسالة" : " msgs");
+      b.appendChild(ii);
+      b.addEventListener("click", function(){ if(h.live){ closePanel(); } else { openThread(h.id); } });
       out.appendChild(b);
     });
   }
 
   /* ===== NOVA Bot ===== */
+  function botCall(sys, user, maxTok){
+    var payload = { model: "gemini-3.5-flash-lite", messages: [ { role:"system", content: sys }, { role:"user", content: user } ], stream:false, temperature:0.5, max_tokens: maxTok || 800 };
+    return postDirect(payload).then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); }).then(function(j){
+      return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+    });
+  }
   function openBot(){
     closeDrawer(); closeSheet(); closeSettings(); closeBuy();
     panel.classList.add("on"); panel.setAttribute("aria-hidden","false");
     panelTitle.textContent = "NOVA Bot";
-    panelBody.innerHTML =
-      '<div class="p-empty" style="text-align:right;padding:0 2px 14px">مساعد سريع جوه NOVA. بيشتغل على المحادثة اللي قدامك: يلخصها، يصدّرها، أو يبدأ واحدة جديدة. مش بوت بيسجل نفسه في الخلفية.</div>' +
-      '<div id="botRows"></div>';
+    var spent = 0;
+    cur.msgs.forEach(function(m){ if(m.cost) spent += m.cost; });
+    var stat = cur.msgs.length
+      ? (LANG === "ar" ? arNum(cur.msgs.length) + " رسالة في المحادثة دي · " + arNum(spent) + " توكنز" : cur.msgs.length + " messages in this chat · " + spent + " tokens")
+      : (LANG === "ar" ? "مفيش محادثة مفتوحة. ابدأ واحدة وأنا أشتغل عليها." : "No chat open yet. Start one and I will work on it.");
+    panelBody.innerHTML = '<div class="bot-stat">' + stat + '</div><div id="botRows"></div><div id="botOut"></div>';
     var rows = $("botRows");
-    rows.appendChild(rowEl("لخّص المحادثة", "ملخص قصير لآخر محادثة", function(){
-      closePanel();
-      if(!cur.msgs.length){ toast("مفيش محادثة ألخصها لسه"); return; }
-      input.value = "لخّص المحادثة دي في ٥ نقاط قصيرة بالعربي"; autosize(); send();
-    }, null));
-    rows.appendChild(rowEl("صدّر المحادثة", "ملف نصي تنزله", function(){
-      if(!cur.msgs.length){ toast("مفيش محادثة أصدّرها لسه"); return; }
-      var txt = cur.msgs.map(function(m){ return (m.role === "user" ? "أنا: " : "NOVA: ") + (m.text || "[صورة]"); }).join("\n\n");
+    rows.appendChild(rowEl(LANG === "ar" ? "لخّص المحادثة" : "Summarise this chat", LANG === "ar" ? "ملخص حقيقي من NOVA" : "A real summary from NOVA", function(){ botRun("summary"); }, null));
+    rows.appendChild(rowEl(LANG === "ar" ? "٣ أسئلة متابعة" : "3 follow-up questions", LANG === "ar" ? "اضغط على سؤال يتحط في الشات" : "Tap one to drop it in the composer", function(){ botRun("followups"); }, null));
+    rows.appendChild(rowEl(LANG === "ar" ? "صدّر المحادثة" : "Export this chat", LANG === "ar" ? "ملف نصي تنزله" : "Download as a text file", function(){
+      if(!cur.msgs.length){ toast(LANG === "ar" ? "مفيش محادثة أصدّرها لسه" : "No chat to export yet"); return; }
+      var txt = cur.msgs.map(function(m){ return (m.role === "user" ? (LANG === "ar" ? "أنا: " : "Me: ") : "NOVA: ") + (m.text || "[image]"); }).join("\n\n");
       download("nova-chat-" + Date.now() + ".txt", txt, "text/plain;charset=utf-8");
-      toast("اتنزلت المحادثة");
+      toast(LANG === "ar" ? "اتنزلت المحادثة" : "Chat downloaded");
     }, null));
-    rows.appendChild(rowEl("محادثة جديدة", "يبدأ من صفحة نضيقة", function(){
-      closePanel(); $("newChat").click();
-    }, null));
+    rows.appendChild(rowEl(LANG === "ar" ? "محادثة جديدة" : "New chat", LANG === "ar" ? "يبدأ من صفحة نضيقة" : "Start from a clean page", function(){ closePanel(); $("newChat").click(); }, null));
+  }
+  function botRun(kind){
+    var out = $("botOut");
+    if(!out) return;
+    if(!cur.msgs.length){ toast(LANG === "ar" ? "مفيش محادثة أشتغل عليها" : "No chat to work on"); return; }
+    var convo = cur.msgs.slice(-12).map(function(m){ return (m.role === "user" ? "المستخدم: " : "NOVA: ") + (m.text || "[صورة]"); }).join("\n");
+    out.innerHTML = '<div class="bot-out"><div class="bot-wait">' + (LANG === "ar" ? "بشتغل..." : "Working...") + '</div></div>';
+    var sys = kind === "summary"
+      ? "لخّص المحادثة دي في ٥ نقاط قصيرة بنفس لغة المستخدم، بدون مقدمة وبدون حشو."
+      : "اقترح ٣ أسئلة متابعة قصيرة مفيدة على المحادثة دي، كل سؤال في سطر لوحده، بدون ترقيم ولا شرح.";
+    botCall(sys, convo, kind === "summary" ? 700 : 400).then(function(t){
+      if(!t) throw new Error("empty");
+      state.tokens = Math.max(0, state.tokens - 1); saveTok(); renderTokens();
+      var box = out.querySelector(".bot-out");
+      if(!box) return;
+      if(kind === "summary"){
+        box.innerHTML = '<div class="bot-head"><span>' + (LANG === "ar" ? "ملخص المحادثة" : "Chat summary") + '</span><button class="bot-copy">' + (LANG === "ar" ? "نسخ" : "Copy") + '</button></div><div class="bot-text">' + fmt(t) + '</div>';
+        var cp = box.querySelector(".bot-copy");
+        if(cp) cp.addEventListener("click", function(){
+          if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ toast(LANG === "ar" ? "اتنسخ" : "Copied"); }, function(){ toast(LANG === "ar" ? "مش قادر أنسخ هنا" : "Copy is not available here"); });
+        });
+      } else {
+        var lines = t.split("\n").map(function(x){ return x.replace(/^[\s\d\-\.\*•\)]+/, "").trim(); }).filter(function(x){ return x.length > 4; }).slice(0, 3);
+        box.innerHTML = '<div class="bot-head"><span>' + (LANG === "ar" ? "أسئلة مقترحة" : "Suggested questions") + '</span></div>';
+        if(!lines.length){ box.innerHTML += '<div class="bot-wait">' + (LANG === "ar" ? "مفيش اقتراحات واضحة، جرّب تاني." : "No clear suggestions, try again.") + '</div>'; return; }
+        lines.forEach(function(q){
+          var b = document.createElement("button");
+          b.className = "bot-q";
+          b.textContent = q;
+          b.addEventListener("click", function(){ closePanel(); input.value = q; autosize(); setSending(false); input.focus(); });
+          box.appendChild(b);
+        });
+      }
+    }).catch(function(){
+      out.innerHTML = '<div class="bot-out"><div class="bot-wait">' + (LANG === "ar" ? "معلش، مش قادر أوصل للموديل دلوقتي. جرّب تاني." : "Could not reach the model just now. Try again.") + '</div></div>';
+    });
   }
 
   function rowEl(title, sub, onOpen, onDelete){
@@ -1751,7 +1870,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       '<button class="act" data-a="regen" aria-label="إعادة التوليد"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.4-5.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M20 4v4h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<button class="act" data-a="up" aria-label="رد مفيد"><svg viewBox="0 0 24 24" fill="none"><path d="M7 20V10l4-6 1 1v5h5.5a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 16.5 20H7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>' +
       '<button class="act" data-a="down" aria-label="رد غير مفيد"><svg viewBox="0 0 24 24" fill="none"><path d="M17 4v10l-4 6-1-1v-5H6.5a2 2 0 0 1-2-2.3l1-6A2 2 0 0 1 7.5 4H17Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>' +
-      '<span class="cost-note">' + arNum(cost) + ' توكنز</span>' +
+      '<span class="cost-note">' + (LANG === "ar" ? arNum(cost) + " توكنز" : cost + " tokens") + '</span>' +
       '</div>';
     slot.querySelector('[data-a="copy"]').addEventListener("click", function(){
       var done = function(){ toast("اتنسخ الرد"); };
@@ -1832,9 +1951,9 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
 
   /* ===== tool modes: صورة / فيديو / تطبيق ===== */
   var MODE_HINT = {
-    image: "[وضع إنشاء صورة] المطلوب صورة. رجّع SVG واحد بس، نضيف وبدون سكربتات، بمقاس viewBox=\"0 0 512 512\"، جوه بلوك ```svg ... ``` وبدون أي كلام قبله أو بعده.",
-    motion: "[وضع معاينة متحركة] المطلوب مشهد متحرك. رجّع SVG واحد بس فيه <style> جواه بأنيميشن CSS (transform/opacity)، بمقاس viewBox=\"0 0 512 512\"، جوه بلوك ```svg ... ``` وبدون كلام قبله أو بعده.",
-    app: "[وضع بناء تطبيق] المطلوب تطبيق. رجّع ملف HTML واحد كامل (doctype + style + script جواه، بدون مكتبات خارجية) جوه بلوك ```html ... ``` وبدون كلام قبله أو بعده."
+    image: "[وضع إنشاء صورة] رجّع SVG واحد بس، مغلق بالكامل وبدون سكربتات، بمقاس viewBox=\"0 0 512 512\"، أشكال وخطوط بس بدون نص طويل، جوه بلوك ```svg ... ``` وبدون أي كلام قبله أو بعده.",
+    motion: "[وضع معاينة متحركة] رجّع SVG واحد بس مغلق بالكامل، فيه <style> جواه بأنيميشن CSS (transform/opacity)، بمقاس viewBox=\"0 0 512 512\"، بدون سكربتات، جوه بلوك ```svg ... ``` وبدون أي كلام قبله أو بعده.",
+    app: "[وضع بناء تطبيق] رجّع ملف HTML واحد كامل (doctype + style + script جوه، بدون مكتبات خارجية) جوه بلوك ```html ... ``` وبدون أي كلام قبله أو بعده."
   };
   var MODE_LABEL = { image: "إنشاء صورة", motion: "معاينة متحركة", app: "بناء تطبيق" };
   function setMode(m){
@@ -1862,55 +1981,96 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
     }catch(_){ toast("التحميل مش متاح هنا"); }
   }
+  function svgOk(str){
+    try{
+      var d = new DOMParser().parseFromString(str, "image/svg+xml");
+      return !d.getElementsByTagName("parsererror").length && d.documentElement && d.documentElement.nodeName.toLowerCase() === "svg";
+    }catch(_){ return false; }
+  }
+  function fixSvg(svg){
+    svg = sanitizeSvg(svg).trim();
+    if(svg.indexOf("xmlns") < 0) svg = svg.replace(/^<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+    if(svg.indexOf("viewBox") < 0) svg = svg.replace(/^<svg/i, '<svg width="512" height="512" viewBox="0 0 512 512"');
+    if(svgOk(svg)) return svg;
+    var core = svg.replace(/<\/svg>\s*$/, "");
+    var stack = [], tagRe = /<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g, mm;
+    while((mm = tagRe.exec(core))){
+      if(mm[4] === "/") continue;
+      if(mm[1] !== "/") stack.push(mm[2].toLowerCase());
+      else { var k = stack.lastIndexOf(mm[2].toLowerCase()); if(k >= 0) stack.length = k; }
+    }
+    var patched = core;
+    while(stack.length){
+      var n = stack.pop();
+      if(n !== "svg") patched += "</" + n + ">";
+    }
+    patched += "</svg>";
+    return svgOk(patched) ? patched : null;
+  }
+  function extractSvg(text){
+    var src = String(text || ""), blocks = [], re = /```[a-zA-Z]*\s*\n?([\s\S]*?)```/g, m;
+    while((m = re.exec(src))){ if(m[1].indexOf("<svg") >= 0) blocks.push(m[1]); }
+    if(!blocks.length && src.indexOf("<svg") >= 0) blocks.push(src);
+    for(var i = 0; i < blocks.length; i++){
+      var blk = blocks[i], a = blk.indexOf("<svg"), b = blk.lastIndexOf("</svg>");
+      if(a < 0) continue;
+      var svg = b > a ? blk.slice(a, b + 6) : blk.slice(a);
+      var fixed = fixSvg(svg);
+      if(fixed) return fixed;
+    }
+    return null;
+  }
+  function artifactNote(msgEl, body, mode){
+    var note = document.createElement("div");
+    note.className = "artifact";
+    note.innerHTML = '<div class="art-head"><span>' + (mode === "app" ? (LANG === "ar" ? "بناء تطبيق" : "App") : mode === "motion" ? (LANG === "ar" ? "معاينة متحركة" : "Motion") : (LANG === "ar" ? "الصورة" : "Image")) + '</span></div><div class="art-body" style="font-size:12px;color:var(--muted)">' +
+      (LANG === "ar" ? "المخرج مش صالح للعرض. جرّب تطلبها تاني." : "The output could not be rendered. Try the prompt again.") + '</div>';
+    msgEl.insertBefore(note, body.nextSibling);
+  }
+  function repairArtifact(msgEl, text, mode){
+    var body = msgEl.querySelector(".body");
+    if(!body) return;
+    var note = document.createElement("div");
+    note.className = "artifact";
+    note.innerHTML = '<div class="art-head"><span>' + (LANG === "ar" ? "بحاول أصلّح المخرج" : "Repairing the output") + '</span></div><div class="art-body" style="font-size:12px;color:var(--muted)">...</div>';
+    msgEl.insertBefore(note, body.nextSibling);
+    var ask = mode === "app"
+      ? "رجّع ملف HTML واحد كامل وصالح (doctype + style + script جوه، بدون مكتبات خارجية) جوه بلوك ```html بس، وبدون أي كلام قبله أو بعده."
+      : "رجّع SVG واحد صالح ومغلق بالكامل (كل تاج مقفول)، بدون سكربتات وبدون نص طويل، بمقاس viewBox=\"0 0 512 512\"، جوه بلوك ```svg بس، وبدون أي كلام قبله أو بعده.";
+    botCall(ask, "الطلب الأصلي: " + (lastAsk || "") + "\n\nالمخرج السابق:\n" + String(text).slice(0, 3000), 2600).then(function(t){
+      if(note.parentNode) note.remove();
+      if(!t || !renderArtifact(msgEl, t, mode)) artifactNote(msgEl, body, mode);
+    }).catch(function(){
+      if(note.parentNode) note.remove();
+      artifactNote(msgEl, body, mode);
+    });
+  }
   function renderArtifact(msgEl, text, mode){
     if(!msgEl || !mode) return false;
     var body = msgEl.querySelector(".body");
     if(!body) return false;
     if(mode === "app"){
-      var m = /```html\s*([\s\S]*?)```/i.exec(text) || /(<!doctype html[\s\S]*)/i.exec(text);
+      var src = String(text || "");
+      var m = /```html\s*([\s\S]*?)```/i.exec(src) || /```\s*(<!doctype html[\s\S]*?)```/i.exec(src) || /(<!doctype html[\s\S]*)/i.exec(src) || /(<html[\s\S]*)/i.exec(src);
       if(!m) return false;
       var code = m[1].trim();
+      if(!/^<!doctype/i.test(code)) code = "<!DOCTYPE html>\n" + code;
       var wrap = document.createElement("div");
       wrap.className = "artifact";
-      wrap.innerHTML = '<div class="art-head"><span>معاينة التطبيق</span><button class="art-dl">تنزيل HTML</button></div>';
+      wrap.innerHTML = '<div class="art-head"><span>' + (LANG === "ar" ? "معاينة التطبيق" : "App preview") + '</span><button class="art-dl">' + (LANG === "ar" ? "تنزيل HTML" : "Download HTML") + '</button></div>';
       var fr = document.createElement("iframe");
-      fr.setAttribute("sandbox", "allow-scripts allow-forms allow-modals");
+      fr.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups");
       fr.setAttribute("srcdoc", code);
       wrap.appendChild(fr);
       wrap.querySelector(".art-dl").addEventListener("click", function(){ download("nova-app.html", code, "text/html;charset=utf-8"); });
       msgEl.insertBefore(wrap, body.nextSibling);
       return true;
     }
-    var sm = /```svg\s*([\s\S]*?)```/i.exec(text) || /(<svg[\s\S]*?<\/svg>)/i.exec(text);
-    if(!sm){
-      var open = text.indexOf("<svg");
-      if(open >= 0){
-        var tail = text.slice(open);
-        var close = tail.lastIndexOf("</svg>");
-        sm = [null, close > 0 ? tail.slice(0, close + 6) : tail];
-      }
-    }
-    if(!sm) return false;
-    var svg = sanitizeSvg(sm[1].trim());
-    var startAt = svg.indexOf("<svg");
-    if(startAt > 0) svg = svg.slice(startAt);
-    if(svg.indexOf("<svg") !== 0) return false;
-    var ok = true;
-    try{
-      var doc = new DOMParser().parseFromString(svg, "image/svg+xml");
-      if(doc.getElementsByTagName("parsererror").length || !doc.documentElement || doc.documentElement.nodeName.toLowerCase() !== "svg") ok = false;
-    }catch(_){ ok = false; }
-    if(!ok){
-      var note = document.createElement("div");
-      note.className = "artifact";
-      note.innerHTML = '<div class="art-head"><span>' + (mode === "motion" ? T("معاينة متحركة") : T("الصورة")) + '</span></div><div class="art-body" style="font-size:12px;color:var(--muted)">' +
-        (LANG === "ar" ? "المخرج مش SVG صالح، فمش هيتعرض هنا. جرّب تطلبها تاني." : "The output was not valid SVG, so it is not rendered here. Try the prompt again.") + '</div>';
-      msgEl.insertBefore(note, body.nextSibling);
-      return false;
-    }
+    var svg = extractSvg(text);
+    if(!svg) return false;
     var w2 = document.createElement("div");
     w2.className = "artifact";
-    w2.innerHTML = '<div class="art-head"><span>' + (mode === "motion" ? "معاينة متحركة" : "الصورة") + '</span><button class="art-dl">تنزيل SVG</button></div><div class="art-body"></div>';
+    w2.innerHTML = '<div class="art-head"><span>' + (mode === "motion" ? (LANG === "ar" ? "معاينة متحركة" : "Motion preview") : (LANG === "ar" ? "الصورة" : "Image")) + '</span><button class="art-dl">' + (LANG === "ar" ? "تنزيل SVG" : "Download SVG") + '</button></div><div class="art-body"></div>';
     w2.querySelector(".art-body").innerHTML = svg;
     w2.querySelector(".art-dl").addEventListener("click", function(){ download("nova-" + Date.now() + ".svg", svg, "image/svg+xml"); });
     msgEl.insertBefore(w2, body.nextSibling);
@@ -2002,7 +2162,10 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   }catch(_){}
   var qs = new URLSearchParams(location.search);
   if(qs.get("skipauth") === "1" || readSession()) hideGate(); else showGate("login");
+  if(qs.get("theme")) applyTheme(qs.get("theme"));
   if(qs.get("state")) document.body.classList.add("noanim");
+  if(qs.get("state") === "search") openSearch();
+  if(qs.get("state") === "bot") openBot();
   if(qs.get("state") === "login") showGate("login");
   if(qs.get("state") === "drawer") openDrawer();
   if(qs.get("state") === "sheet") openSheet();
