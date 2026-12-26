@@ -1586,7 +1586,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     if(!cur.id) return;
     var t = null;
     for(var i=0;i<store.threads.length;i++) if(store.threads[i].id === cur.id) t = store.threads[i];
-    if(!t){ t = { id: cur.id, title: cur.title || "محادثة", at: Date.now(), project: cur.project, msgs: [] }; store.threads.unshift(t); }
+    if(!t){ t = { id: cur.id, title: cur.title || (LANG === "ar" ? "محادثة" : "Chat"), at: Date.now(), project: cur.project, msgs: [] }; store.threads.unshift(t); }
     t.msgs = cur.msgs.slice(); t.at = Date.now();
     saveStore(); renderHistory();
   }
@@ -2125,6 +2125,13 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     Array.prototype.forEach.call(blocks, function(b){ b.style.display = "none"; });
     return true;
   }
+  function hideRawOutput(body){
+    if(hideCodeBlocks(body)) return;
+    Array.prototype.forEach.call(body.childNodes, function(n){
+      var t = n.textContent || "";
+      if(/<svg|<!doctype|<html|```/i.test(t)) n.style.display = "none";
+    });
+  }
   function addCodeToggle(head, body){
     if(!head) return;
     var btn = document.createElement("button");
@@ -2157,7 +2164,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       wrap.appendChild(fr);
       wrap.querySelector(".art-dl").addEventListener("click", function(){ download("nova-app.html", code, "text/html;charset=utf-8"); });
       addCodeToggle(wrap.querySelector(".art-head"), body);
-      hideCodeBlocks(body);
+      hideRawOutput(body);
       msgEl.insertBefore(wrap, body.nextSibling);
       return true;
     }
@@ -2169,7 +2176,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     w2.querySelector(".art-body").innerHTML = svg;
     w2.querySelector(".art-dl").addEventListener("click", function(){ download("nova-" + Date.now() + ".svg", svg, "image/svg+xml"); });
     addCodeToggle(w2.querySelector(".art-head"), body);
-    hideCodeBlocks(body);
+    hideRawOutput(body);
     msgEl.insertBefore(w2, body.nextSibling);
     return true;
   }
