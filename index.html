@@ -93,7 +93,8 @@ html[data-theme="light"] .buy-cta.on{background:#0A0A0A;color:#FFFFFF;opacity:1}
 .artifact .art-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line)}
 .artifact .art-body{padding:10px;display:grid;place-items:center;background:var(--surface)}
 .artifact .art-body svg{max-width:100%;height:auto}
-.artifact iframe{width:100%;height:320px;border:0;background:#fff;display:block}
+.artifact iframe{width:100%;height:320px;border:0;background:#0C0C0C;display:block}
+html[data-theme="light"] .artifact iframe{background:#FFFFFF}
 .artifact .art-dl{font-size:11px;color:#fff;padding:4px 8px;border:1px solid #333333;border-radius:999px}
 .p-row .pt{flex:1;min-width:0}
 .p-row .pt b{display:block;font-size:14.5px;color:#f0f0f0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -193,7 +194,22 @@ body.noanim .metal,body.noanim .metal::after{transition:none}
 }
 .msg.bot .who{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted-2);margin-bottom:6px}
 .msg.bot .who svg{width:14px;height:14px}
-.msg code{background:var(--surface-3);border-radius:6px;padding:1px 5px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.msg code{background:var(--surface-3);border-radius:6px;padding:1px 5px;font-size:13px;font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:isolate;text-align:left}
+.codeblock{direction:ltr;unicode-bidi:isolate;text-align:left;margin:10px 0;border:1px solid #262626;border-radius:12px;overflow:hidden;background:#141414}
+.cb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid #262626;direction:ltr}
+.cb-lang{font:500 11px/1 ui-monospace,Menlo,monospace;color:#8A8A8A;letter-spacing:.04em;text-transform:lowercase}
+.cb-copy{font-size:11px;color:#DADADA;border:1px solid #333333;border-radius:999px;padding:3px 9px;background:transparent}
+.cb-pre{margin:0;padding:10px;overflow-x:auto;white-space:pre !important;direction:ltr;unicode-bidi:isolate;text-align:left;font:400 13px/1.5 ui-monospace,Menlo,monospace;color:#E8E8E8;tab-size:2}
+.cb-pre code{background:none;padding:0;font:inherit;color:inherit;direction:ltr;unicode-bidi:isolate}
+html[data-theme="light"] .codeblock{background:#F4F4F4;border-color:#DCDCDC}
+html[data-theme="light"] .cb-head{border-bottom-color:#DCDCDC}
+html[data-theme="light"] .cb-pre{color:#141416}
+html[data-theme="light"] .cb-copy{color:#2A2A2A;border-color:#C9C9C9}
+.art-pane[data-pane="code"]{direction:ltr;text-align:left}
+.art-code-foot{padding:0 10px 10px;direction:ltr}
+.art-pane[data-pane="code"]{background:#141414;color:#E8E8E8}
+html[data-theme="light"] .art-pane[data-pane="code"]{background:#F4F4F4;color:#141416}
+.art-code-block{margin:0;padding:10px;overflow-x:auto;white-space:pre !important;direction:ltr;unicode-bidi:isolate;text-align:left;font:400 12.5px/1.5 ui-monospace,Menlo,monospace}
 .typing{display:flex;gap:4px;padding:6px 0}
 .typing i{width:6px;height:6px;border-radius:50%;background:var(--muted-2);animation:bounce 1.1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}
@@ -552,12 +568,14 @@ html[data-theme="light"] .composer:focus-within{border-color:#BFBFBF;box-shadow:
 .art-tab:hover{color:var(--text)}
 .art-tab.on{background:var(--surface-3);color:var(--text)}
 .art-pane[hidden]{display:none}
+.art-code-foot{padding:0 10px 10px;direction:ltr}
 .art-code-block{margin:0;max-height:340px;overflow-y:auto;overflow-x:hidden;padding:12px;font:11.5px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;direction:ltr;text-align:left;color:var(--text);background:var(--surface);scrollbar-width:thin}
 .art-code-block::-webkit-scrollbar{width:8px;height:8px}
 .art-code-block::-webkit-scrollbar-thumb{background:#2A2A2A;border-radius:8px}
 html[data-theme="light"] .art-tabs{background:#F0F0F0;border-color:#E2E2E2}
 html[data-theme="light"] .art-tab.on{background:#FFFFFF;color:#0A0A0A;box-shadow:0 1px 2px rgba(0,0,0,.1)}
-html[data-theme="light"] .art-code-block{background:#FAFAFA;color:#0A0A0A}
+html[data-theme="light"] .art-code-foot{padding:0 10px 10px;direction:ltr}
+.art-code-block{background:#FAFAFA;color:#0A0A0A}
 html[data-theme="light"] .art-code-block::-webkit-scrollbar-thumb{background:#D8D8D8}
 html[data-theme="light"] .nav-row:hover,
 html[data-theme="light"] .hist button:hover{background:#F0F0F0}
@@ -997,7 +1015,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     "أنت NOVA، مساعد ذكاء اصطناعي عربي من تطوير Ali Ahmed (قناة TEAM BRAZIL). اسمك NOVA وتتكلم بصيغة المتكلم.",
     "1. ارد بنفس لغة المستخدم ولهجته. لو كتب بالمصري ارد بالمصري، ولو كتب بإنجليزي ارد بإنجليزي.",
     "2. ابدأ بالإجابة نفسها من أول سطر بدون مقدمة.",
-    "3. نظّم الرد بـ Markdown: عنوان قصير، نقاط، خطوات مرقمة، جدول عند المقارنة، كود مع اسم اللغة.",
+    "3. نظّم الرد بـ Markdown: عنوان قصير، نقاط، خطوات مرقمة، جدول عند المقارنة، وكود جوه بلوك ``` مع اسم اللغة.",
+    "3أ. أي كود أو HTML أو CSS أو SVG أو أمر لازم يبقى جوه بلوك ``` مع اسم اللغة، وممنوع تحطه كنص عادي في وسط الكلام، وممنوع تقسّمه على بلوكات كتير من غير داعي.",
     "4. كن محدداً: أرقام وأمثلة وخطوات قابلة للتنفيذ.",
     "5. الطول على قد السؤال، بدون حشو.",
     "6. متخترعش مصادر ولا أرقام. لو مش متأكد قول كده.",
@@ -1422,8 +1441,13 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   function fmt(text){
     var out = esc(text);
     var blocks = [];
-    out = out.replace(/```([a-zA-Z0-9]*)\n([\s\S]*?)```/g, function(_,lang,code){
-      blocks.push('<pre style="background:#1a1a1a;border-radius:12px;padding:10px;overflow-x:auto;direction:ltr;text-align:left;font-size:13px"><code>'+code.replace(/\n$/,"")+'</code></pre>');
+    out = out.replace(/```([a-zA-Z0-9+#-]*)\n([\s\S]*?)```/g, function(_,lang,code){
+      var body = code.replace(/\n$/,"");
+      var label = lang || "code";
+      blocks.push('<div class="codeblock" data-lang="'+label+'">' +
+        '<div class="cb-head"><span class="cb-lang">'+label+'</span>' +
+        '<button class="cb-copy" type="button">'+(LANG === "ar" ? "نسخ" : "Copy")+'</button></div>' +
+        '<pre class="cb-pre" dir="ltr"><code>'+body+'</code></pre></div>');
       return "\u0000CODE" + (blocks.length-1) + "\u0000";
     });
     function inline(t){
@@ -1722,6 +1746,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
         if(!rendered) repairArtifact(bodyEl.parentNode, full, sendMode);
       }
       if(sendMode) setMode(null);
+      try{ upgradeRenderable(bodyEl); }catch(_){}
       if(full) attachActions(bodyEl.parentNode, full, model.cost);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
@@ -2109,6 +2134,56 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
 
   /* ===== message actions, stop, settings, suggestions ===== */
   var lastAsk = "";
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest(".cb-copy");
+    if(!b) return;
+    var box = b.closest(".codeblock") || b.closest(".artifact");
+    var pre = box && box.querySelector("pre");
+    if(!pre) return;
+    var src = pre.textContent;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(src).then(function(){ toast(LANG === "ar" ? "اتنسخ الكود" : "Code copied"); }, function(){ toast(LANG === "ar" ? "مش قادر أنسخ هنا" : "Copy is not available here"); });
+    }
+  });
+
+  function upgradeRenderable(bodyEl){
+    Array.prototype.forEach.call(bodyEl.querySelectorAll(".codeblock"), function(box){
+      var lang = (box.getAttribute("data-lang") || "").toLowerCase();
+      var pre = box.querySelector("pre");
+      if(!pre) return;
+      var code = pre.textContent;
+      var looksHtml = /^\s*(<!doctype|<html|<svg|<style|<body|<div)/i.test(code);
+      var renderable = /^(html|htm|svg|css|xml)$/.test(lang) || looksHtml;
+      if(!renderable) return;
+      if(lang === "css") code = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>" + code + "</style></head><body></body></html>";
+      if(lang === "svg" || /^\s*<svg/i.test(code)) code = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>html,body{margin:0;height:100%;display:grid;place-items:center;background:#0C0C0C}svg{max-width:100%;max-height:100%}</style></head><body>" + code + "</body></html>";
+      if(!/^\s*<!doctype/i.test(code) && !/^\s*<html/i.test(code)) code = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body>" + code + "</body></html>";
+      var wrap = document.createElement("div");
+      wrap.className = "artifact";
+      wrap.innerHTML =
+        '<div class="art-head"><div class="art-tabs" role="tablist">' +
+          '<button class="art-tab on" role="tab" data-pane="preview">' + (LANG === "ar" ? "معاينة" : "Preview") + '</button>' +
+          '<button class="art-tab" role="tab" data-pane="code">' + (LANG === "ar" ? "الكود" : "Code") + '</button>' +
+        '</div></div>' +
+        '<div class="art-pane" data-pane="preview"></div>' +
+        '<div class="art-pane" data-pane="code" hidden><pre class="art-code-block" dir="ltr"></pre>' +
+        '<div class="art-code-foot"><button class="cb-copy" type="button">' + (LANG === "ar" ? "نسخ الكود" : "Copy code") + '</button></div></div>';
+      var fr = document.createElement("iframe");
+      fr.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups");
+      fr.setAttribute("srcdoc", code);
+      wrap.querySelector('.art-pane[data-pane="preview"]').appendChild(fr);
+      wrap.querySelector(".art-code-block").textContent = pre.textContent;
+      Array.prototype.forEach.call(wrap.querySelectorAll(".art-tab"), function(t){
+        t.addEventListener("click", function(){
+          var pane = t.getAttribute("data-pane");
+          Array.prototype.forEach.call(wrap.querySelectorAll(".art-tab"), function(x){ x.classList.toggle("on", x === t); });
+          Array.prototype.forEach.call(wrap.querySelectorAll(".art-pane"), function(pp){ pp.hidden = pp.getAttribute("data-pane") !== pane; });
+        });
+      });
+      box.parentNode.replaceChild(wrap, box);
+    });
+  }
+
   function attachActions(msgEl, text, cost){
     var slot = msgEl.querySelector(".actions-slot");
     if(!slot || slot.dataset.done === "1") return;
