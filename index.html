@@ -628,6 +628,9 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       <div class="pn" id="profName">NOVA</div>
       <div class="pb"><span id="profTokens">١٢٠</span> توكنز</div>
     </div>
+    <button class="circ metal" id="profSettings" aria-label="Settings" title="Settings">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.7-1.2-1.9-3.3-2 .8a7.7 7.7 0 0 0-2.6-1.5L14.3 3h-4.6l-.3 2.3A7.7 7.7 0 0 0 6.8 6.8l-2-.8L2.9 9.3l1.7 1.2a7.6 7.6 0 0 0 0 3l-1.7 1.2 1.9 3.3 2-.8a7.7 7.7 0 0 0 2.6 1.5l.3 2.3h4.6l.3-2.3a7.7 7.7 0 0 0 2.6-1.5l2 .8 1.9-3.3-1.7-1.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    </button>
   </div>
   <div class="drawer-top">
     <button class="circ" id="searchBtn" aria-label="بحث">
@@ -656,6 +659,10 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       </span>
       <span>NOVA Bot</span>
       <span class="new-tag">جديد</span>
+    </button>
+    <button class="nav-row" id="navSettings">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.7-1.2-1.9-3.3-2 .8a7.7 7.7 0 0 0-2.6-1.5L14.3 3h-4.6l-.3 2.3A7.7 7.7 0 0 0 6.8 6.8l-2-.8L2.9 9.3l1.7 1.2a7.6 7.6 0 0 0 0 3l-1.7 1.2 1.9 3.3 2-.8a7.7 7.7 0 0 0 2.6 1.5l.3 2.3h4.6l.3-2.3a7.7 7.7 0 0 0 2.6-1.5l2 .8 1.9-3.3-1.7-1.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <span>الإعدادات</span>
     </button>
 
     <div class="tokens-card">
@@ -1184,8 +1191,10 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   $("brandBtn").addEventListener("click", openDrawer);
   scrim.addEventListener("click", closeDrawer);
   $("searchBtn").addEventListener("click", function(){ openSearch(); });
+  $("profSettings").addEventListener("click", function(){ openSettings(true); });
+  $("navSettings").addEventListener("click", function(){ openSettings(true); });
   Array.prototype.forEach.call(document.querySelectorAll(".nav-row"), function(r){
-    if(r.id === "setSignOut") return;
+    if(r.id === "setSignOut" || r.id === "navSettings") return;
     if(r.classList.contains("bot-row")){
       r.addEventListener("click", function(){ openBot(); });
       return;
@@ -1905,8 +1914,16 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   }
 
   var settings = $("settings");
-  function openSettings(){ closeDrawer(); sheet.classList.remove("on"); panel.classList.remove("on"); settings.classList.add("on"); settings.setAttribute("aria-hidden","false"); syncSettings(); applyLang(); }
-  function closeSettings(){ settings.classList.remove("on"); settings.setAttribute("aria-hidden","true"); }
+  function openSettings(fromDrawer){
+    state.settingsFromDrawer = fromDrawer === true;
+    closeDrawer(); sheet.classList.remove("on"); panel.classList.remove("on");
+    settings.classList.add("on"); settings.setAttribute("aria-hidden","false");
+    syncSettings(); applyLang();
+  }
+  function closeSettings(){
+    settings.classList.remove("on"); settings.setAttribute("aria-hidden","true");
+    if(state.settingsFromDrawer){ state.settingsFromDrawer = false; openDrawer(); }
+  }
   $("ssClose").addEventListener("click", closeSettings);
 
   $("langEn").addEventListener("click", function(){ setLang("en"); });
