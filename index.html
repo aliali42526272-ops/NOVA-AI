@@ -437,6 +437,8 @@ body.noanim .drawer,body.noanim .sheet,body.noanim .scrim{transition:none!import
 .panel-head,.panel-title{color:#ffffff}
 .sheet{background:#0C0C0C;border-color:#262626}
 .gate{background:#000000}
+html[data-theme="light"] .gate{background:#F7F7F7}
+html[data-theme="light"] .gate-card{background:#FFFFFF;border-color:#E2E2E2;box-shadow:0 12px 32px rgba(0,0,0,.08)}
 html[data-theme="light"] .buy-btn,
 html[data-theme="light"] .p-cta,
 html[data-theme="light"] .gate-primary,
@@ -820,7 +822,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     <div class="ss-group">
       <div class="ss-title">المحادثة</div>
       <div class="ss-card">
-        <button class="ss-row" id="prefEnter"><span>الإرسال بمفتاح Enter</span><span class="ss-switch" id="swEnter"><i></i></span></button>
+        <button class="ss-row" id="prefEnter"><span>إرسال بـ Enter</span><span class="ss-switch" id="swEnter"><i></i></span></button>
         <button class="ss-row" id="prefCost"><span>إظهار تكلفة التوكنز</span><span class="ss-switch" id="swCost"><i></i></span></button>
       </div>
     </div>
@@ -971,7 +973,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     ["الموديل الافتراضي","Default model"],
     ["مسح كل المحادثات","Clear all conversations"],
     ["تسجيل الخروج","Sign out"],
-    ["الإرسال بمفتاح Enter","Send with Enter"],
+    ["إرسال بـ Enter","Send with Enter"],
     ["إظهار تكلفة التوكنز","Show token cost"],
     ["تم","Done"],
     ["ج.م","EGP"],
@@ -1053,6 +1055,10 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
         if(el.getAttribute(a) !== v) el.setAttribute(a, v);
       });
     });
+    var seg = { themeSystem: LANG === "ar" ? "النظام" : "System",
+                themeLight: LANG === "ar" ? "فاتح" : "Light",
+                themeDark: LANG === "ar" ? "داكن" : "Dark" };
+    Object.keys(seg).forEach(function(id){ var b = $(id); if(b && b.textContent !== seg[id]) b.textContent = seg[id]; });
     var ph = (LANG === "ar") ? "اسأل عن أي شيء" : "Ask about anything";
     var ta = document.getElementById("input"); if(ta) ta.placeholder = ph;
     document.documentElement.lang = (LANG === "ar") ? "ar" : "en";
@@ -1418,9 +1424,21 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       .catch(function(){ state.proxy = false; return false; });
   }
 
+  function userLanguage(){
+    var last = "";
+    for(var i = state.thread.length - 1; i >= 0; i--){ if(state.thread[i].role === "user"){ last = String(state.thread[i].content || ""); break; } }
+    var ar = (last.match(/[\u0600-\u06FF]/g) || []).length;
+    var la = (last.match(/[A-Za-z]/g) || []).length;
+    return ar > la ? "ar" : "en";
+  }
+  function langRule(){
+    return userLanguage() === "ar"
+      ? "\n\nقاعدة اللغة: المستخدم كتب بالعربي. اكتب الرد بالعربي فقط بنفس لهجته، وممنوع أي حروف من لغات تانية غير الأسماء والكود."
+      : "\n\nLanguage rule: the user wrote in English. Write the whole reply in English only, with no Arabic or other scripts except in quoted names and code.";
+  }
   function buildBody(modelKey){
     var m = MODELS[modelKey];
-    var msgs = [{ role:"system", content: CORE_PROMPT + "\n" + m.prompt }].concat(state.thread.slice(-12));
+    var msgs = [{ role:"system", content: CORE_PROMPT + langRule() + "\n" + m.prompt }].concat(state.thread.slice(-12));
     return { model: m.id, messages: msgs, stream: true, temperature: m.temp, max_tokens: m.max };
   }
 
@@ -1640,6 +1658,15 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     paintSearch("");
     setTimeout(function(){ try{ inp.focus(); }catch(_){} }, 80);
   }
+  function plain(str){
+    var t = String(str || "");
+    t = t.replace(/```[\s\S]*?```/g, " ");
+    t = t.replace(/^\s{0,3}#{1,6}\s*/gm, " ");
+    t = t.replace(/[*_`>#|]/g, "");
+    t = t.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+    t = t.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, " ");
+    return t.replace(/\s+/g, " ").trim();
+  }
   function paintSearch(q){
     var out = $("pResults");
     if(!out) return;
@@ -1648,7 +1675,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     function findIn(msgs){
       for(var i = msgs.length - 1; i >= 0; i--){
         var tx = msgs[i].text || "";
-        if(tx && tx.toLowerCase().indexOf(needle) >= 0) return tx.replace(/[#*`>_|]/g, "").replace(/\s+/g, " ").trim();
+        if(tx && tx.toLowerCase().indexOf(needle) >= 0) return plain(tx);
       }
       return "";
     }
@@ -1683,7 +1710,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     hits.slice(0, 40).forEach(function(h){
       var b = document.createElement("button");
       b.className = "p-hit";
-      var bt = document.createElement("b"); bt.innerHTML = hl(h.title);
+      var bt = document.createElement("b"); bt.innerHTML = hl(plain(h.title));
       b.appendChild(bt);
       if(h.snip){ var sp = document.createElement("span"); sp.innerHTML = hl(h.snip.slice(0, 110)); b.appendChild(sp); }
       var ii = document.createElement("i"); ii.textContent = h.kind + " · " + arNum(h.msgs.length) + (LANG === "ar" ? " رسالة" : " msgs");
@@ -1734,7 +1761,21 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       : (LANG === "ar"
         ? "اقترح ٣ أسئلة متابعة قصيرة مفيدة على المحادثة دي بالعربي، كل سؤال في سطر لوحده، بدون ترقيم ولا شرح."
         : "Suggest three short useful follow-up questions about this chat in English, one per line, no numbering, no commentary.");
-    botCall(sys, convo, kind === "summary" ? 700 : 400).then(function(t){
+    function scriptOk(t){
+      var ar = (String(t).match(/[\u0600-\u06FF]/g) || []).length;
+      var la = (String(t).match(/[A-Za-z]/g) || []).length;
+      return LANG === "ar" ? ar >= la * 0.5 : ar <= la * 0.15;
+    }
+    function askBot(tries){
+      var maxTok = kind === "summary" ? 700 : 400;
+      return botCall(sys, convo, maxTok).then(function(t){
+        if(t && scriptOk(t)) return t;
+        if(tries <= 0) return t;
+        var strict = sys + (LANG === "ar" ? " اكتب الرد بالعربي فقط." : " Write the reply in English only. Do not use Arabic.");
+        return botCall(strict, convo, maxTok).then(function(t2){ return t2 && scriptOk(t2) ? t2 : t; });
+      });
+    }
+    askBot(1).then(function(t){
       if(!t) throw new Error("empty");
       state.tokens = Math.max(0, state.tokens - 1); saveTok(); renderTokens();
       var box = out.querySelector(".bot-out");
@@ -1792,7 +1833,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     }
     store.threads.forEach(function(t){
       var lastRaw = t.msgs.length ? (t.msgs[t.msgs.length-1].text || "صورة") : "";
-      var last = lastRaw.replace(/[#*`>|]/g, "").replace(/\s+/g, " ").trim();
+      var last = plain(lastRaw);
       panelBody.appendChild(rowEl(t.title, fmtDate(t.at) + " · " + last.slice(0,60),
         function(){ openThread(t.id); },
         function(){
@@ -1843,21 +1884,21 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   function renderTasks(){
     panelBody.innerHTML = "";
     var name = document.createElement("input");
-    name.className = "p-field"; name.placeholder = "اسم المهمة";
+    name.className = "p-field"; name.placeholder = LANG === "ar" ? "اسم المهمة" : "Task name";
     var prompt = document.createElement("input");
-    prompt.className = "p-field"; prompt.placeholder = "النص اللي يتبعت";
+    prompt.className = "p-field"; prompt.placeholder = LANG === "ar" ? "النص اللي يتبعت" : "The prompt to send";
     var add = document.createElement("button");
-    add.className = "p-add"; add.textContent = "احفظ المهمة";
+    add.className = "p-add"; add.textContent = LANG === "ar" ? "احفظ المهمة" : "Save task";
     add.addEventListener("click", function(){
       var n = name.value.trim(), pr = prompt.value.trim();
-      if(!n || !pr){ toast("اكتب اسم ونص المهمة"); return; }
+      if(!n || !pr){ toast(LANG === "ar" ? "اكتب اسم ونص المهمة" : "Add a name and a prompt"); return; }
       store.tasks.push({ id: "k"+Date.now(), name: n, prompt: pr, at: Date.now() });
       saveStore(); renderTasks();
     });
     panelBody.appendChild(name); panelBody.appendChild(prompt); panelBody.appendChild(add);
     if(!store.tasks.length){
       var e = document.createElement("div"); e.className = "p-empty";
-      e.textContent = "مفيش مهام محفوظة. المهمة سؤال جاهز تشغّله بضغطة.";
+      e.textContent = LANG === "ar" ? "مفيش مهام محفوظة. المهمة سؤال جاهز تشغّله بضغطة." : "No saved tasks yet. A task is a ready prompt you run with one tap.";
       panelBody.appendChild(e);
       return;
     }
@@ -1870,7 +1911,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
         store.tasks = store.tasks.filter(function(x){ return x.id !== k.id; });
         saveStore(); renderTasks();
       });
-      d.querySelector(".p-cta").textContent = "شغّل";
+      d.querySelector(".p-cta").textContent = LANG === "ar" ? "شغّل" : "Run";
       panelBody.appendChild(d);
     });
   }
