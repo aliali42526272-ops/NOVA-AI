@@ -1,48 +1,48 @@
-const CACHE = 'nova-shell-v10.12';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'];
+/* nova Ai service worker — shell cache + notification deep links */
+const C = 'nova-shell-v14.1';
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => {}));
+self.addEventListener('install', e => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', e => {
+  if (e.request.mode !== 'navigate') return;
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+/* tapping a notification focuses the app and opens that conversation */
+self.addEventListener('notificationclick', e => {
+  const data = (e.notification && e.notification.data) || {};
+  const convId = data.convId || '';
+  e.notification.close();
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) {
+      if ('focus' in c) {
+        await c.focus();
+        if (convId) c.postMessage({ type: 'nova-open-conv', convId });
+        return;
+      }
+    }
+    if (self.clients.openWindow) {
+      await self.clients.openWindow(convId ? ('/?conv=' + encodeURIComponent(convId)) : '/');
+    }
+  })());
 });
 
-// HTML: always try the network first so a new version shows up on the next reload.
-// Everything else: cache first, then network.
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== location.origin) return;
-  if (/\/api\//.test(url.pathname)) return;
-
-  const isDoc = req.mode === 'navigate' || /\.html?$/.test(url.pathname) || url.pathname.endsWith('/');
-
-  if (isDoc) {
-    e.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone())).catch(() => {});
-          return res;
-        })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
-    );
-    return;
-  }
-
-  e.respondWith(
-    caches.match(req).then((hit) => {
-      const net = fetch(req).then((res) => {
-        if (res && res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone())).catch(() => {});
-        return res;
-      }).catch(() => hit);
-      return hit || net;
-    })
-  );
+/* a push arriving while the app is closed (stage 2, needs a server sender) */
+self.addEventListener('push', e => {
+  let payload = {};
+  try { payload = e.data ? e.data.json() : {}; } catch (err) { payload = { title: 'nova Ai', body: String(e.data && e.data.text ? e.data.text : '') }; }
+  const title = payload.title || 'nova Ai';
+  const body = payload.body || 'عندك رسالة جديدة';
+  e.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    tag: payload.tag || 'nova-batch',
+    renotify: false,
+    data: { convId: payload.convId || '', url: payload.url || '/' }
+  }));
 });
