@@ -1144,6 +1144,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   function applyLang(){
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
     while((n = walker.nextNode())){
+      if(n.parentNode && n.parentNode.id === "suggText") continue;
       if(n.__src === undefined) n.__src = n.nodeValue;
       var src = n.__src;
       if(!src || !src.trim()) continue;
@@ -1176,6 +1177,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     LANG = (l === "ar") ? "ar" : "en";
     try{ localStorage.setItem("nova_lang", LANG); }catch(_){}
     applyLang();
+    if(typeof window.__novaRestartSugg === "function") window.__novaRestartSugg();
     renderTokens(); renderRefill(); renderHistory();
     if(settings && settings.classList.contains("on")) syncSettings();
   }
@@ -1325,7 +1327,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   modeChip.addEventListener("click", function(e){ e.stopPropagation(); sheet.classList.contains("on") ? closeSheet() : openSheet(); });
   document.addEventListener("click", function(e){
     if(sheet.classList.contains("on") && !sheet.contains(e.target) && !modeChip.contains(e.target)) closeSheet();
-    if(settings.classList.contains("on") && !settings.contains(e.target)) closeSettings();
+    if(settings.classList.contains("on") && !settings.contains(e.target) && !(e.target.closest && e.target.closest("#profSettings,#navSettings"))) closeSettings();
     if(buySheet.classList.contains("on") && !buySheet.contains(e.target) && e.target.id !== "buyTokens") closeBuy();
   });
   $("newChat").addEventListener("click", function(){
@@ -2337,18 +2339,52 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   });
   $("tokensPill").addEventListener("click", function(){ openDrawer(); });
 
-  var SUGG = ["أي شيء","فكرة صعبة ببساطة","إيميل لمديرك","خطة مذاكرة","اسم لمشروعك","كود فيه مشكلة"];
-  var suggIdx = 0, suggTimer = null;
-  function cycleSugg(){
+  var SUGG = {
+    ar: ["أي شيء","فكرة صعبة ببساطة","إيميل لمديرك","خطة مذاكرة","اسم لمشروعك","كود فيه مشكلة"],
+    en: ["anything","a hard idea simply","an email to your boss","a study plan","a name for your project","code with a bug"]
+  };
+  var suggIdx = 0, suggTimer = null, suggRun = 0;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function suggList(){ return SUGG[LANG === "ar" ? "ar" : "en"]; }
+  function suggStop(){ suggRun++; if(suggTimer){ clearTimeout(suggTimer); suggTimer = null; } }
+  function suggStart(){ suggStop(); suggIdx = 0; suggType(suggRun); }
+  function suggType(run){
     var el = $("suggText");
-    if(!el) return;
-    suggIdx = (suggIdx + 1) % SUGG.length;
-    el.style.opacity = "0";
-    setTimeout(function(){ el.textContent = SUGG[suggIdx]; el.style.opacity = "1"; }, 160);
+    if(!el || run !== suggRun) return;
+    var list = suggList(), full = list[suggIdx % list.length], words = full.split(" ");
+    if(reduceMotion){ el.textContent = full; suggTimer = setTimeout(function(){ suggIdx = (suggIdx + 1) % list.length; suggType(run); }, 3200); return; }
+    var w = 0, ch = 0;
+    el.textContent = "";
+    function step(){
+      if(run !== suggRun) return;
+      if(w >= words.length){
+        suggTimer = setTimeout(function(){ erase(full.length); }, 2100);
+        return;
+      }
+      ch++;
+      el.textContent = words.slice(0, w).concat([words[w].slice(0, ch)]).join(" ");
+      if(ch >= words[w].length){
+        w++; ch = 0;
+        suggTimer = setTimeout(step, 200);
+      } else {
+        suggTimer = setTimeout(step, 58);
+      }
+    }
+    function erase(len){
+      if(run !== suggRun) return;
+      if(len <= 0){
+        suggIdx = (suggIdx + 1) % list.length;
+        suggTimer = setTimeout(function(){ suggType(run); }, 340);
+        return;
+      }
+      el.textContent = full.slice(0, len - 1);
+      suggTimer = setTimeout(function(){ erase(len - 1); }, 22);
+    }
+    step();
   }
+  window.__novaRestartSugg = suggStart;
   if($("suggText")){
-    $("suggText").style.transition = "opacity 160ms";
-    suggTimer = setInterval(cycleSugg, 3200);
+    suggStart();
     Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
       c.addEventListener("click", function(){
         input.value = c.getAttribute("data-fill");
@@ -2395,7 +2431,14 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   applyLang();
   try{
     var langQueued = false;
-    new MutationObserver(function(){
+    new MutationObserver(function(recs){
+      try{
+        var only = recs.length > 0 && Array.prototype.every.call(recs, function(r){
+          var t = r.target.nodeType === 3 ? r.target.parentNode : r.target;
+          return !!(t && t.closest && t.closest("#suggText"));
+        });
+        if(only) return;
+      }catch(_){}
       if(langQueued) return;
       langQueued = true;
       setTimeout(function(){ langQueued = false; applyLang(); }, 40);
