@@ -614,6 +614,10 @@ html[data-theme="light"] .send.ready{background:#0A0A0A;color:#FFFFFF;border-col
 html[data-theme="light"] .composer:focus-within{animation-name:focusBreathLight}
 @keyframes focusBreathLight{0%,100%{box-shadow:0 0 0 3px rgba(0,0,0,.035)}50%{box-shadow:0 0 0 5px rgba(0,0,0,.06)}}
 .stream-caret{display:inline-block;width:7px;height:15px;background:#FFFFFF;margin-inline-start:3px;vertical-align:-2px;border-radius:1px;animation:blink 1s steps(2) infinite}
+.exp-reply{border-top:1px solid #262626;margin-top:16px;padding-top:12px}
+.exp-label{font-size:12px;letter-spacing:.02em;color:#8A8A8A;margin-bottom:8px}
+html[data-theme="light"] .exp-reply{border-top-color:#DCDCDC}
+html[data-theme="light"] .exp-label{color:#6B6B6B}
 html[data-theme="light"] .stream-caret{background:#0A0A0A}
 .art-pane{animation:paneIn 200ms cubic-bezier(.2,.9,.2,1) both}
 @keyframes paneIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
@@ -929,6 +933,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       <div class="ss-card">
         <button class="ss-row" id="prefEnter"><span>إرسال بـ Enter</span><span class="ss-switch" id="swEnter"><i></i></span></button>
         <button class="ss-row" id="prefCost"><span>إظهار تكلفة التوكنز</span><span class="ss-switch" id="swCost"><i></i></span></button>
+        <button class="ss-row" id="prefSound"><span>صوت الكتابة</span><span class="ss-switch" id="swSound"><i></i></span></button>
       </div>
     </div>
     <div class="ss-group">
@@ -996,7 +1001,9 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     "4. كن محدداً: أرقام وأمثلة وخطوات قابلة للتنفيذ.",
     "5. الطول على قد السؤال، بدون حشو.",
     "6. متخترعش مصادر ولا أرقام. لو مش متأكد قول كده.",
-    "7. لو الطلب ناقص، ارد بأفضل تفسير معقول واذكر افتراضك، واسأل سؤال توضيحي واحد."
+    "7. لو الطلب ناقص، ارد بأفضل تفسير معقول واذكر افتراضك، واسأل سؤال توضيحي واحد.",
+    "8. بعد أي إجابة، ضيف في الآخر قسم منفصل: عنوان Markdown من مستوى 2 اسمه \"الرد المتوقع\" (أو \"Expected next\" لو الرد بالإنجليزي)، وتحته بلوك واحد قصير بيقول اللي هيحصل بعد كده. لو الإجابة رسالة أو إيميل أو شكوى أو تفاوض، اكتب الرد المحتمل اللي هيرجعلك من الطرف التاني بنفس لغته وأسلوبه وفي نفس طول المسودة. لو الإجابة أي حاجة تانية، اكتب اللي متوقع يحصل بعدها: الرد على الخطة، أو الخطوة اللي بعد القرار، أو النتيجة المحتملة. سطرين أو تلاتة بالكتير، ومتكتبش أي كلام حوالين القسم ده.",
+    "9. استثنى القسم ده بس لو مفيش أي حاجة متوقعة بعده فعلاً."
   ].join("\n");
 
   var state = {
@@ -1036,6 +1043,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     ["عندك حساب؟","Already have an account?"],
     ["سجّل الدخول","Sign in"],
     ["اسأل عن","Ask about"],
+    ["صوت الكتابة","Typing sound"],
     ["أي شيء","anything"],
     ["اشرح فكرة","Explain an idea"],
     ["اكتب إيميل","Write an email"],
@@ -1182,8 +1190,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     if(settings && settings.classList.contains("on")) syncSettings();
   }
   var PREFS_KEY = "nova_prefs_v1";
-  var prefs = { enterSend: true, showCost: true };
-  try{ var _p = JSON.parse(localStorage.getItem(PREFS_KEY) || "null"); if(_p){ prefs.enterSend = _p.enterSend !== false; prefs.showCost = _p.showCost !== false; } }catch(_){}
+  var prefs = { enterSend: true, showCost: true, sound: true };
+  try{ var _p = JSON.parse(localStorage.getItem(PREFS_KEY) || "null"); if(_p){ prefs.enterSend = _p.enterSend !== false; prefs.showCost = _p.showCost !== false; prefs.sound = _p.sound !== false; } }catch(_){}
   function savePrefs(){
     try{ localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }catch(_){}
     document.documentElement.classList.toggle("no-cost", !prefs.showCost);
@@ -1419,12 +1427,20 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
         .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>")
         .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
     }
-    var lines = out.split("\n"), html = [], list = null, para = [];
+    var lines = out.split("\n"), html = [], list = null, para = [], expOpen = false;
     function flushPara(){ if(para.length){ html.push('<div class="md-p">'+inline(para.join("<br>"))+'</div>'); para = []; } }
     function closeList(){ if(list){ html.push("</"+list+">"); list = null; } }
     for(var i=0;i<lines.length;i++){
       var L = lines[i], m;
       if(/^\s*$/.test(L)){ flushPara(); closeList(); continue; }
+      if(/^\s{0,3}(?:#{1,6}\s*)?(?:\*\*)?\s*(?:الرد المتوقع|Expected (?:reply|next))\s*(?:\*\*)?\s*:?\s*$/i.test(L)){
+        flushPara(); closeList();
+        if(!expOpen){
+          expOpen = true;
+          html.push('<div class="exp-reply"><div class="exp-label">' + (LANG === "ar" ? "الرد المتوقع" : "Expected next") + '</div>');
+        }
+        continue;
+      }
       if((m = L.match(/^\s{0,3}(#{1,6})\s+(.*)$/))){
         flushPara(); closeList();
         var lvl = m[1].length;
@@ -1473,6 +1489,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     flushPara(); closeList();
     var res = html.join("");
     res = res.replace(/\u0000CODE(\d+)\u0000/g, function(_,n){ return blocks[+n]; });
+    if(expOpen) res += "</div>";
     return res;
   }
   function stagger(el){
@@ -1564,6 +1581,62 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     });
   }
 
+  /* ===== typewriter for streamed answers, with a soft click per word ===== */
+  var sound = { ctx: null, armed: false };
+  function armSound(){
+    if(sound.armed) return;
+    sound.armed = true;
+    try{
+      var C = window.AudioContext || window.webkitAudioContext;
+      if(C){ sound.ctx = sound.ctx || new C(); if(sound.ctx.state === "suspended") sound.ctx.resume(); }
+    }catch(_){}
+  }
+  document.addEventListener("pointerdown", armSound, true);
+  document.addEventListener("keydown", armSound, true);
+  function typeClick(){
+    if(!prefs.sound || !sound.armed || !sound.ctx) return;
+    try{
+      var ctx = sound.ctx, t = ctx.currentTime, dur = 0.02;
+      var buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate);
+      var d = buf.getChannelData(0);
+      for(var i = 0; i < d.length; i++){ d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2); }
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1900; bp.Q.value = 1.2;
+      var g = ctx.createGain(); g.gain.value = 0.05;
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+      src.start(t);
+    }catch(_){}
+  }
+  function makeTyper(el){
+    var target = "", shown = 0, timer = null;
+    function paint(){
+      var txt = target.slice(0, shown).replace(/[ \t\n]+$/, "");
+      var html = fmt(txt), caret = '<span class="stream-caret"></span>';
+      var cut = Math.max(html.lastIndexOf("</li>"), html.lastIndexOf("</div>"), html.lastIndexOf("</p>"));
+      html = cut >= 0 ? html.slice(0, cut) + caret + html.slice(cut) : html + caret;
+      el.innerHTML = html;
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+    function tick(){
+      timer = null;
+      if(shown >= target.length) return;
+      var i = shown, t = target;
+      while(i < t.length && /\s/.test(t[i])) i++;
+      while(i < t.length && !/\s/.test(t[i])) i++;
+      shown = i;
+      paint();
+      typeClick();
+      if(shown < target.length){
+        var backlog = t.length - shown;
+        timer = setTimeout(tick, backlog > 220 ? 10 : backlog > 90 ? 28 : 62);
+      }
+    }
+    return {
+      push: function(full){ target = full; if(!timer) tick(); },
+      stop: function(){ if(timer){ clearTimeout(timer); timer = null; } }
+    };
+  }
+
   function streamText(res, onDelta){
     if(!res.body || !res.body.getReader){
       return res.json().then(function(j){
@@ -1629,6 +1702,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
 
     function finish(full){
       if(dots && dots.parentNode) dots.remove();
+      if(typer) typer.stop();
       bodyEl.innerHTML = fmt(full || "معلش، حصل خطأ في الاتصال. جرّب تاني.");
       state.thread.push({ role:"assistant", content: full || "" });
       cur.msgs.push({ role:"assistant", text: full || "", cost: model.cost });
@@ -1647,6 +1721,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     }
 
     var body = buildBody(state.model);
+    var typer = null;
     if(sendMode) body.max_tokens = Math.max(body.max_tokens || 800, 2600);
     var chain = [body];
 
@@ -1656,8 +1731,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
         : postDirect(chain[i]);
       return req.then(function(res){
         if(!res.ok) throw new Error("http " + res.status);
-        var acc = "";
-        return streamText(res, function(t){ acc = t; dots.remove(); bodyEl.innerHTML = fmt(t) + '<span class="stream-caret"></span>'; messagesEl.scrollTop = messagesEl.scrollHeight; });
+        var acc = ""; typer = makeTyper(bodyEl);
+        return streamText(res, function(t){ acc = t; dots.remove(); typer.push(t); });
       }).catch(function(){
         var m = MODELS[state.model];
         var next = GEMINI_MODELS.indexOf(m.id) + 1;
@@ -2042,7 +2117,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       '</div>';
     slot.querySelector('[data-a="copy"]').addEventListener("click", function(){
       var done = function(){ toast("اتنسخ الرد"); };
-      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, function(){ toast("مش قادر أنسخ هنا"); }); }
+      var draft = String(text).replace(/\n\s*#{1,6}\s*(?:الرد المتوقع|Expected (?:reply|next))[\s\S]*$/i, "").trim();
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(draft).then(done, function(){ toast("مش قادر أنسخ هنا"); }); }
       else { toast("النسخ مش متاح في المتصفح ده"); }
     });
     slot.querySelector('[data-a="regen"]').addEventListener("click", function(){
@@ -2092,6 +2168,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   $("themeLight").addEventListener("click", function(){ applyTheme("light"); syncSettings(); });
   $("prefEnter").addEventListener("click", function(){ prefs.enterSend = !prefs.enterSend; savePrefs(); syncSettings(); });
   $("prefCost").addEventListener("click", function(){ prefs.showCost = !prefs.showCost; savePrefs(); syncSettings(); });
+  $("prefSound").addEventListener("click", function(){ prefs.sound = !prefs.sound; savePrefs(); syncSettings(); if(prefs.sound) typeClick(); });
   $("setModel").addEventListener("click", function(){ closeSettings(); openSheet(); });
   var clearArmed = false;
   $("setClear").addEventListener("click", function(){
@@ -2121,6 +2198,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     $("themeDark").classList.toggle("on", th === "dark");
     $("swEnter").classList.toggle("on", !!prefs.enterSend);
     $("swCost").classList.toggle("on", !!prefs.showCost);
+    $("swSound").classList.toggle("on", !!prefs.sound);
     $("setModelName").textContent = T(MODELS[state.model].label);
   }
   $("buyTokens").addEventListener("click", openBuy);
@@ -2459,6 +2537,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   if(qs.get("state") === "tasks") openPanel("tasks");
   if(qs.get("state") === "buy") openBuy();
   renderHistory();
+  window.__fmt = fmt;
   window.__nova = { openSettings: openSettings, setLang: setLang, openDrawer: openDrawer, openSheet: openSheet, closeDrawer: closeDrawer, closeSheet: closeSheet, state: state };
 })();
 </script>
