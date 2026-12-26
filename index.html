@@ -499,11 +499,16 @@ body.noanim *,body.noanim *::before,body.noanim *::after{transition:none !import
 /* ---------- artifacts, bot panel, search ---------- */
 .artifact .art-dl{color:var(--text);border-color:var(--line)}
 .artifact iframe{min-height:320px}
+.artifact .art-body svg{max-height:360px;width:auto;height:auto}
+.art-code{font-size:11px;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin-inline-start:auto}
+.art-code.on{background:var(--surface-3)}
+.art-head{gap:6px}
 .bot-stat{font-size:12px;color:var(--muted);padding:0 2px 12px}
 .bot-out{margin-top:12px}
 .bot-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .bot-copy{font-size:11px;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
-.bot-text{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;font-size:13.5px;line-height:1.65}
+.bot-text{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;font-size:13.5px;line-height:1.65;direction:auto;text-align:start;unicode-bidi:plaintext}
+.msg .body{direction:auto;unicode-bidi:plaintext}
 .bot-q{display:block;width:100%;text-align:right;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r2);padding:11px 12px;margin-bottom:8px;font-size:13.5px;color:var(--text)}
 .bot-q:hover{background:var(--surface-3)}
 .bot-wait{font-size:12.5px;color:var(--muted)}
@@ -641,15 +646,15 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     </button>
   </div>
   <div class="drawer-scroll">
-    <button class="nav-row">
+    <button class="nav-row" data-nav="tasks">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span>المهام التلقائية</span>
     </button>
-    <button class="nav-row">
+    <button class="nav-row" data-nav="library">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M4 10h16" stroke="currentColor" stroke-width="1.7"/></svg>
       <span>المكتبة</span>
     </button>
-    <button class="nav-row">
+    <button class="nav-row" data-nav="projects">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h3.6l1.8 2H18a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 18 18H6a2.5 2.5 0 0 1-2.5-2.5v-8Z" stroke="currentColor" stroke-width="1.7"/></svg>
       <span>المشاريع</span>
     </button>
@@ -678,15 +683,15 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     </div>
 
     <div class="sec-title">الأدوات</div>
-    <button class="tool-pill">
+    <button class="tool-pill" data-tool="image">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="m5 17 4.5-4.5 3 3L16 12l3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span>إنشاء صورة</span>
     </button>
-    <button class="tool-pill">
+    <button class="tool-pill" data-tool="motion">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="12.5" height="13" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="m16 10.5 4-2.5v8l-4-2.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
       <span>إنشاء مقاطع فيديو</span>
     </button>
-    <button class="tool-pill">
+    <button class="tool-pill" data-tool="app">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 4 5.5 5.5-3 3-5.5-5.5 3-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11 7.5 5 13.5 4 20l6.5-1 6-6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
       <span>ابني التطبيق</span>
     </button>
@@ -1199,12 +1204,11 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       r.addEventListener("click", function(){ openBot(); });
       return;
     }
-    var label = r.textContent.trim();
+    var nav = r.getAttribute("data-nav");
     r.addEventListener("click", function(){
-      if(label.indexOf("المكتبة") === 0) return openPanel("library");
-      if(label.indexOf("المشاريع") === 0) return openPanel("projects");
-      if(label.indexOf("المهام") === 0) return openPanel("tasks");
-      toast(label + " — قريباً");
+      if(nav === "library") return openPanel("library");
+      if(nav === "projects") return openPanel("projects");
+      if(nav === "tasks") return openPanel("tasks");
     });
   });
   modeChip.addEventListener("click", function(e){ e.stopPropagation(); sheet.classList.contains("on") ? closeSheet() : openSheet(); });
@@ -1644,7 +1648,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     function findIn(msgs){
       for(var i = msgs.length - 1; i >= 0; i--){
         var tx = msgs[i].text || "";
-        if(tx && tx.toLowerCase().indexOf(needle) >= 0) return tx.replace(/\s+/g, " ");
+        if(tx && tx.toLowerCase().indexOf(needle) >= 0) return tx.replace(/[#*`>_|]/g, "").replace(/\s+/g, " ").trim();
       }
       return "";
     }
@@ -1724,8 +1728,12 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     var convo = cur.msgs.slice(-12).map(function(m){ return (m.role === "user" ? "المستخدم: " : "NOVA: ") + (m.text || "[صورة]"); }).join("\n");
     out.innerHTML = '<div class="bot-out"><div class="bot-wait">' + (LANG === "ar" ? "بشتغل..." : "Working...") + '</div></div>';
     var sys = kind === "summary"
-      ? "لخّص المحادثة دي في ٥ نقاط قصيرة بنفس لغة المستخدم، بدون مقدمة وبدون حشو."
-      : "اقترح ٣ أسئلة متابعة قصيرة مفيدة على المحادثة دي، كل سؤال في سطر لوحده، بدون ترقيم ولا شرح.";
+      ? (LANG === "ar"
+        ? "لخّص المحادثة دي في ٥ نقاط قصيرة بالعربي، بدون مقدمة وبدون حشو."
+        : "Summarise this chat in five short bullet points in English, no preamble, no filler.")
+      : (LANG === "ar"
+        ? "اقترح ٣ أسئلة متابعة قصيرة مفيدة على المحادثة دي بالعربي، كل سؤال في سطر لوحده، بدون ترقيم ولا شرح."
+        : "Suggest three short useful follow-up questions about this chat in English, one per line, no numbering, no commentary.");
     botCall(sys, convo, kind === "summary" ? 700 : 400).then(function(t){
       if(!t) throw new Error("empty");
       state.tokens = Math.max(0, state.tokens - 1); saveTok(); renderTokens();
@@ -1879,7 +1887,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       '<button class="act" data-a="regen" aria-label="إعادة التوليد"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.4-5.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M20 4v4h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<button class="act" data-a="up" aria-label="رد مفيد"><svg viewBox="0 0 24 24" fill="none"><path d="M7 20V10l4-6 1 1v5h5.5a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 16.5 20H7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>' +
       '<button class="act" data-a="down" aria-label="رد غير مفيد"><svg viewBox="0 0 24 24" fill="none"><path d="M17 4v10l-4 6-1-1v-5H6.5a2 2 0 0 1-2-2.3l1-6A2 2 0 0 1 7.5 4H17Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>' +
-      '<span class="cost-note">' + (LANG === "ar" ? arNum(cost) + " توكنز" : cost + " tokens") + '</span>' +
+      '<span class="cost-note">' + (LANG === "ar" ? arNum(cost) + (String(cost) === "1" ? " توكن" : " توكنز") : cost + (String(cost) === "1" ? " token" : " tokens")) + '</span>' +
       '</div>';
     slot.querySelector('[data-a="copy"]').addEventListener("click", function(){
       var done = function(){ toast("اتنسخ الرد"); };
@@ -1972,14 +1980,22 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     motion: "[وضع معاينة متحركة] رجّع SVG واحد بس مغلق بالكامل، فيه <style> جواه بأنيميشن CSS (transform/opacity)، بمقاس viewBox=\"0 0 512 512\"، بدون سكربتات، جوه بلوك ```svg ... ``` وبدون أي كلام قبله أو بعده.",
     app: "[وضع بناء تطبيق] رجّع ملف HTML واحد كامل (doctype + style + script جوه، بدون مكتبات خارجية) جوه بلوك ```html ... ``` وبدون أي كلام قبله أو بعده."
   };
-  var MODE_LABEL = { image: "إنشاء صورة", motion: "معاينة متحركة", app: "بناء تطبيق" };
+  function toolModeLabel(m){
+    if(LANG === "ar") return { image:"إنشاء صورة", motion:"معاينة متحركة", app:"بناء تطبيق" }[m] || "";
+    return { image:"Create image", motion:"Create video", app:"Build an app" }[m] || "";
+  }
   function setMode(m){
     state.mode = m || null;
     var row = $("toolModeRow"), lab = $("toolModeLabel");
     if(!row) return;
     if(!state.mode){ row.hidden = true; return; }
-    lab.textContent = MODE_LABEL[state.mode] || "";
+    lab.textContent = toolModeLabel(state.mode);
     row.hidden = false;
+    var el = $("input");
+    var prefix = { image: LANG === "ar" ? "اعمل صورة: " : "Create an image: ",
+                   motion: LANG === "ar" ? "اعمل مشهد متحرك عن: " : "Create a short motion scene about: ",
+                   app: LANG === "ar" ? "ابني تطبيق: " : "Build an app: " }[state.mode] || "";
+    if(el && prefix && !el.value.trim()){ el.value = prefix; autosize(); }
   }
   $("toolModeX").addEventListener("click", function(){ setMode(null); });
 
@@ -2062,6 +2078,25 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       artifactNote(msgEl, body, mode);
     });
   }
+  function hideCodeBlocks(body){
+    var blocks = body.querySelectorAll("pre");
+    if(!blocks.length) return false;
+    Array.prototype.forEach.call(blocks, function(b){ b.style.display = "none"; });
+    return true;
+  }
+  function addCodeToggle(head, body){
+    if(!head) return;
+    var btn = document.createElement("button");
+    btn.className = "art-code";
+    btn.textContent = LANG === "ar" ? "الكود" : "Code";
+    btn.addEventListener("click", function(){
+      var blocks = body.querySelectorAll("pre");
+      var hidden = blocks.length && blocks[0].style.display === "none";
+      Array.prototype.forEach.call(blocks, function(b){ b.style.display = hidden ? "" : "none"; });
+      btn.classList.toggle("on", !hidden);
+    });
+    head.appendChild(btn);
+  }
   function renderArtifact(msgEl, text, mode){
     if(!msgEl || !mode) return false;
     var body = msgEl.querySelector(".body");
@@ -2080,6 +2115,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       fr.setAttribute("srcdoc", code);
       wrap.appendChild(fr);
       wrap.querySelector(".art-dl").addEventListener("click", function(){ download("nova-app.html", code, "text/html;charset=utf-8"); });
+      addCodeToggle(wrap.querySelector(".art-head"), body);
+      hideCodeBlocks(body);
       msgEl.insertBefore(wrap, body.nextSibling);
       return true;
     }
@@ -2090,16 +2127,16 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     w2.innerHTML = '<div class="art-head"><span>' + (mode === "motion" ? (LANG === "ar" ? "معاينة متحركة" : "Motion preview") : (LANG === "ar" ? "الصورة" : "Image")) + '</span><button class="art-dl">' + (LANG === "ar" ? "تنزيل SVG" : "Download SVG") + '</button></div><div class="art-body"></div>';
     w2.querySelector(".art-body").innerHTML = svg;
     w2.querySelector(".art-dl").addEventListener("click", function(){ download("nova-" + Date.now() + ".svg", svg, "image/svg+xml"); });
+    addCodeToggle(w2.querySelector(".art-head"), body);
+    hideCodeBlocks(body);
     msgEl.insertBefore(w2, body.nextSibling);
     return true;
   }
 
   Array.prototype.forEach.call(document.querySelectorAll(".tool-pill"), function(b){
     b.addEventListener("click", function(){
-      var t = b.textContent.trim();
-      if(t === "إنشاء صورة"){ setMode("image"); input.value = "اعمل صورة: "; }
-      else if(t === "إنشاء مقاطع فيديو"){ setMode("motion"); input.value = "اعمل مشهد متحرك عن: "; }
-      else { setMode("app"); input.value = "ابني تطبيق: "; }
+      var t = b.getAttribute("data-tool");
+      setMode(t === "motion" ? "motion" : t === "app" ? "app" : "image");
       closeDrawer(); autosize(); input.focus(); setSending(false);
     });
   });
