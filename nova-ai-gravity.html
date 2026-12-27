@@ -111,7 +111,8 @@ body:not(.inws) .tabs{display:none}
 .gh-box:focus-within{border-color:#3A3A3A}
 .gh-box textarea{width:100%;border:0;background:transparent;outline:none;resize:none;min-height:92px;font-size:14px;line-height:1.75;display:block;color:#fff}
 .gh-row{display:flex;align-items:center;gap:9px;margin-top:8px;flex-wrap:wrap;border-top:1px solid #1A1A1A;padding-top:9px}
-.gh-starts,.gh-recent{width:100%;max-width:680px}
+.gh-starts,.gh-recent{width:100%}
+.gh-side{display:flex;flex-direction:column;gap:16px;width:100%;max-width:680px}
 .gh-chips{display:flex;flex-wrap:wrap;gap:7px}
 .gh-chips .chipc{height:34px;padding:0 14px;font-size:12px;background:#0B0B0B}
 .gh-item{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #1F1F1F;border-radius:12px;background:#0B0B0B;margin-bottom:7px;width:100%;text-align:start}
@@ -126,6 +127,13 @@ body:not(.inws) .tabs{display:none}
 .gh-sec::after{content:"";flex:1;height:1px;background:#1F1F1F}
 .gh-kbd{margin-inline-start:auto;font-size:10.5px;color:#5C5C5C;border:1px solid #242424;border-radius:5px;padding:1px 5px}
 @media(min-width:901px){.ghome{padding-top:40px;gap:20px;justify-content:center}.gh-name{font-size:19px}.gh-mark{width:60px;height:60px}.gh-recent .gh-item{margin-bottom:0}}
+@media(min-width:1000px){
+ .ghome{display:grid;grid-template-columns:minmax(0,600px) minmax(0,340px);grid-template-areas:"hero side" "box side" "foot side";align-content:center;justify-content:center;column-gap:40px;row-gap:18px;padding:0 32px}
+ .gh-hero{grid-area:hero;align-items:flex-start;text-align:start;max-width:none}
+ .gh-box{grid-area:box;max-width:none}
+ .gh-side{grid-area:side;max-width:none;align-self:start;padding-top:6px}
+ .gh-foot{grid-area:foot;text-align:start;max-width:none}
+}
 
 /* palette */
 .pal{position:fixed;inset:0;z-index:40;display:none;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);padding:14vh 14px 14px;align-items:flex-start;justify-content:center}
@@ -218,11 +226,13 @@ body[data-layout="2"] #pPlan{display:none}
         <span class="gh-kbd">⌘K</span>
       </div>
     </div>
+    <div class="gh-side">
     <div class="gh-starts">
       <div class="gh-sec" id="ghStartTtl">ابدأ من واحدة</div>
       <div class="gh-chips" id="ghChips"></div>
     </div>
     <div class="gh-recent" id="ghRecent"></div>
+    </div>
     <div class="gh-foot" id="ghFoot">المساحة فيها المحادثة والخطة والملفات والمعاينة — بتفتح أول ما تبني.</div>
   </section>
 
@@ -502,10 +512,7 @@ function parseFiles(raw){
   while((m = re.exec(raw))){
     var lang = (m[1] || "").toLowerCase(), body = m[2];
     if(!body || !body.trim()) continue;
-    if(lang === "text" || lang === "txt"){
-      var f = (body.split("\n")[0] || "").trim();
-      if(!/^[\w@][\w@.\/-]*\.\w{1,5}$/.test(f)) continue;   /* that's the file tree, not a file */
-    }
+    if(lang === "text" || lang === "txt") continue;   /* the tree, never a file */
     var path = pathFromBody(body, lang, i++);
     var lines = body.replace(/\s+$/, "").split("\n");
     var first = (lines[0] || "").trim();
@@ -514,8 +521,8 @@ function parseFiles(raw){
       if(mm && mm[1] === path && lines.length > 1) lines = lines.slice(1);
     }
     var content = lines.join("\n");
-    if(seen[path]) path = path.replace(/(\.\w+)$/, "-2$1");
-    seen[path] = 1;
+    if(seen[path] !== undefined){ out[seen[path]] = { path:path, lang:lang, content:content }; continue; }
+    seen[path] = out.length;
     out.push({ path:path, lang:lang, content:content });
   }
   return out;
@@ -546,10 +553,13 @@ function renderChat(){
   }
   var body = $("chatBody"); body.scrollTop = body.scrollHeight;
 }
+function cleanMd(x){
+  return String(x || "").replace(/`/g, "").replace(/\*\*/g, "").replace(/^#{1,4}\s*/gm, "").replace(/^\s*[-*]\s+/gm, "· ").trim();
+}
 function renderPlan(){
   var p = P(), box = $("planBox");
   if(!p.plan){ box.innerHTML = '<span class="empty">' + esc(t("emptyPlan")) + "</span>"; }
-  else box.textContent = p.plan;
+  else box.textContent = cleanMd(p.plan);
 }
 function renderTasks(){
   var p = P(), ul = $("taskList");
@@ -561,7 +571,7 @@ function renderTasks(){
     ul.appendChild(li);
   });
   var rb = $("revBox"), rt = $("revTtl");
-  if(p.review){ rb.hidden = false; rt.hidden = false; rb.textContent = p.review; }
+  if(p.review){ rb.hidden = false; rt.hidden = false; rb.textContent = cleanMd(p.review); }
   else { rb.hidden = true; rt.hidden = true; }
 }
 function fileKeys(p){ return Object.keys(p.files || {}); }
