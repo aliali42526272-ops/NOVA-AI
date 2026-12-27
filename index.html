@@ -735,9 +735,9 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     <div class="suggest" id="suggest" aria-hidden="true">
       <div class="line"><span>اسأل عن</span> <b id="suggText">أي شيء</b><span class="caret"></span></div>
       <div class="chips">
-        <button class="chip" data-fill="اشرحلي فكرة صعبة ببساطة"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .9 1.6l.1.6h5.2l.1-.6c.1-.6.4-1.2.9-1.6A6 6 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 20h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>اشرح فكرة</span></button>
-        <button class="chip" data-fill="اكتبلي إيميل قصير ومحترم لمديري أطلب فيه يوم إجازة"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="m4.5 7.5 7.5 5 7.5-5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>اكتب إيميل</span></button>
-        <button class="chip" data-fill="راجع الكود ده وقولي فيه إيه غلط"><svg viewBox="0 0 24 24" fill="none"><path d="m8.5 8.5-4 3.5 4 3.5M15.5 8.5l4 3.5-4 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>راجع كود</span></button>
+        <button class="chip" data-fill="اشرحلي فكرة صعبة ببساطة"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .9 1.6l.1.6h5.2l.1-.6c.1-.6.4-1.2.9-1.6A6 6 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 20h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>اشرحلي فكرة</span></button>
+        <button class="chip" data-fill="اكتبلي إيميل قصير ومحترم لمديري أطلب فيه يوم إجازة"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="m4.5 7.5 7.5 5 7.5-5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>اكتبلي إيميل</span></button>
+        <button class="chip" data-fill="راجع الكود ده وقولي فيه إيه غلط"><svg viewBox="0 0 24 24" fill="none"><path d="m8.5 8.5-4 3.5 4 3.5M15.5 8.5l4 3.5-4 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>شوف الكود</span></button>
       </div>
     </div>
   </div>
@@ -1103,9 +1103,9 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     ["اسأل عن","Ask about"],
     ["صوت الكتابة","Typing sound"],
     ["أي شيء","anything"],
-    ["اشرح فكرة","Explain an idea"],
-    ["اكتب إيميل","Write an email"],
-    ["راجع كود","Review code"],
+    ["اشرحلي فكرة","Explain an idea"],
+    ["اكتبلي إيميل","Write an email"],
+    ["شوف الكود","Review code"],
     ["المهام التلقائية","Scheduled tasks"],
     ["المكتبة","Library"],
     ["المشاريع","Projects"],
@@ -1244,7 +1244,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
                 themeLight: LANG === "ar" ? "فاتح" : "Light",
                 themeDark: LANG === "ar" ? "داكن" : "Dark" };
     Object.keys(seg).forEach(function(id){ var b = $(id); if(b && b.textContent !== seg[id]) b.textContent = seg[id]; });
-    var ph = (LANG === "ar") ? "اسأل عن أي شيء" : "Ask about anything";
+    var ph = (LANG === "ar") ? "اسأل عن أي حاجة" : "Ask about anything";
     var ta = document.getElementById("input"); if(ta) ta.placeholder = ph;
     document.documentElement.lang = (LANG === "ar") ? "ar" : "en";
     document.documentElement.dir = (LANG === "ar") ? "rtl" : "ltr";
@@ -2246,6 +2246,42 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     });
   }
 
+  var speakingBtn = null;
+  function stopSpeak(){
+    try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(_){}
+    if(speakingBtn){ speakingBtn.classList.remove("on"); speakingBtn = null; }
+  }
+  function speakReply(text, btn){
+    try{
+      if(!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined"){
+        toast(LANG === "ar" ? "القراءة مش متاحة في المتصفح ده" : "Reading aloud is not available here");
+        return;
+      }
+      if(speakingBtn === btn){ stopSpeak(); return; }
+      stopSpeak();
+      var body = replyOnly(text);
+      if(!body){ toast(LANG === "ar" ? "مفيش نص أقراه" : "Nothing to read"); return; }
+      var u = new SpeechSynthesisUtterance(body);
+      u.lang = "ar-EG";
+      u.rate = 1; u.pitch = 1;
+      var voices = window.speechSynthesis.getVoices() || [];
+      var pick = null;
+      for(var i=0;i<voices.length;i++){
+        var v = voices[i];
+        if(/^ar[-_]?(EG)?/i.test(v.lang || "")){ pick = v; if(/^ar[-_]?EG/i.test(v.lang)) break; }
+      }
+      if(pick) u.voice = pick;
+      else if(!/^ar/i.test(u.lang)) u.lang = "ar";
+      u.onend = function(){ if(speakingBtn === btn){ btn.classList.remove("on"); speakingBtn = null; } };
+      u.onerror = function(){ if(speakingBtn === btn){ btn.classList.remove("on"); speakingBtn = null; } };
+      speakingBtn = btn; btn.classList.add("on");
+      window.speechSynthesis.speak(u);
+    }catch(e){
+      if(speakingBtn){ speakingBtn.classList.remove("on"); speakingBtn = null; }
+      toast(LANG === "ar" ? "مش قادر أقرأ هنا" : "Could not read this here");
+    }
+  }
+
   function replyOnly(str){
     return String(str || "")
       .replace(/^\s*NOVA\s*\n/i, "")
@@ -2314,6 +2350,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       '<div class="msg-actions">' +
       '<button class="act" data-a="copy" aria-label="نسخ"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>' +
       '<button class="act" data-a="share" aria-label="مشاركة كصورة"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 15.5l4.5-4 4 3.5 3.5-3 5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/></svg></button>' +
+      '<button class="act" data-a="speak" aria-label="اقرأ الرد بصوت عالي"><svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5h3l4 3.5V6L7 9.5H4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.5 8.8a4.5 4.5 0 0 1 0 6.4M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>' +
       '<button class="act" data-a="regen" aria-label="إعادة التوليد"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.4-5.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M20 4v4h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<button class="act" data-a="up" aria-label="رد مفيد"><svg viewBox="0 0 24 24" fill="none"><path d="M7 20V10l4-6 1 1v5h5.5a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 16.5 20H7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>' +
       '<button class="act" data-a="down" aria-label="رد غير مفيد"><svg viewBox="0 0 24 24" fill="none"><path d="M17 4v10l-4 6-1-1v-5H6.5a2 2 0 0 1-2-2.3l1-6A2 2 0 0 1 7.5 4H17Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>' +
@@ -2332,6 +2369,9 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     });
     slot.querySelector('[data-a="share"]').addEventListener("click", function(){
       shareAsImage(String(text), function(msg){ toast(msg); });
+    });
+    slot.querySelector('[data-a="speak"]').addEventListener("click", function(){
+      speakReply(String(text), this);
     });
     slot.querySelector('[data-a="regen"]').addEventListener("click", function(){
       if(state.busy){ toast("استنى الرد يخلص الأول"); return; }
@@ -2942,7 +2982,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   $("tokensPill").addEventListener("click", function(){ openDrawer(); });
 
   var SUGG = {
-    ar: ["أي شيء","فكرة صعبة ببساطة","إيميل لمديرك","خطة مذاكرة","اسم لمشروعك","كود فيه مشكلة"],
+    ar: ["أي حاجة","فكرة صعبة ببساطة","إيميل لمديرك","خطة مذاكرة","اسم لمشروعك","كود فيه مشكلة"],
     en: ["anything","a hard idea simply","an email to your boss","a study plan","a name for your project","code with a bug"]
   };
   var suggIdx = 0, suggTimer = null, suggRun = 0;
