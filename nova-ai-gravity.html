@@ -548,6 +548,7 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
 .mrow .mds{display:block;font-size:11.5px;color:#7C7C7C;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mrow .mck{width:13px;height:13px;flex:none;color:#EDEDED;opacity:0}
 .mrow[aria-selected="true"] .mck{opacity:1}
+.mrow .mpr{font-size:10px;color:#8E8E8E;border:1px solid #262626;border-radius:2px;padding:1px 5px;margin-inline-start:6px;vertical-align:1px}
 .mrow .mdfl{font-size:9px;letter-spacing:.12em;color:#9A9A9A;border:1px solid #2E2E2E;padding:1px 5px;border-radius:2px;margin-inline-start:7px;vertical-align:1px}
 @media (min-width:561px){.msheet{align-items:center}.mpanel{border:1px solid #2C2C2C;border-radius:2px;max-height:min(88vh,640px)}}
 @media (max-width:560px){.mrow{padding:11px 10px}.mrow .mmark{width:24px;height:24px}.mbtn{max-width:150px}}
@@ -571,9 +572,9 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
       <svg class="mcv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </button>
     <select class="sel" id="depth" aria-label="مستوى التفكير">
-      <option value="auto" selected>تلقائي · 5</option>
-      <option value="fast">سريع · 5</option>
-      <option value="deep">عميق · 10</option>
+      <option value="auto" selected>تلقائي</option>
+      <option value="fast">سريع</option>
+      <option value="deep">عميق</option>
     </select>
     
     <button class="hbtn nb" id="bellBtn" title="الإشعارات" aria-label="الإشعارات"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 4 1.6 5.6 2 6H4c.4-.4 2-2 2-6Z"/><path d="M9.8 19a2.2 2.2 0 0 0 4.4 0"/></svg><span class="nbdot" id="bellDot" hidden>0</span></button>
@@ -595,7 +596,7 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
       <textarea id="homePrompt" rows="3" placeholder="مثال: آلة حاسبة بسيطة بملفات HTML وCSS وJS"></textarea>
       <div class="gh-row">
         <button class="prim" id="homeBuild"><span id="homeBuildLbl">ابنِ المشروع</span><span id="homeCost" style="opacity:.6" dir="ltr">· 5</span></button>
-        <span class="mini" id="homeHint">5 tokens for a small project · 10 for a big one</span>
+        <span class="mini" id="homeHint">السعر جنب كل موديل في القائمة</span>
         <span class="gh-kbd">⌘K</span>
       </div>
     </div>
@@ -641,7 +642,7 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
             <button class="chipc" id="palChip">⌘K</button>
             <div class="gsp"></div>
             <span class="hbtn ghost tok" id="tokChip" title="رصيد التوكنز">٠</span>
-            <span class="mini" id="hint">5 tokens for a small project · 10 for a big one</span>
+            <span class="mini" id="hint">السعر جنب كل موديل في القائمة</span>
           </div>
         </div>
       </div>
@@ -812,7 +813,7 @@ var UI = {
         newItem:"مهمة جديدة", versions:"النسخ", close:"إغلاق", ask:"اسأل عن أي حاجة في المشروع" },
   en: { chat:"Conversation", plan:"Plan & tasks", tasks:"Tasks", planTtl:"Plan", space:"Workspace",
         prev:"Preview", files:"Files", build:"Build", edit:"Revise", newp:"New project", projects:"Projects",
-        cmds:"Commands", soon:"Coming soon", back:"Back to NOVA", layout:"Column layout", hint:"5 / 10 tokens",
+        cmds:"Commands", soon:"Coming soon", back:"Back to NOVA", layout:"Column layout", hint:"السعر جنب كل موديل",
         ph:"Describe the project you want…", phEdit:"Ask for a change to this project…", rev:"Self-review",
         emptyPlan:"No plan yet. Describe the project and start.", emptyPrev:"The preview appears here once files are written.",
         emptyFiles:"No files yet.", working:"working", done:"done", idle:"ready", run:"working…",
@@ -908,7 +909,12 @@ function decideDepth(text){
   if(store.depth === "deep") return "deep";
   return (big && words >= 6) || words >= 45 ? "deep" : "fast";
 }
-function costOf(d){ return d === "deep" ? 10 : 5; }
+/* ---- PRICES: the single place a price is written. The sheet reads these and the
+   balance is charged from the same call, so the two can never disagree. ---- */
+var PRICE = { "cheaperinference/beam-contributor": 15, "cheaperinference/glyph-cluster": 30, "image": 40 };
+var PRICE_DEFAULT = 10;
+function priceOf(id){ return (id && PRICE[id] != null) ? PRICE[id] : PRICE_DEFAULT; }
+function costOf(){ return priceOf(chosenModel()); }
 
 function fileContext(p){
   var ks = Object.keys(p.files);
@@ -1174,9 +1180,9 @@ function paintLabels(){
 }
 function paintCost(){
   var d = decideDepth($("prompt").value || "");
-  $("runCost").textContent = "· " + costOf(d);
+  $("runCost").textContent = "· " + costOf();
   var sel = $("depth");
-  if(sel && sel.value === "auto") sel.options[0].text = (isAr() ? "تلقائي · " : "Auto · ") + costOf(d);
+  if(sel && sel.value === "auto") sel.options[0].text = (isAr() ? "تلقائي" : "Auto");
 }
 
 /* ---- the run: one streamed call, panels fill as it writes ---- */
@@ -1238,7 +1244,7 @@ function run(text){
   text = String(text || "").trim();
   if(!text){ toast(t("needprompt")); return; }
   var p = P();
-  var d = decideDepth(text), cost = costOf(d);
+  var d = decideDepth(text), cost = costOf();
   if(!spend(cost)){ toast(t("lowtok") + " · " + arNum(cost) + " " + t("tok")); return; }
 
   p.msgs.push({ role:"me", text:text });
@@ -1661,7 +1667,7 @@ function renderHome(){
   if(l) l.textContent = isAr() ? "اوصف مشروعك في سطر: هو يخطط، يكتب كل الملفات، ويعرضهالك شغالة — وتقدر تعدّل عليه بعد كده." : "Describe your project in one line: it plans, writes every file and shows it running — then you can ask for changes.";
   if(f) f.textContent = isAr() ? "المساحة فيها المحادثة والخطة والملفات والمعاينة — بتفتح أول ما تبني." : "The workspace holds the conversation, plan, files and preview. It opens as soon as you build.";
   if(hb) hb.textContent = isAr() ? "ابنِ المشروع" : "Build the project";
-  if(hh) hh.textContent = isAr() ? "5 توكنز للمشروع الصغير · 10 للكبير" : "5 tokens for a small project · 10 for a big one";
+  if(hh) hh.textContent = isAr() ? "السعر جنب كل موديل في القائمة" : "The price sits next to each model";
   var hp = $("homePrompt");
   if(hp) hp.placeholder = isAr() ? "مثال: آلة حاسبة بسيطة بملفات HTML وCSS وJS" : "e.g. a simple calculator in separate HTML, CSS and JS files";
   paintHomeCost();
@@ -1669,7 +1675,7 @@ function renderHome(){
 function paintHomeCost(){
   var hp = $("homePrompt"); if(!hp) return;
   var d = decideDepth(hp.value || "");
-  $("homeCost").textContent = "· " + costOf(d);
+  $("homeCost").textContent = "· " + costOf();
 }
 function enterWorkspace(){
   document.body.classList.add("inws"); renderAll();
@@ -2322,9 +2328,10 @@ else init();
       var o = s.options[x];
       if(!o.value || o.value === '__connect') continue;
       var i = info(o.value, o), on = (x === s.selectedIndex);
-      h += '<button class="mrow" type="button" role="option" aria-selected="'+(on?'true':'false')+'" data-v="'+esc(o.value)+'">'
+      var pr = (typeof PRICE !== 'undefined') ? (PRICE[o.value] != null ? PRICE[o.value] : PRICE_DEFAULT) : 10;
+      h += '<button class="mrow" type="button" role="option" aria-selected="'+(on?'true':'false')+'" data-v="'+esc(o.value)+'" title="'+pr+' '+(isRtl()?'توكن':'tokens')+'">'
          + '<span class="mmark">'+svgFor(i.k)+'</span>'
-         + '<span class="mtxt"><span class="mnm2">'+esc(i.n)+(i.def?'<span class="mdfl">'+(isRtl()?'\u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a':'DEFAULT')+'</span>':'')+'</span>'
+         + '<span class="mtxt"><span class="mnm2">'+esc(i.n)+(i.def?'<span class="mdfl">'+(isRtl()?'\u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a':'DEFAULT')+'</span>':'')+'<span class="mpr">'+pr+'</span></span>'
          + (i.d ? '<span class="mds">'+esc(i.d)+'</span>' : '')
          + '</span>'
          + '<svg class="mck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>'
@@ -2348,6 +2355,7 @@ else init();
     for(var x=0; x<s.options.length; x++){ if(s.options[x].value === v){ s.selectedIndex = x; break; } }
     try{ localStorage.setItem('nova_model', v); }catch(e){}
     try{ s.dispatchEvent(new Event('change')); }catch(e){}
+    try{ if(typeof paintCost === 'function') paintCost(); }catch(e){}
     paintBtn(); closeSheet();
   }
   document.addEventListener('click', function(ev){
