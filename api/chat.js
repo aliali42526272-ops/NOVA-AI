@@ -6,6 +6,21 @@
 
 const UPSTREAM = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 
+// FreeAI is a second provider. Its models are addressed by their real ids
+// (auto/coding:free and friends), and its token never ships in the repo:
+// it comes from the FREEAI_TOKEN environment variable, or from a token the
+// owner pasted into his own browser, sent per request in x-freeai-token.
+const FREEAI_BASE = process.env.FREEAI_BASE || "https://www.freeai.com/api/v1";
+const FREEAI_UPSTREAM = FREEAI_BASE + "/chat/completions";
+function isFreeAI(id) {
+  return /^(auto|cheaperinference)\//.test(String(id || ""));
+}
+function freeaiKey(req) {
+  const h = req && req.headers ? req.headers["x-freeai-token"] : "";
+  const v = typeof h === "string" ? h.trim() : "";
+  return v || process.env.FREEAI_TOKEN || "";
+}
+
 // The real model never leaves the server. The page sends its own names; this
 // table is the only place the real ids are written down.
 const REAL = {
@@ -363,7 +378,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method === "GET") {
-    const has = key().length > 10;
+    const has = key().length > 10 || freeaiKey(req).length > 10;
     res.status(200).json({
       ok: has,
       features: { search: has, files: true, images: has },
@@ -397,10 +412,6 @@ module.exports = async function handler(req, res) {
   }
 
   const k = key();
-  if (!k) {
-    res.status(503).json({ ok: false, error: "no_key" });
-    return;
-  }
 
   let body = req.body;
   if (typeof body === "string") {
@@ -415,7 +426,22 @@ module.exports = async function handler(req, res) {
   const wantsSearch = body.search === true;
   delete body.search;
 
-  body.model = REAL[String(body.model || "")] || DEFAULT_REAL;
+  const requestedModel = String(body.model || "");
+  const useFreeAI = isFreeAI(requestedModel);
+  if (useFreeAI) {
+    const fk = freeaiKey(req);
+    if (!fk) {
+      res.status(503).json({ ok: false, error: "no_freeai_token" });
+      return;
+    }
+    body.model = requestedModel;
+  } else {
+    if (!k) {
+      res.status(503).json({ ok: false, error: "no_key" });
+      return;
+    }
+    body.model = REAL[requestedModel] || DEFAULT_REAL;
+  }
   const MAX_OUT = 2048; // server owns the output ceiling; the client cannot raise it
   const wantTok = Number(body.max_tokens) || 0;
   body.max_tokens = Math.max(64, Math.min(wantTok || MAX_OUT, MAX_OUT));
@@ -445,9 +471,11 @@ module.exports = async function handler(req, res) {
   const timer = setTimeout(() => controller.abort(), 120000);
 
   try {
-    const upstream = await fetch(UPSTREAM, {
+    const upstreamUrl = useFreeAI ? FREEAI_UPSTREAM : UPSTREAM;
+    const upstreamKey = useFreeAI ? freeaiKey(req) : k;
+    const upstream = await fetch(upstreamUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + k },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + upstreamKey },
       body: JSON.stringify(body),
       signal: controller.signal
     });
