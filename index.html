@@ -2819,7 +2819,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
      prefers ActualText (the PDF's own Unicode) so Arabic comes out readable. */
   function pdfStreamText(stream, cm){
     var OP = /<([0-9A-Fa-f]+)>\s*Tj|\[([\s\S]*?)\]\s*TJ|(-?[\d.]+)\s+(-?[\d.]+)\s+(Td|TD)|(T\*)|(\/ReversedChars\s+BMC)|(\/Span\s*<<\s*\/ActualText\s*<([0-9A-Fa-f]+)>)|(\/ActualText\s*<([0-9A-Fa-f]+)>)|(EMC)|(BDC|BMC)/g;
-    var parts = [], inRev = false, revBuf = [], pendingGap = false, depth = 0, revDepth = -1, skipShow = false, m;
+    var parts = [], inRev = false, revBuf = [], pendingGap = false, pendingBreak = false, depth = 0, revDepth = -1, skipShow = false, m;
     function hexChars(h){
       if(h.slice(0,4).toUpperCase() === "FEFF") h = h.slice(4);
       var out = "";
@@ -2836,17 +2836,21 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     }
     function flushRev(){
       if(revBuf.length){
-        var rev = revBuf.slice().reverse().join("");
-        parts.push({ t: rev, gap: pendingGap, rtl: true });
-        revBuf = []; pendingGap = false;
+        var rev = "";
+        for(var q = revBuf.length - 1; q >= 0; q--){
+          var piece = revBuf[q];
+          rev += piece.logical ? piece.t : String(piece.t).split("").reverse().join("");
+        }
+        parts.push({ t: rev, gap: pendingGap, brk: pendingBreak, rtl: true });
+        revBuf = []; pendingGap = false; pendingBreak = false;
       }
     }
-    function push(txt){
+    function push(txt, logical){
       if(!txt) return;
-      if(inRev){ revBuf.push(txt); return; }
+      if(inRev){ revBuf.push({ t: txt, logical: !!logical }); return; }
       flushRev();
-      parts.push({ t: txt, gap: pendingGap });
-      pendingGap = false;
+      parts.push({ t: txt, gap: pendingGap, brk: pendingBreak });
+      pendingGap = false; pendingBreak = false;
     }
     while((m = OP.exec(stream))){
       var op = m[0];
@@ -2869,7 +2873,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
         depth++; inRev = true; revDepth = depth; continue;
       }
       if(op.charAt(0) === "/" && (op.indexOf("Span") > 0 || op.indexOf("ActualText") > 0)){
-        push(hexChars(m[9] !== undefined ? m[9] : m[11]));
+        depth++;
+        push(hexChars(m[9] !== undefined ? m[9] : m[11]), true);
         skipShow = true;
         continue;
       }
@@ -2882,6 +2887,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       if(op === "T*"){ pendingGap = true; continue; }
       if(/Td$/.test(op) || /TD$/.test(op)){
         if(Math.abs(parseFloat(m[3])) > 6) pendingGap = true;
+        if(Math.abs(parseFloat(m[4])) > 6) pendingBreak = true;
         continue;
       }
     }
@@ -2892,6 +2898,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       if(!parts[i2].rtl){ out.push(parts[i2]); i2++; continue; }
       var run = [];
       while(i2 < parts.length && (parts[i2].rtl || !String(parts[i2].t).trim())){
+        if(parts[i2].rtl && run.length && parts[i2].brk) break;
         if(parts[i2].rtl) run.push(parts[i2]);
         i2++;
       }
