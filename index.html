@@ -425,6 +425,7 @@ body.noanim .drawer,body.noanim .sheet,body.noanim .scrim{transition:none!import
 .chat-btn{display:flex;align-items:center;gap:8px;background:#fff;color:#0a0a0a;border-radius:var(--r4);padding:10px 16px;font-size:14px;font-weight:600}
 .chat-btn svg{width:16px;height:16px}
 .avatar-mark{color:#e8e8e8}
+.msg.user .file-chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;font-size:11.5px;color:var(--muted);background:transparent;direction:ltr;unicode-bidi:isolate;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .avatar{width:40px;height:40px;border-radius:50%;background:#111;border:1px solid #333;display:grid;place-items:center;font-size:10px;font-weight:700;color:#e8e8e8;letter-spacing:.5px}
 
 /* ---------- model sheet ---------- */
@@ -1619,7 +1620,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   function stagger(el){
     try{ el.style.animationDelay = (messagesEl.children.length % 4) * 28 + "ms"; }catch(_){}
   }
-  function addUser(text, img){
+  function addUser(text, img, fileName){
     var d = document.createElement("div");
     d.className = "msg user";
     if(img){
@@ -1628,6 +1629,13 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       d.appendChild(im);
     }
     if(text) d.appendChild(document.createTextNode(text));
+    if(fileName){
+      var chip = document.createElement("span");
+      chip.className = "file-chip";
+      chip.textContent = "\ud83d\udcce " + fileName;
+      chip.setAttribute("title", fileName);
+      d.appendChild(chip);
+    }
     messagesEl.appendChild(d);
     stage.classList.add("has-chat");
     messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -1824,7 +1832,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     input.value = ""; autosize();
     if(!cur.id){ cur.id = "t" + Date.now(); cur.title = (text || (img ? "صورة" : (file ? file.name : ""))).slice(0, 40); }
     cur.msgs.push({ role:"user", text: text || "", img: img || null, file: file ? file.name : null });
-    addUser(text, img);
+    addUser(text, img, file ? file.name : null);
     if(img){
       state.thread.push({ role:"user", content:[
         { type:"text", text: text || "حلل الصورة دي" },
@@ -1984,7 +1992,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     cur = { id: t.id, title: t.title, project: t.project || null, msgs: [] };
     t.msgs.forEach(function(m){
       if(m.role === "user"){
-        addUser(m.text, m.img || null);
+        addUser(m.text, m.img || null, m.file || null);
         cur.msgs.push(m);
         state.thread.push({ role:"user", content: m.text });
       } else {
