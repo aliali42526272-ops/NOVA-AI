@@ -497,7 +497,7 @@ module.exports = async function handler(req, res) {
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 120000);
+  const timer = setTimeout(() => controller.abort(), useFreeAI ? 190000 : 120000);
 
   try {
     const upstreamUrl = useFreeAI ? FREEAI_UPSTREAM : UPSTREAM;
