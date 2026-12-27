@@ -778,7 +778,8 @@ html[data-theme="light"] .drawer-wrap .drawer{background:#FFFFFF !important;bord
   }
   .install-card.on{ display:block; }
   @media (min-width: 760px){
-    .install-card{ inset-inline-end:auto; width:min(340px, calc(100vw - 32px)); bottom:16px; }
+    /* desktop: docked under the header, so it never sits on the composer or the send button */
+    .install-card{ inset-inline-start:auto; inset-inline-end:16px; width:min(340px, calc(100vw - 32px)); top:76px; bottom:auto; }
   }
   .install-card .ic-top{ display:flex; align-items:center; gap:10px; padding-inline-end:26px; }
   .install-card .ic-mark{ width:26px; height:26px; color:var(--text); }
