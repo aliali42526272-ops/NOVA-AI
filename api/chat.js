@@ -5,6 +5,34 @@
 //                  excerpts to the model and makes it cite them.
 
 const UPSTREAM = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+
+// The real model never leaves the server. The page sends its own names; this
+// table is the only place the real ids are written down.
+const REAL = {
+  "nova-code-1": "gemini-3.5-flash-lite",
+  "nova-max-1": "gemini-3.5-flash",
+  "nova-pro-1": "gemini-3.6-flash",
+  "nova-lite-1": "gemini-3.5-flash-lite",
+  "nova-auto-1": "gemini-3.5-flash-lite"
+};
+const DEFAULT_REAL = "gemini-3.5-flash-lite";
+const NEUTRAL_ID = "nova";
+
+// Anything the upstream sends back is rewritten before it reaches the browser:
+// model names, ids and fingerprints are replaced, never forwarded.
+function scrub(line) {
+  return String(line)
+    .replace(/"model"\s*:\s*"[^"]*"/g, '"model":"' + NEUTRAL_ID + '"')
+    .replace(/"system_fingerprint"\s*:\s*"[^"]*"/g, '"system_fingerprint":null')
+    .replace(/"service_tier"\s*:\s*"[^"]*"/g, '"service_tier":null')
+    .replace(/"id"\s*:\s*"chatcmpl-[^"]*"/g, '"id":"' + NEUTRAL_ID + '"')
+    .replace(/gemini-[0-9][\w.-]*/gi, NEUTRAL_ID)
+    .replace(/generativelanguage\.googleapis\.com/gi, NEUTRAL_ID);
+}
+
+function scrubText(s) {
+  return scrub(String(s));
+}
 const READER = "https://r.jina.ai/";
 const DEADLINE_MS = 26000;
 
@@ -217,6 +245,51 @@ async function searchContext(query, started) {
   };
 }
 
+
+// ---- abuse guard ------------------------------------------------------------
+// 1) only the owner's page may call this route from a browser
+// 2) a per-client fixed window keeps one copier from draining the key
+const ALLOW_HOSTS = new Set(["nova-ai-wine-tau.vercel.app", "localhost", "127.0.0.1"]);
+const WINDOW_MS = 10 * 60 * 1000;
+const PER_CLIENT = 40;
+const GLOBAL_CAP = 400;
+const hits = new Map();
+let globalHits = [];
+
+function clientIp(req) {
+  const f = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  return f || String((req.socket && req.socket.remoteAddress) || "unknown");
+}
+
+function hostOf(v) {
+  try { return new URL(v).hostname.toLowerCase(); } catch (_) { return ""; }
+}
+
+function sameOrigin(req) {
+  const origin = req.headers.origin;
+  const referer = req.headers.referer;
+  if (origin) return ALLOW_HOSTS.has(hostOf(origin));
+  if (referer) return ALLOW_HOSTS.has(hostOf(referer));
+  return true; // non-browser client: no header to check, rate limit still applies
+}
+
+function allow(ip) {
+  const now = Date.now();
+  globalHits = globalHits.filter((t) => now - t < WINDOW_MS);
+  if (globalHits.length >= GLOBAL_CAP) return { ok: false, retry: 60 };
+  const row = hits.get(ip);
+  if (!row || now - row.start > WINDOW_MS) {
+    hits.set(ip, { start: now, n: 1 });
+  } else {
+    if (row.n >= PER_CLIENT) return { ok: false, retry: Math.ceil((WINDOW_MS - (now - row.start)) / 1000) };
+    row.n += 1;
+  }
+  if (hits.size > 5000) hits.clear();
+  globalHits.push(now);
+  return { ok: true };
+}
+// ----------------------------------------------------------------------------
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -232,6 +305,19 @@ module.exports = async function handler(req, res) {
 
   if (req.method !== "POST") {
     res.status(405).json({ ok: false, error: "method" });
+    return;
+  }
+
+  if (!sameOrigin(req)) {
+    res.status(403).json({ ok: false, error: "origin" });
+    return;
+  }
+
+  const ip = clientIp(req);
+  const gate = allow(ip);
+  if (!gate.ok) {
+    res.setHeader("Retry-After", String(gate.retry || 60));
+    res.status(429).json({ ok: false, error: "rate" });
     return;
   }
 
@@ -254,7 +340,7 @@ module.exports = async function handler(req, res) {
   const wantsSearch = body.search === true;
   delete body.search;
 
-  if (!body.model) body.model = "gemini-3.5-flash-lite";
+  body.model = REAL[String(body.model || "")] || DEFAULT_REAL;
   if (!body.max_tokens || body.max_tokens > 8192) body.max_tokens = Math.min(body.max_tokens || 4096, 8192);
 
   if (wantsSearch) {
@@ -275,7 +361,6 @@ module.exports = async function handler(req, res) {
         }]);
       }
       res.setHeader("X-Nova-Sources", String(ctx.sources.length));
-      try { res.setHeader("X-Nova-Feeds", String(discover.lastFeeds || "")); } catch (_) {}
     } catch (_) {}
   }
 
@@ -290,26 +375,44 @@ module.exports = async function handler(req, res) {
       signal: controller.signal
     });
 
-    res.status(upstream.status);
+    if (!upstream.ok) {
+      // upstream detail stays on the server: no status text, no body, no model
+      let detail = "";
+      try { detail = (await upstream.text()).slice(0, 400); } catch (_) {}
+      console.error("upstream " + upstream.status + ": " + detail);
+      res.status(502).json({ ok: false, error: "nova_unavailable", message: "NOVA is busy right now. Try again in a moment." });
+      return;
+    }
+
+    res.status(200);
     const ctype = upstream.headers.get("content-type") || "text/event-stream";
     res.setHeader("Content-Type", ctype);
 
     if (!upstream.body) {
       const text = await upstream.text();
-      res.send(text);
+      res.send(scrubText(text));
       return;
     }
 
     const reader = upstream.body.getReader();
+    const td = new TextDecoder();
+    let buf = "";
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
-      res.write(Buffer.from(value));
+      buf += td.decode(value, { stream: true });
+      const cut = buf.lastIndexOf("\n");
+      if (cut < 0) continue;
+      const head = buf.slice(0, cut + 1);
+      buf = buf.slice(cut + 1);
+      res.write(scrub(head));
     }
+    if (buf) res.write(scrub(buf));
     res.end();
   } catch (err) {
     if (!res.headersSent) {
-      res.status(502).json({ ok: false, error: String((err && err.message) || err) });
+      console.error("nova route error: " + String((err && err.message) || err));
+      res.status(502).json({ ok: false, error: "nova_unavailable", message: "NOVA is busy right now. Try again in a moment." });
     } else {
       try { res.end(); } catch (_) {}
     }
