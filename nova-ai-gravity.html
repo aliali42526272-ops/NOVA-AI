@@ -121,6 +121,12 @@ input,textarea,select{font:inherit;color:inherit}
 }
 
 /* ---------- gravity field: the background, under everything ---------- */
+.prow{display:flex;align-items:center;gap:4px}
+.prow .pitem{flex:1;min-width:0}
+.pbtn.act{width:22px;height:22px;flex:none;opacity:.45}
+.pbtn.act:hover{opacity:1}
+.pbtn.act.armed{opacity:1;color:#fff;border:1px solid var(--line2);border-radius:6px}
+.rnin{flex:1;min-width:0;background:var(--s2);border:1px solid var(--line2);border-radius:6px;color:#fff;font:inherit;font-size:12px;padding:3px 7px;outline:none}
 .aura{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
 .app{position:relative;z-index:1}
 .aura::before{content:"";position:absolute;inset:-80px;background-image:linear-gradient(to right,rgba(255,255,255,.030) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.030) 1px,transparent 1px);background-size:80px 80px;animation:auraDrift 72s linear infinite}
@@ -1182,11 +1188,24 @@ function openSheet(mode){
   if(mode === "projects"){
     title.textContent = t("projects");
     store.projects.forEach(function(p){
+      var row = document.createElement("div");
+      row.className = "prow";
       var d = document.createElement("button");
       d.className = "pitem" + (p.id === store.active ? " on" : "");
       d.innerHTML = '<span class="dot ' + (p.status === "working" ? "run" : p.built ? "done" : "") + '"></span><span class="nm">' + esc(p.name) + '</span><span class="st">' + esc(projStatus(p)) + "</span>";
       d.addEventListener("click", function(){ store.active = p.id; curFile = ""; saveStore(); closeSheet(); renderAll(); });
-      list.appendChild(d);
+      var rn = document.createElement("button");
+      rn.className = "pbtn act"; rn.type = "button"; rn.textContent = "✎";
+      rn.title = isAr() ? "إعادة تسمية" : "Rename";
+      rn.setAttribute("aria-label", rn.title);
+      rn.addEventListener("click", function(e){ e.stopPropagation(); startRename(d, p); });
+      var dl2 = document.createElement("button");
+      dl2.className = "pbtn act"; dl2.type = "button"; dl2.textContent = "×";
+      dl2.title = isAr() ? "حذف المشروع" : "Delete project";
+      dl2.setAttribute("aria-label", dl2.title);
+      dl2.addEventListener("click", function(e){ e.stopPropagation(); askDelete(dl2, p); });
+      row.appendChild(d); row.appendChild(rn); row.appendChild(dl2);
+      list.appendChild(row);
     });
     var b = document.createElement("button");
     b.className = "pitem"; b.innerHTML = '<span class="nm">＋ ' + esc(t("newItem")) + "</span>";
@@ -1570,6 +1589,38 @@ function addProject(){
   store.projects.push(p); store.active = p.id; curFile = "";
   saveStore(); closeSheet(); closePal(); renderAll();
   setTimeout(function(){ $("prompt").focus(); }, 40);
+}
+function startRename(btn, p){
+  var nm = btn.querySelector(".nm"); if(!nm || btn.querySelector(".rnin")) return;
+  var inp = document.createElement("input");
+  inp.className = "rnin"; inp.type = "text"; inp.maxLength = 48; inp.value = p.name;
+  nm.replaceWith(inp); inp.focus(); inp.select();
+  var done = false;
+  function commit(ok){
+    if(done) return; done = true;
+    var v = String(inp.value || "").trim();
+    if(ok && v && v !== p.name){ p.name = v; saveStore(); toast(isAr() ? "الاسم اتغير" : "Project renamed"); }
+    openSheet("projects"); renderAll();
+  }
+  inp.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); commit(true); }
+    else if(e.key === "Escape"){ e.preventDefault(); commit(false); }
+  });
+  inp.addEventListener("blur", function(){ commit(true); });
+  inp.addEventListener("click", function(e){ e.stopPropagation(); });
+}
+function askDelete(btn, p){
+  if(btn.dataset.armed === "1"){
+    store.projects = store.projects.filter(function(x){ return x.id !== p.id; });
+    if(store.active === p.id) store.active = store.projects.length ? store.projects[0].id : "";
+    saveStore();
+    if(!store.projects.length){ addProject(); return; }
+    curFile = ""; openSheet("projects"); renderAll();
+    toast(isAr() ? "المشروع اتحذف" : "Project deleted");
+    return;
+  }
+  btn.dataset.armed = "1"; btn.textContent = "×?"; btn.classList.add("armed");
+  setTimeout(function(){ if(btn){ btn.dataset.armed = ""; btn.textContent = "×"; btn.classList.remove("armed"); } }, 2800);
 }
 function fork(){
   var p = P(), c = JSON.parse(JSON.stringify(p));
