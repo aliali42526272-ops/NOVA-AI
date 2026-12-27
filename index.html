@@ -275,6 +275,17 @@ html[data-theme="light"] .avatar{background:#fff;border-color:#DCDCDC;color:#333
 button{min-height:0}
 
 
+
+/* ---------- mark with a slow ring ---------- */
+.markwrap{position:relative;display:inline-grid;place-items:center;flex:none}
+.markwrap .ring{position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(255,255,255,.10);pointer-events:none}
+.markwrap .ring::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid transparent;border-top-color:rgba(255,255,255,.55);animation:novaSpin 11s linear infinite}
+.markwrap.lg .ring{inset:-16px}
+@keyframes novaSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.markwrap .ring::after{animation:none;border-top-color:rgba(255,255,255,.20)}}
+html[data-theme="light"] .markwrap .ring{border-color:rgba(0,0,0,.10)}
+html[data-theme="light"] .markwrap .ring::after{border-top-color:rgba(0,0,0,.45)}
+
 /* ---------- home suggestions ---------- */
 .suggest{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 var(--gutter);display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:none}
 .suggest .line{font-size:15px;color:var(--muted);text-align:center;min-height:26px;display:flex;align-items:center;gap:6px}
@@ -778,7 +789,7 @@ html[data-theme="light"] .drawer-wrap .drawer{background:#FFFFFF !important;bord
 <section class="gate" id="gate" aria-label="تسجيل الدخول">
   <div class="gate-card">
     <div class="gate-head">
-      <span class="nmark grad" style="width:46px;height:46px" aria-hidden="true"></span>
+      <span class="markwrap"><span class="nmark grad" style="width:46px;height:46px" aria-hidden="true"></span><span class="ring"></span></span>
       <h1 id="gateTitle">تسجيل الدخول إلى NOVA</h1>
       <p>يُحفظ الحساب محلياً داخل متصفحك فقط</p>
     </div>
@@ -811,7 +822,7 @@ html[data-theme="light"] .drawer-wrap .drawer{background:#FFFFFF !important;bord
 
   <div class="stage" id="stage">
     <div class="watermark" aria-hidden="true">
-      <span class="nmark" style="width:104px;height:104px" aria-hidden="true"></span>
+      <span class="markwrap lg"><span class="nmark" style="width:104px;height:104px"></span><span class="ring"></span></span>
     </div>
     <div class="messages" id="messages" aria-live="polite"></div>
     <div class="suggest" id="suggest" aria-hidden="true">

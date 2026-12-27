@@ -95,6 +95,15 @@ input,textarea,select{font:inherit;color:inherit}
 .tree{flex:0 0 132px;border-inline-end:1px solid var(--line);overflow:auto;padding:6px}
 .split .codeview{flex:1}
 
+
+/* ---- mark ring ---- */
+.markwrap{position:relative;display:inline-grid;place-items:center;flex:none}
+.markwrap .ring{position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(255,255,255,.10);pointer-events:none}
+.markwrap .ring::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid transparent;border-top-color:rgba(255,255,255,.55);animation:novaSpin 11s linear infinite}
+.markwrap.lg .ring{inset:-16px}
+@keyframes novaSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.markwrap .ring::after{animation:none;border-top-color:rgba(255,255,255,.20)}}
+
 /* ---- gravity home ---- */
 .ghome{flex:1;min-height:0;overflow-y:auto;padding:26px 16px 24px;display:flex;flex-direction:column;gap:18px;align-items:center}
 body.inws .ghome{display:none}
@@ -201,7 +210,7 @@ body[data-layout="2"] #pPlan{display:none}
 <div class="app">
   <header class="ghead">
     <div class="brand">
-      <span class="nmark" aria-hidden="true"></span>
+      <span class="markwrap"><span class="nmark" aria-hidden="true"></span><span class="ring"></span></span>
       <span class="bname">NOVA AI <b>GRAVITY</b></span><span class="bar">نوفا جرافيتي</span>
       <span class="btag">BETA</span>
     </div>
@@ -219,7 +228,7 @@ body[data-layout="2"] #pPlan{display:none}
 
   <section class="ghome" id="gHome">
     <div class="gh-hero">
-      <span class="nmark gh-mark" aria-hidden="true"></span>
+      <span class="markwrap lg"><span class="nmark gh-mark"></span><span class="ring"></span></span>
       <div class="gh-name">NOVA AI <b>GRAVITY</b></div>
       <div class="gh-ar">نوفا جرافيتي</div>
       <p class="gh-line" id="ghLine">اوصف مشروعك في سطر: هو يخطط، يكتب كل الملفات، ويعرضهالك شغالة — وتقدر تعدّل عليه بعد كده.</p>
