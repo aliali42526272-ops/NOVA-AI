@@ -1757,7 +1757,12 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       outText = head + outText;
     }
     var model = MODELS[state.model];
-    if(state.tokens < model.cost){ addBot().innerHTML = "رصيد التوكنز مش كفاية لهذا النموذج."; return; }
+    if(state.tokens < model.cost){
+      addBot().innerHTML = (LANG === "ar")
+        ? "رصيد التوكنز مش كفاية للنموذج ده. عندك " + arNum(state.tokens) + " توكن، والنموذج ده بياخد " + arNum(model.cost) + ". جرّب Nova Lite أو زوّد رصيدك."
+        : "Not enough tokens for this model. You have " + state.tokens + " and this model costs " + model.cost + ". Try Nova Lite or top up.";
+      return;
+    }
 
     state.busy = true;
     lastAsk = text || (img ? "حلل الصورة دي" : (file ? "اقرا الملف ده" : ""));
