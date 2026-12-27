@@ -1239,6 +1239,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     applyLang();
     if(typeof window.__novaRestartSugg === "function") window.__novaRestartSugg();
     renderTokens(); renderRefill(); renderHistory();
+    try{ if(panel && panel.classList.contains("on") && (panelKind === "library" || panelKind === "projects" || panelKind === "tasks")) openPanel(panelKind); }catch(_){}
     if(settings && settings.classList.contains("on")) syncSettings();
   }
   var PREFS_KEY = "nova_prefs_v1";
@@ -1833,14 +1834,18 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     if(diff < 1440){
       var h = Math.round(diff/60);
       if(en) return h + (h === 1 ? " hour ago" : " hours ago");
-      return h + " ساعة";
+      if(h === 1) return "منذ ساعة";
+      if(h === 2) return "منذ ساعتين";
+      return "منذ " + arNum(h) + (h <= 10 ? " ساعات" : " ساعة");
     }
     var days = Math.floor(diff/1440);
     if(days < 7){
       if(en) return days + (days === 1 ? " day ago" : " days ago");
-      return days + " يوم";
+      if(days === 1) return "منذ يوم";
+      if(days === 2) return "منذ يومين";
+      return "منذ " + arNum(days) + (days <= 10 ? " أيام" : " يوم");
     }
-    return d.getDate() + "/" + (d.getMonth()+1);
+    return arNum(d.getDate()) + "/" + arNum(d.getMonth()+1);
   }
   function snippet(raw){
     var t = String(raw || "");
@@ -1887,8 +1892,9 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   }
 
   /* ===== panels: library / projects / tasks ===== */
-  var panel = $("panel"), panelTitle = $("panelTitle"), panelBody = $("panelBody");
+  var panel = $("panel"), panelTitle = $("panelTitle"), panelBody = $("panelBody"), panelKind = null;
   function openPanel(kind){
+    panelKind = kind;
     closeDrawer();
     panel.classList.add("on"); panel.setAttribute("aria-hidden","false");
     if(kind === "library"){ panelTitle.textContent = "المكتبة"; renderLibrary(); }
