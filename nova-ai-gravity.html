@@ -34,7 +34,7 @@ input,textarea,select{font:inherit;color:inherit}
 .tok{font-variant-numeric:tabular-nums;direction:ltr}
 .sel{appearance:none;-webkit-appearance:none;background:var(--s2) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='3'><path d='m6 9 6 6 6-6'/></svg>") no-repeat left 8px center;border:1px solid var(--line2);border-radius:9px;height:30px;padding:0 10px;padding-left:24px;font-size:12px;color:#DADADA;max-width:150px}
 /* workspace */
-.ws{flex:1;min-height:0;display:grid;grid-template-columns:352px 296px minmax(0,1fr);gap:9px;padding:9px}
+.ws{flex:1;min-height:0;display:grid;grid-template-columns:336px 272px minmax(0,1fr);gap:9px;padding:9px}
 .pane{min-height:0;min-width:0;display:flex;flex-direction:column;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .ph{flex:0 0 36px;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid var(--line);background:#0A0A0A}
 .pt{font-size:10.5px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -82,6 +82,7 @@ input,textarea,select{font:inherit;color:inherit}
 .fitem{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:7px;font-size:12px;color:#CFCFCF;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;direction:ltr;text-align:left}
 .fitem:hover{background:var(--s2)}
 .fitem.sel{background:#1E1E1E;color:#fff}
+.fitem span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fitem .ex{font-size:9px;letter-spacing:.06em;color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:0 3px;min-width:26px;text-align:center}
 .space{display:flex;flex-direction:column;min-height:0;flex:1}
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:var(--s2)}
@@ -92,14 +93,23 @@ input,textarea,select{font:inherit;color:inherit}
 .pvwrap iframe{width:100%;height:100%;border:0;background:#fff;display:block}
 .pvempty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;color:var(--dim);font-size:12px;line-height:1.9}
 .split{display:flex;min-height:0;flex:1}
-.tree{flex:0 0 132px;border-inline-end:1px solid var(--line);overflow:auto;padding:6px}
+.tree{flex:0 0 176px;border-inline-end:1px solid var(--line);overflow:auto;padding:6px}
 .split .codeview{flex:1}
 
+
+
+/* ---------- mark draws itself once, then the ring turns ---------- */
+.drawmark{display:block;color:currentColor}
+.drawmark .dm-outline{fill:none;stroke:currentColor;stroke-width:24;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:dmDraw 1.4s cubic-bezier(.4,0,.2,1) .05s forwards}
+.drawmark .dm-fill{fill:currentColor;opacity:0;animation:dmFill .4s ease 1.35s forwards}
+@keyframes dmDraw{to{stroke-dashoffset:0}}
+@keyframes dmFill{to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.drawmark .dm-outline{display:none}.drawmark .dm-fill{opacity:1;animation:none}}
 
 /* ---- mark ring ---- */
 .markwrap{position:relative;display:inline-grid;place-items:center;flex:none}
 .markwrap .ring{position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(255,255,255,.10);pointer-events:none}
-.markwrap .ring::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid transparent;border-top-color:rgba(255,255,255,.55);animation:novaSpin 11s linear infinite}
+.markwrap .ring::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid transparent;border-top-color:rgba(255,255,255,.55);animation:novaSpin 11s linear 1.75s infinite}
 .markwrap.lg .ring{inset:-16px}
 @keyframes novaSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){.markwrap .ring::after{animation:none;border-top-color:rgba(255,255,255,.20)}}
@@ -158,6 +168,8 @@ body:not(.inws) .tabs{display:none}
 .pallist{max-height:46vh;overflow:auto;padding:6px}
 .palitem{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;font-size:13px;color:#DADADA;cursor:pointer}
 .palitem.on,.palitem:hover{background:#1C1C1C;color:#fff}
+.palhead{font-size:9.5px;letter-spacing:.18em;color:#5C5C5C;padding:9px 14px 4px;text-transform:uppercase}
+.palfoot{border-top:1px solid var(--line);padding:7px 14px;font-size:10.5px;color:#5C5C5C}
 .palitem kbd{margin-inline-start:auto;font-size:10px;color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:0 4px;font-family:inherit}
 /* toast + note */
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(14px);background:#fff;color:#000;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:10px;opacity:0;pointer-events:none;transition:all .2s;z-index:60;max-width:88vw;text-align:center}
@@ -202,7 +214,7 @@ body:not(.inws) .tabs{display:none}
 body[data-layout="2"] .ws{grid-template-columns:352px minmax(0,1fr)}
 body[data-layout="2"] #pPlan{display:none}
 @media (max-width:900px){body[data-layout="2"] .ws{grid-template-columns:1fr}}
-@media (max-width:560px){#toolsBtn,#themeBtn{display:none}#pPrev .ph{gap:5px}#pPrev .pbtn{width:22px}.seg button{padding:0 7px}.bname,.bar{display:none}#palBtn{display:none}.ghead{gap:6px;padding:0 8px}.sel{max-width:92px}}
+@media (max-width:560px){#toolsBtn,#themeBtn{display:none}#pPrev .pt{display:none}#pPrev .ph{gap:4px;padding:0 7px}#pPrev .pbtn{width:22px;font-size:11px}.seg button{padding:0 7px;font-size:10.5px}.bname,.bar{display:none}#palBtn{display:none}.ghead{gap:6px;padding:0 8px}.sel{max-width:92px}}
 @media (min-width:901px){body[data-view]{--x:0}}
 </style>
 </head>
@@ -210,7 +222,7 @@ body[data-layout="2"] #pPlan{display:none}
 <div class="app">
   <header class="ghead">
     <div class="brand">
-      <span class="markwrap"><span class="nmark" aria-hidden="true"></span><span class="ring"></span></span>
+      <span class="markwrap"><svg class="drawmark" width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><path class="dm-outline" pathLength="100" d="M61.1 30.8L134.1 103.7L137 108.6L144.9 115.5L144.9 117.4L148.8 119.4L168.4 139L176.2 148.8L191.9 163.5L191.9 165.4L273.1 246.7L295.7 272.2L297.6 272.2L314.3 289.8L317.2 294.7L358.3 334.8L362.3 340.7L390.7 368.1L406.3 385.8L409.3 382.8L409.3 245.7L412.2 238.9L424.9 224.2L447.5 191.9L454.3 185L454.3 183L474.9 156.6L474.9 154.6L477.8 152.7L486.6 140L491.5 138L489.6 145.8L485.6 154.2L483.7 154.2L481.7 161.5L470.5 180.1L470.5 186.5L468 186.5L450.4 221.2L450.4 227.1L448.4 229.1L450.4 262.4L450.4 401.4L448.8 425.9L448.7 481.2L445.5 481.2L442.6 477.3L439.6 477.3L409.3 445.5L404.4 438.6L396.5 432.8L388.2 424.9L388.2 422L380.9 417.1L357.4 390.7L302.5 335.8L302.5 333.9L255.5 287.8L255.5 285.9L245.7 275.1L216.3 246.7L200.7 228.1L145.8 173.2L132.1 156.6L101.8 126.2L97.8 129.2L99.8 264.3L97.8 273.1L94.9 275.1L79.2 295.7L66.5 315.2L54.8 329L50.8 336.8L43 344.6L43 346.6L31.3 361.3L31.3 364.2L29.3 364.2L27.3 369.1L20.5 375L20.5 371.1L23.4 368.1L23.4 365.2L31.7 351.5L31.7 346.6L47.9 314.3L50.8 311.3L50.8 308.4L56.7 295.2L59 295.2L59 139L61.1 30.8ZM444 33.5L448.8 33.5L449.3 153.7L447.5 157.6L419.1 191.9L415.1 198.7L409.3 200.7L409.3 123.3L411.2 118.4L406.3 115.5L398.5 123.3L396.5 123.3L374 143.4L371.1 143.4L368.2 148.8L368.1 304.5L361.3 300.6L357.4 294.7L341.7 280L341.7 278L294.7 232L271.2 205.6L255.5 190.9L250.6 184L232 166.4L205.6 137L192.3 125.3L192.3 122.3L163.9 93.9L163.9 92L172.3 96.9L174.2 99.8L179.1 101.8L194.8 116L197.7 116L200.7 120.4L206.5 123.3L214.4 131.1L217.3 131.1L237.9 148.8L246.7 153.7L256.5 163.5L258.4 163.5L271.2 174.7L274.1 174.7L276.1 178.1L278 178.1L286.8 187L288.8 187L294.7 192.8L314.3 206.5L316.2 209.5L318.2 209.5L326 217.3L329 217.3L330.9 213.4L330.9 128.2L357.4 104.2L360.3 104.2L373 92L375 92L377.9 88.1L379.9 88.1L382.8 84.1L403.4 68.5L411.2 60.6L413.2 60.6L416.1 56.7L420 54.8L420 52.8L422 52.8L444 33.5ZM140.9 213.1L144.9 213.1L147.8 218.3L157.6 226.1L182.1 252.6L217.3 285.9L224.2 294.7L238.9 308.4L238.9 310.8L241.8 310.8L246.7 318.2L270.2 340.7L274.1 346.6L293.7 365.2L315.2 389.7L329.9 403.4L332.9 408.3L348.5 423L348.5 424.9L353.4 427.9L349 427.9L349 424.9L345.6 424.9L328 410.2L317.7 404.4L317.7 402.4L315.2 402.4L296.6 386.7L287.3 381.3L239.8 344.6L231 335.8L229.1 335.8L226.1 331.9L214.4 324.1L201.6 311.8L197.7 311.8L194.8 307.4L192.8 307.4L182.1 297.6L177.7 297.6L177.7 386.7L170.3 394.6L168.4 394.6L146.8 413.7L143.9 413.7L140.9 418.1L133.1 423L129.2 427.9L115.5 437.7L113.5 440.6L111.6 440.6L85.1 464.6L82.2 464.6L69.4 476.8L67.5 476.8L64.1 480.8L60.1 480.8L60.1 361.3L67.5 353.4L67.5 351.5L79.2 335.8L82.2 333.9L89 323.1L95.9 315.2L97.8 315.2L97.8 396.5L101.8 399.5L105.7 397.5L126.2 378.9L134.1 374L140.9 367.1L140.9 213.1Z"/><path class="dm-fill" d="M61.1 30.8L134.1 103.7L137 108.6L144.9 115.5L144.9 117.4L148.8 119.4L168.4 139L176.2 148.8L191.9 163.5L191.9 165.4L273.1 246.7L295.7 272.2L297.6 272.2L314.3 289.8L317.2 294.7L358.3 334.8L362.3 340.7L390.7 368.1L406.3 385.8L409.3 382.8L409.3 245.7L412.2 238.9L424.9 224.2L447.5 191.9L454.3 185L454.3 183L474.9 156.6L474.9 154.6L477.8 152.7L486.6 140L491.5 138L489.6 145.8L485.6 154.2L483.7 154.2L481.7 161.5L470.5 180.1L470.5 186.5L468 186.5L450.4 221.2L450.4 227.1L448.4 229.1L450.4 262.4L450.4 401.4L448.8 425.9L448.7 481.2L445.5 481.2L442.6 477.3L439.6 477.3L409.3 445.5L404.4 438.6L396.5 432.8L388.2 424.9L388.2 422L380.9 417.1L357.4 390.7L302.5 335.8L302.5 333.9L255.5 287.8L255.5 285.9L245.7 275.1L216.3 246.7L200.7 228.1L145.8 173.2L132.1 156.6L101.8 126.2L97.8 129.2L99.8 264.3L97.8 273.1L94.9 275.1L79.2 295.7L66.5 315.2L54.8 329L50.8 336.8L43 344.6L43 346.6L31.3 361.3L31.3 364.2L29.3 364.2L27.3 369.1L20.5 375L20.5 371.1L23.4 368.1L23.4 365.2L31.7 351.5L31.7 346.6L47.9 314.3L50.8 311.3L50.8 308.4L56.7 295.2L59 295.2L59 139L61.1 30.8ZM444 33.5L448.8 33.5L449.3 153.7L447.5 157.6L419.1 191.9L415.1 198.7L409.3 200.7L409.3 123.3L411.2 118.4L406.3 115.5L398.5 123.3L396.5 123.3L374 143.4L371.1 143.4L368.2 148.8L368.1 304.5L361.3 300.6L357.4 294.7L341.7 280L341.7 278L294.7 232L271.2 205.6L255.5 190.9L250.6 184L232 166.4L205.6 137L192.3 125.3L192.3 122.3L163.9 93.9L163.9 92L172.3 96.9L174.2 99.8L179.1 101.8L194.8 116L197.7 116L200.7 120.4L206.5 123.3L214.4 131.1L217.3 131.1L237.9 148.8L246.7 153.7L256.5 163.5L258.4 163.5L271.2 174.7L274.1 174.7L276.1 178.1L278 178.1L286.8 187L288.8 187L294.7 192.8L314.3 206.5L316.2 209.5L318.2 209.5L326 217.3L329 217.3L330.9 213.4L330.9 128.2L357.4 104.2L360.3 104.2L373 92L375 92L377.9 88.1L379.9 88.1L382.8 84.1L403.4 68.5L411.2 60.6L413.2 60.6L416.1 56.7L420 54.8L420 52.8L422 52.8L444 33.5ZM140.9 213.1L144.9 213.1L147.8 218.3L157.6 226.1L182.1 252.6L217.3 285.9L224.2 294.7L238.9 308.4L238.9 310.8L241.8 310.8L246.7 318.2L270.2 340.7L274.1 346.6L293.7 365.2L315.2 389.7L329.9 403.4L332.9 408.3L348.5 423L348.5 424.9L353.4 427.9L349 427.9L349 424.9L345.6 424.9L328 410.2L317.7 404.4L317.7 402.4L315.2 402.4L296.6 386.7L287.3 381.3L239.8 344.6L231 335.8L229.1 335.8L226.1 331.9L214.4 324.1L201.6 311.8L197.7 311.8L194.8 307.4L192.8 307.4L182.1 297.6L177.7 297.6L177.7 386.7L170.3 394.6L168.4 394.6L146.8 413.7L143.9 413.7L140.9 418.1L133.1 423L129.2 427.9L115.5 437.7L113.5 440.6L111.6 440.6L85.1 464.6L82.2 464.6L69.4 476.8L67.5 476.8L64.1 480.8L60.1 480.8L60.1 361.3L67.5 353.4L67.5 351.5L79.2 335.8L82.2 333.9L89 323.1L95.9 315.2L97.8 315.2L97.8 396.5L101.8 399.5L105.7 397.5L126.2 378.9L134.1 374L140.9 367.1L140.9 213.1Z"/></svg><span class="ring"></span></span>
       <span class="bname">NOVA AI <b>GRAVITY</b></span><span class="bar">نوفا جرافيتي</span>
       <span class="btag">BETA</span>
     </div>
@@ -228,7 +240,7 @@ body[data-layout="2"] #pPlan{display:none}
 
   <section class="ghome" id="gHome">
     <div class="gh-hero">
-      <span class="markwrap lg"><span class="nmark gh-mark"></span><span class="ring"></span></span>
+      <span class="markwrap lg"><svg class="drawmark gh-mark" width="54" height="54" viewBox="0 0 512 512" aria-hidden="true"><path class="dm-outline" pathLength="100" d="M61.1 30.8L134.1 103.7L137 108.6L144.9 115.5L144.9 117.4L148.8 119.4L168.4 139L176.2 148.8L191.9 163.5L191.9 165.4L273.1 246.7L295.7 272.2L297.6 272.2L314.3 289.8L317.2 294.7L358.3 334.8L362.3 340.7L390.7 368.1L406.3 385.8L409.3 382.8L409.3 245.7L412.2 238.9L424.9 224.2L447.5 191.9L454.3 185L454.3 183L474.9 156.6L474.9 154.6L477.8 152.7L486.6 140L491.5 138L489.6 145.8L485.6 154.2L483.7 154.2L481.7 161.5L470.5 180.1L470.5 186.5L468 186.5L450.4 221.2L450.4 227.1L448.4 229.1L450.4 262.4L450.4 401.4L448.8 425.9L448.7 481.2L445.5 481.2L442.6 477.3L439.6 477.3L409.3 445.5L404.4 438.6L396.5 432.8L388.2 424.9L388.2 422L380.9 417.1L357.4 390.7L302.5 335.8L302.5 333.9L255.5 287.8L255.5 285.9L245.7 275.1L216.3 246.7L200.7 228.1L145.8 173.2L132.1 156.6L101.8 126.2L97.8 129.2L99.8 264.3L97.8 273.1L94.9 275.1L79.2 295.7L66.5 315.2L54.8 329L50.8 336.8L43 344.6L43 346.6L31.3 361.3L31.3 364.2L29.3 364.2L27.3 369.1L20.5 375L20.5 371.1L23.4 368.1L23.4 365.2L31.7 351.5L31.7 346.6L47.9 314.3L50.8 311.3L50.8 308.4L56.7 295.2L59 295.2L59 139L61.1 30.8ZM444 33.5L448.8 33.5L449.3 153.7L447.5 157.6L419.1 191.9L415.1 198.7L409.3 200.7L409.3 123.3L411.2 118.4L406.3 115.5L398.5 123.3L396.5 123.3L374 143.4L371.1 143.4L368.2 148.8L368.1 304.5L361.3 300.6L357.4 294.7L341.7 280L341.7 278L294.7 232L271.2 205.6L255.5 190.9L250.6 184L232 166.4L205.6 137L192.3 125.3L192.3 122.3L163.9 93.9L163.9 92L172.3 96.9L174.2 99.8L179.1 101.8L194.8 116L197.7 116L200.7 120.4L206.5 123.3L214.4 131.1L217.3 131.1L237.9 148.8L246.7 153.7L256.5 163.5L258.4 163.5L271.2 174.7L274.1 174.7L276.1 178.1L278 178.1L286.8 187L288.8 187L294.7 192.8L314.3 206.5L316.2 209.5L318.2 209.5L326 217.3L329 217.3L330.9 213.4L330.9 128.2L357.4 104.2L360.3 104.2L373 92L375 92L377.9 88.1L379.9 88.1L382.8 84.1L403.4 68.5L411.2 60.6L413.2 60.6L416.1 56.7L420 54.8L420 52.8L422 52.8L444 33.5ZM140.9 213.1L144.9 213.1L147.8 218.3L157.6 226.1L182.1 252.6L217.3 285.9L224.2 294.7L238.9 308.4L238.9 310.8L241.8 310.8L246.7 318.2L270.2 340.7L274.1 346.6L293.7 365.2L315.2 389.7L329.9 403.4L332.9 408.3L348.5 423L348.5 424.9L353.4 427.9L349 427.9L349 424.9L345.6 424.9L328 410.2L317.7 404.4L317.7 402.4L315.2 402.4L296.6 386.7L287.3 381.3L239.8 344.6L231 335.8L229.1 335.8L226.1 331.9L214.4 324.1L201.6 311.8L197.7 311.8L194.8 307.4L192.8 307.4L182.1 297.6L177.7 297.6L177.7 386.7L170.3 394.6L168.4 394.6L146.8 413.7L143.9 413.7L140.9 418.1L133.1 423L129.2 427.9L115.5 437.7L113.5 440.6L111.6 440.6L85.1 464.6L82.2 464.6L69.4 476.8L67.5 476.8L64.1 480.8L60.1 480.8L60.1 361.3L67.5 353.4L67.5 351.5L79.2 335.8L82.2 333.9L89 323.1L95.9 315.2L97.8 315.2L97.8 396.5L101.8 399.5L105.7 397.5L126.2 378.9L134.1 374L140.9 367.1L140.9 213.1Z"/><path class="dm-fill" d="M61.1 30.8L134.1 103.7L137 108.6L144.9 115.5L144.9 117.4L148.8 119.4L168.4 139L176.2 148.8L191.9 163.5L191.9 165.4L273.1 246.7L295.7 272.2L297.6 272.2L314.3 289.8L317.2 294.7L358.3 334.8L362.3 340.7L390.7 368.1L406.3 385.8L409.3 382.8L409.3 245.7L412.2 238.9L424.9 224.2L447.5 191.9L454.3 185L454.3 183L474.9 156.6L474.9 154.6L477.8 152.7L486.6 140L491.5 138L489.6 145.8L485.6 154.2L483.7 154.2L481.7 161.5L470.5 180.1L470.5 186.5L468 186.5L450.4 221.2L450.4 227.1L448.4 229.1L450.4 262.4L450.4 401.4L448.8 425.9L448.7 481.2L445.5 481.2L442.6 477.3L439.6 477.3L409.3 445.5L404.4 438.6L396.5 432.8L388.2 424.9L388.2 422L380.9 417.1L357.4 390.7L302.5 335.8L302.5 333.9L255.5 287.8L255.5 285.9L245.7 275.1L216.3 246.7L200.7 228.1L145.8 173.2L132.1 156.6L101.8 126.2L97.8 129.2L99.8 264.3L97.8 273.1L94.9 275.1L79.2 295.7L66.5 315.2L54.8 329L50.8 336.8L43 344.6L43 346.6L31.3 361.3L31.3 364.2L29.3 364.2L27.3 369.1L20.5 375L20.5 371.1L23.4 368.1L23.4 365.2L31.7 351.5L31.7 346.6L47.9 314.3L50.8 311.3L50.8 308.4L56.7 295.2L59 295.2L59 139L61.1 30.8ZM444 33.5L448.8 33.5L449.3 153.7L447.5 157.6L419.1 191.9L415.1 198.7L409.3 200.7L409.3 123.3L411.2 118.4L406.3 115.5L398.5 123.3L396.5 123.3L374 143.4L371.1 143.4L368.2 148.8L368.1 304.5L361.3 300.6L357.4 294.7L341.7 280L341.7 278L294.7 232L271.2 205.6L255.5 190.9L250.6 184L232 166.4L205.6 137L192.3 125.3L192.3 122.3L163.9 93.9L163.9 92L172.3 96.9L174.2 99.8L179.1 101.8L194.8 116L197.7 116L200.7 120.4L206.5 123.3L214.4 131.1L217.3 131.1L237.9 148.8L246.7 153.7L256.5 163.5L258.4 163.5L271.2 174.7L274.1 174.7L276.1 178.1L278 178.1L286.8 187L288.8 187L294.7 192.8L314.3 206.5L316.2 209.5L318.2 209.5L326 217.3L329 217.3L330.9 213.4L330.9 128.2L357.4 104.2L360.3 104.2L373 92L375 92L377.9 88.1L379.9 88.1L382.8 84.1L403.4 68.5L411.2 60.6L413.2 60.6L416.1 56.7L420 54.8L420 52.8L422 52.8L444 33.5ZM140.9 213.1L144.9 213.1L147.8 218.3L157.6 226.1L182.1 252.6L217.3 285.9L224.2 294.7L238.9 308.4L238.9 310.8L241.8 310.8L246.7 318.2L270.2 340.7L274.1 346.6L293.7 365.2L315.2 389.7L329.9 403.4L332.9 408.3L348.5 423L348.5 424.9L353.4 427.9L349 427.9L349 424.9L345.6 424.9L328 410.2L317.7 404.4L317.7 402.4L315.2 402.4L296.6 386.7L287.3 381.3L239.8 344.6L231 335.8L229.1 335.8L226.1 331.9L214.4 324.1L201.6 311.8L197.7 311.8L194.8 307.4L192.8 307.4L182.1 297.6L177.7 297.6L177.7 386.7L170.3 394.6L168.4 394.6L146.8 413.7L143.9 413.7L140.9 418.1L133.1 423L129.2 427.9L115.5 437.7L113.5 440.6L111.6 440.6L85.1 464.6L82.2 464.6L69.4 476.8L67.5 476.8L64.1 480.8L60.1 480.8L60.1 361.3L67.5 353.4L67.5 351.5L79.2 335.8L82.2 333.9L89 323.1L95.9 315.2L97.8 315.2L97.8 396.5L101.8 399.5L105.7 397.5L126.2 378.9L134.1 374L140.9 367.1L140.9 213.1Z"/></svg><span class="ring"></span></span>
       <div class="gh-name">NOVA AI <b>GRAVITY</b></div>
       <div class="gh-ar">نوفا جرافيتي</div>
       <p class="gh-line" id="ghLine">اوصف مشروعك في سطر: هو يخطط، يكتب كل الملفات، ويعرضهالك شغالة — وتقدر تعدّل عليه بعد كده.</p>
@@ -338,7 +350,9 @@ body[data-layout="2"] #pPlan{display:none}
 <div class="pal" id="pal">
   <div class="palbox">
     <input id="palInput" placeholder="اكتب أمر…" autocomplete="off">
+    <div class="palhead" id="palHead">الأوامر</div>
     <div class="pallist" id="palList"></div>
+    <div class="palfoot"><span id="palHint">↑↓ للتنقل · Enter للتشغيل · Esc للإغلاق</span></div>
   </div>
 </div>
 <div class="pal" id="sheet">
@@ -702,6 +716,8 @@ function paintLabels(){
   var q4 = $("impBtn"); if(q4) q4.textContent = isAr() ? "افتح ملف HTML" : "Open an HTML file";
   var tb = $("toolsBtn"); if(tb) tb.title = isAr() ? "أدوات المشروع" : "Project tools";
   var pi = $("palInput"); if(pi) pi.placeholder = isAr() ? "اكتب أمر…" : "Type a command…";
+  var ph2 = $("palHead"); if(ph2) ph2.textContent = isAr() ? "الأوامر" : "Commands";
+  var pf = $("palHint"); if(pf) pf.textContent = isAr() ? "↑↓ للتنقل · Enter للتشغيل · Esc للإغلاق" : "↑↓ to move · Enter to run · Esc to close";
   $("honestTxt").innerHTML = isAr()
     ? "<b>بيبني واجهات أمامية</b> ويعرضها هنا مباشرة. مفيش سيرفر ولا تيرمنال ولا تشغيل كود على جهازك — المشروع بيتنزّل ويتشغّل عندك."
     : "<b>It builds front-end projects</b> and previews them here. There is no server, terminal or code execution on your machine — you download the project and run it yourself.";
