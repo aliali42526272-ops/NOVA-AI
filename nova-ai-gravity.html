@@ -418,6 +418,7 @@ function spend(n){
 var SKEY = "nova_gravity_v1";
 var store = { projects:[], active:"", depth:"fast", layout:"3" };
 function loadStore(){
+  try{ if(/[?&]fresh=1/.test(location.search)) localStorage.removeItem(SKEY); }catch(_){}
   try{
     var j = JSON.parse(localStorage.getItem(SKEY) || "null");
     if(j && j.projects && j.projects.length){ store = j; }
