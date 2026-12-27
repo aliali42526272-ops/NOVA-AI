@@ -18,16 +18,56 @@ const REAL = {
 const DEFAULT_REAL = "gemini-3.5-flash-lite";
 const NEUTRAL_ID = "nova";
 
-// Anything the upstream sends back is rewritten before it reaches the browser:
-// model names, ids and fingerprints are replaced, never forwarded.
-function scrub(line) {
-  return String(line)
+// Anything the upstream sends back is rewritten before it reaches the browser.
+// Known metadata keys are dropped outright, ids and model names are replaced,
+// and provider words are removed from the JSON, never forwarded.
+const DROP_KEYS = new Set([
+  "extra_content", "system_fingerprint", "service_tier",
+  "provider", "model_version", "safety_ratings", "citation_metadata"
+]);
+
+function clean(o) {
+  if (Array.isArray(o)) {
+    for (const it of o) clean(it);
+    return o;
+  }
+  if (o && typeof o === "object") {
+    for (const k of Object.keys(o)) {
+      const low = k.toLowerCase();
+      if (DROP_KEYS.has(k) || low === "google" || low === "gemini" || low === "googleapis") {
+        delete o[k];
+        continue;
+      }
+      clean(o[k]);
+    }
+  }
+  return o;
+}
+
+function scrubLine(line) {
+  const m = /^(data:\s*)(\S.*)$/.exec(line);
+  if (m && m[2] !== "[DONE]") {
+    try {
+      const o = JSON.parse(m[2]);
+      clean(o);
+      if (o.model !== undefined) o.model = NEUTRAL_ID;
+      if (o.id !== undefined) o.id = NEUTRAL_ID;
+      return m[1] + JSON.stringify(o);
+    } catch (_) {}
+  }
+  return line
     .replace(/"model"\s*:\s*"[^"]*"/g, '"model":"' + NEUTRAL_ID + '"')
+    .replace(/"id"\s*:\s*"[^"]*"/g, '"id":"' + NEUTRAL_ID + '"')
     .replace(/"system_fingerprint"\s*:\s*"[^"]*"/g, '"system_fingerprint":null')
-    .replace(/"service_tier"\s*:\s*"[^"]*"/g, '"service_tier":null')
-    .replace(/"id"\s*:\s*"chatcmpl-[^"]*"/g, '"id":"' + NEUTRAL_ID + '"')
     .replace(/gemini-[0-9][\w.-]*/gi, NEUTRAL_ID)
     .replace(/generativelanguage\.googleapis\.com/gi, NEUTRAL_ID);
+}
+
+function scrub(s) {
+  return String(s)
+    .split("\n")
+    .map((l) => (l ? scrubLine(l) : l))
+    .join("\n");
 }
 
 function scrubText(s) {
