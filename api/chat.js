@@ -290,6 +290,8 @@ async function searchContext(query, started) {
 // 1) only the owner's page may call this route from a browser
 // 2) a per-client fixed window keeps one copier from draining the key
 const ALLOW_HOSTS = new Set(["nova-ai-wine-tau.vercel.app", "localhost", "127.0.0.1"]);
+// the GitHub Pages preview he asked for; remove this line to close it again
+const PREVIEW_ORIGIN = "https://aliali42526272-ops.github.io";
 const WINDOW_MS = 10 * 60 * 1000;
 const PER_CLIENT = 40;
 const GLOBAL_CAP = 400;
@@ -332,6 +334,18 @@ function allow(ip) {
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+
+  const reqOrigin = String(req.headers.origin || "");
+  if (reqOrigin === PREVIEW_ORIGIN) {
+    res.setHeader("Access-Control-Allow-Origin", PREVIEW_ORIGIN);
+    res.setHeader("Access-Control-Allow-Headers", "content-type");
+    res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
+    res.setHeader("Vary", "Origin");
+  }
+  if (req.method === "OPTIONS") {
+    res.status(204).end();
+    return;
+  }
 
   if (req.method === "GET") {
     const has = key().length > 10;
