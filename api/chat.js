@@ -557,3 +557,5 @@ module.exports = async function handler(req, res) {
 
 // local test hook; harmless in production
 module.exports._debug = { discover, searchContext, tidy };
+
+// build trigger: keeps the provider path and the mirror CORS header in one deployment.
