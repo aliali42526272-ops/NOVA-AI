@@ -522,6 +522,36 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
 .msg .bub{padding:12px 16px;line-height:1.75}
 .msg.me .bub{background:#161616;border:1px solid #262626;color:#EDEDED}
 .msg.me .bub .tx{color:#EDEDED}
+/* ---- model sheet: one row per model, its own mark, plain words ---- */
+#modelSel{display:none!important}
+.mbtn{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 9px;border:1px solid #2A2A2A;border-radius:2px;background:transparent;color:#D6D6D6;font:inherit;font-size:11.5px;cursor:pointer;max-width:196px}
+.mbtn:hover{background:#141414;color:#fff;border-color:#333}
+.mbtn .mmark{width:17px;height:17px;flex:none;color:#E6E6E6}
+.mbtn .mnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbtn .mcv{width:9px;height:9px;flex:none;opacity:.5}
+.mmark svg{width:100%;height:100%;display:block}
+.msheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.msheet[hidden]{display:none}
+.mscrim{position:absolute;inset:0;background:rgba(0,0,0,.66)}
+.mpanel{position:relative;width:100%;max-width:430px;background:#0B0B0B;border:1px solid #242424;border-bottom:0;border-radius:2px 2px 0 0;padding:4px 0 10px;box-shadow:0 -22px 64px rgba(0,0,0,.72);max-height:min(80vh,580px);display:flex;flex-direction:column}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;font-size:10px;letter-spacing:.18em;color:#6E6E6E;text-transform:uppercase}
+.mx{border:0;background:transparent;color:#8A8A8A;font-size:15px;line-height:1;cursor:pointer;padding:2px 4px}
+.mx:hover{color:#fff}
+.mlist{overflow:auto;padding:0 6px 2px;overscroll-behavior:contain}
+.mrow{display:flex;align-items:center;gap:11px;width:100%;text-align:start;padding:9px 10px;border:1px solid transparent;border-radius:2px;background:transparent;color:#DCDCDC;font:inherit;cursor:pointer}
+.mrow:hover{background:#131313}
+.mrow[aria-selected="true"]{background:#101010;border-color:#2E2E2E}
+.mrow .mmark{width:22px;height:22px;flex:none;color:#CFCFCF}
+.mrow[aria-selected="true"] .mmark{color:#FFF}
+.mrow .mtxt{flex:1;min-width:0}
+.mrow .mnm2{display:block;font-size:13px;color:#F2F2F2}
+.mrow .mds{display:block;font-size:11.5px;color:#7C7C7C;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .mck{width:13px;height:13px;flex:none;color:#EDEDED;opacity:0}
+.mrow[aria-selected="true"] .mck{opacity:1}
+.mrow .mdfl{font-size:9px;letter-spacing:.12em;color:#9A9A9A;border:1px solid #2E2E2E;padding:1px 5px;border-radius:2px;margin-inline-start:7px;vertical-align:1px}
+@media (min-width:561px){.msheet{align-items:center}.mpanel{border:1px solid #262626;border-radius:2px;max-height:min(72vh,560px)}}
+@media (max-width:560px){.mrow{padding:11px 10px}.mrow .mmark{width:24px;height:24px}.mbtn{max-width:150px}}
+
 </style>
 </head>
 <body data-view="chat">
@@ -535,6 +565,11 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
     </div>
     <div class="gsp"></div>
     <select class="sel" id="modelSel" aria-label="الموديل" hidden></select>
+    <button class="mbtn" id="modelBtn" type="button" aria-haspopup="listbox" aria-expanded="false" hidden>
+      <span class="mmark" id="mBtnMark"></span>
+      <span class="mnm" id="mBtnName">…</span>
+      <svg class="mcv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
     <select class="sel" id="depth" aria-label="مستوى التفكير">
       <option value="auto" selected>تلقائي · 5</option>
       <option value="fast">سريع · 5</option>
@@ -2232,5 +2267,111 @@ else init();
   badge();
 })();
 </script>
+<div class="msheet" id="msheet" hidden>
+  <div class="mscrim" id="mscrim"></div>
+  <div class="mpanel" role="listbox" id="mpanel" aria-label="الموديلات">
+    <div class="mhead"><span id="mheadT">MODEL</span><button class="mx" id="mclose" type="button" aria-label="إغلاق">✕</button></div>
+    <div class="mlist" id="mlist"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var META = {
+    "auto/coding:free": {n:{en:"Auto \u00b7 Code",ar:"\u062a\u0644\u0642\u0627\u0626\u064a \u00b7 \u0643\u0648\u062f"}, d:{en:"Free coder, comes back empty today",ar:"\u0645\u062c\u0627\u0646\u064a \u0644\u0644\u0643\u0648\u062f\u060c \u0628\u064a\u0631\u062c\u0639 \u0641\u0627\u0636\u064a \u062d\u0627\u0644\u064a\u064b\u0627"}, k:"code"},
+    "auto/chat:free": {n:{en:"Auto \u00b7 Chat",ar:"\u062a\u0644\u0642\u0627\u0626\u064a \u00b7 \u0645\u062d\u0627\u062f\u062b\u0629"}, d:{en:"Fastest free replies, empty today",ar:"\u0623\u0633\u0631\u0639 \u0631\u062f \u0645\u062c\u0627\u0646\u064a\u060c \u0628\u064a\u0631\u062c\u0639 \u0641\u0627\u0636\u064a \u062d\u0627\u0644\u064a\u064b\u0627"}, k:"chat"},
+    "auto/reasoning:free": {n:{en:"Auto \u00b7 Reason",ar:"\u062a\u0644\u0642\u0627\u0626\u064a \u00b7 \u062a\u0641\u0643\u064a\u0631"}, d:{en:"Thinks first, empty today",ar:"\u0628\u064a\u0641\u0643\u0631 \u0627\u0644\u0623\u0648\u0644\u060c \u0628\u064a\u0631\u062c\u0639 \u0641\u0627\u0636\u064a \u062d\u0627\u0644\u064a\u064b\u0627"}, k:"think"},
+    "cheaperinference/nemotron-3.5-lightning-free": {n:{en:"Nemotron 3.5",ar:"\u0646\u064a\u0645\u0648\u062a\u0631\u0648\u0646 \u0663.\u0665"}, d:{en:"Light and quick, empty today",ar:"\u062e\u0641\u064a\u0641 \u0648\u0633\u0631\u064a\u0639\u060c \u0628\u064a\u0631\u062c\u0639 \u0641\u0627\u0636\u064a \u062d\u0627\u0644\u064a\u064b\u0627"}, k:"bolt"},
+    "cheaperinference/glyph-cluster": {n:{en:"Glyph",ar:"\u062c\u0644\u064a\u0641"}, d:{en:"Fuller files, about a minute",ar:"\u0645\u0644\u0641\u0627\u062a \u0623\u0648\u0641\u0649\u060c \u062d\u0648\u0627\u0644\u064a \u062f\u0642\u064a\u0642\u0629"}, k:"glyph"},
+    "cheaperinference/beam-contributor": {n:{en:"Beam",ar:"\u0628\u064a\u0645"}, d:{en:"Writes a working page in ~30s",ar:"\u0628\u064a\u0643\u062a\u0628 \u0635\u0641\u062d\u0629 \u0634\u063a\u0627\u0644\u0629 \u0641\u064a \u0663\u0660 \u062b\u0627\u0646\u064a\u0629"}, k:"beam", def:true},
+    "cheaperinference/flint-v1.1": {n:{en:"Flint",ar:"\u0641\u0644\u064a\u0646\u062a"}, d:{en:"Short replies only",ar:"\u0631\u062f\u0648\u062f \u0642\u0635\u064a\u0631\u0629 \u0628\u0633"}, k:"flint"},
+    "cheaperinference/toolcall": {n:{en:"Toolcall",ar:"\u062a\u0648\u0644 \u0643\u0648\u0644"}, d:{en:"Picks tools, not for chat",ar:"\u0628\u064a\u062e\u062a\u0627\u0631 \u0623\u062f\u0648\u0627\u062a\u060c \u0645\u0634 \u0644\u0644\u0645\u062d\u0627\u062f\u062b\u0629"}, k:"tool"}
+  };
+  var ICONS = {
+    code:'<path d="M9.5 7.5 5 12l4.5 4.5M14.5 7.5 19 12l-4.5 4.5"/>',
+    chat:'<path d="M4 6.5h16v9H10l-4 3.5v-3.5H4z"/>',
+    think:'<path d="M12 4.5v4.5M12 9l-5 6M12 9l5 6M5 19h4M15 19h4"/>',
+    bolt:'<path d="M13 3 6 13h5l-1 8 7-10h-5z"/>',
+    glyph:'<path d="M12 3.5 19 7.5v9L12 20.5 5 16.5v-9z"/>',
+    beam:'<path d="M4 9h11M4 15h16M17.5 9h2.5"/>',
+    flint:'<path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5M6.5 6.5l3 3M14.5 14.5l3 3M17.5 6.5l-3 3M9.5 14.5l-3 3"/>',
+    tool:'<path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>'
+  };
+  function isRtl(){ return document.documentElement.getAttribute('dir')==='rtl'; }
+  function svgFor(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[k]||ICONS.glyph)+'</svg>'; }
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function $(id){ return document.getElementById(id); }
+  function info(id, opt){
+    var m = META[id];
+    if(m) return { n:m.n[isRtl()?'ar':'en'], d:m.d[isRtl()?'ar':'en'], k:m.k, def:!!m.def };
+    return { n: opt ? opt.textContent : id, d: (opt && opt.title) || '', k:'glyph', def:false };
+  }
+  function selEl(){ return $('modelSel'); }
+  function paintBtn(){
+    var s = selEl(), b = $('modelBtn'); if(!s || !b) return;
+    var o = s.options[s.selectedIndex];
+    if(!o || !o.value || o.value === '__connect'){ b.hidden = true; return; }
+    var i = info(o.value, o);
+    $('mBtnMark').innerHTML = svgFor(i.k);
+    $('mBtnName').textContent = i.n;
+    b.hidden = false;
+  }
+  function paintList(){
+    var s = selEl(), box = $('mlist'); if(!s || !box) return;
+    var h = '';
+    for(var x=0; x<s.options.length; x++){
+      var o = s.options[x];
+      if(!o.value || o.value === '__connect') continue;
+      var i = info(o.value, o), on = (x === s.selectedIndex);
+      h += '<button class="mrow" type="button" role="option" aria-selected="'+(on?'true':'false')+'" data-v="'+esc(o.value)+'">'
+         + '<span class="mmark">'+svgFor(i.k)+'</span>'
+         + '<span class="mtxt"><span class="mnm2">'+esc(i.n)+(i.def?'<span class="mdfl">'+(isRtl()?'\u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a':'DEFAULT')+'</span>':'')+'</span>'
+         + (i.d ? '<span class="mds">'+esc(i.d)+'</span>' : '')
+         + '</span>'
+         + '<svg class="mck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-11"/></svg>'
+         + '</button>';
+    }
+    box.innerHTML = h;
+  }
+  function openSheet(){
+    paintList();
+    $('msheet').hidden = false;
+    var b = $('modelBtn'); if(b) b.setAttribute('aria-expanded','true');
+    var first = $('mlist').querySelector('.mrow[aria-selected="true"]') || $('mlist').querySelector('.mrow');
+    if(first) first.focus();
+  }
+  function closeSheet(){
+    $('msheet').hidden = true;
+    var b = $('modelBtn'); if(b) b.setAttribute('aria-expanded','false');
+  }
+  function pick(v){
+    var s = selEl(); if(!s) return;
+    for(var x=0; x<s.options.length; x++){ if(s.options[x].value === v){ s.selectedIndex = x; break; } }
+    try{ localStorage.setItem('nova_model', v); }catch(e){}
+    try{ s.dispatchEvent(new Event('change')); }catch(e){}
+    paintBtn(); closeSheet();
+  }
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    if(!t || !t.closest) return;
+    if(t.closest('#modelBtn')){ ev.preventDefault(); ($('msheet').hidden ? openSheet() : closeSheet()); return; }
+    if(t.closest('#mclose') || t.closest('#mscrim')){ closeSheet(); return; }
+    var row = t.closest('.mrow');
+    if(row){ ev.preventDefault(); pick(row.getAttribute('data-v')); }
+  }, true);
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape' && $('msheet') && !$('msheet').hidden) closeSheet();
+  });
+  var s0 = selEl();
+  if(s0){
+    new MutationObserver(function(){ paintBtn(); if($('msheet') && !$('msheet').hidden) paintList(); }).observe(s0, {childList:true, attributes:true, attributeFilter:['hidden']});
+    s0.addEventListener('change', function(){ paintBtn(); });
+  }
+  var lb = $('langBtn');
+  if(lb) lb.addEventListener('click', function(){ setTimeout(function(){ paintBtn(); if($('msheet') && !$('msheet').hidden) paintList(); }, 140); });
+  setTimeout(paintBtn, 400);
+  setTimeout(paintBtn, 1500);
+})();
+</script>
+
 </body>
 </html>
