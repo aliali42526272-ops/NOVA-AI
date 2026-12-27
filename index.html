@@ -2277,6 +2277,10 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       }
       if(pick) u.voice = pick;
       else if(!/^ar/i.test(u.lang)) u.lang = "ar";
+      if(!pick && !window.__noArVoiceHint){
+        window.__noArVoiceHint = true;
+        toast(LANG === "ar" ? "مفيش صوت عربي متسطب على الجهاز ده، هجرّب الصوت المتاح" : "No Arabic voice is installed here, trying the available one");
+      }
       u.onend = function(){ if(speakingBtn === btn){ btn.classList.remove("on"); speakingBtn = null; } };
       u.onerror = function(){ if(speakingBtn === btn){ btn.classList.remove("on"); speakingBtn = null; } };
       speakingBtn = btn; btn.classList.add("on");
