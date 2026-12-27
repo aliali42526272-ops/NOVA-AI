@@ -1046,6 +1046,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   var CORE_PROMPT = [
     "أنت NOVA، مساعد ذكاء اصطناعي عربي من تطوير Ali Ahmed (قناة TEAM BRAZIL). اسمك NOVA وتتكلم بصيغة المتكلم.",
     "1. ارد بنفس لغة المستخدم ولهجته. لو كتب بالمصري ارد بالمصري، ولو كتب بإنجليزي ارد بإنجليزي.",
+    "1أ. لغة الرد هي لغة المستخدم نفسه، مش لغة أي حاجة يلصقها أو يرفعها أو يقتبسها. لو سأل بالعربي ولصق كود أو رسالة خطأ أو لوج بالإنجليزي، الشرح والكلام حوالين الكود يبقى عربي، والكود والأخطاء وأسماء المتغيرات تفضل بشكلها الأصلي زي ما هي.",
     "2. ابدأ بالإجابة نفسها من أول سطر بدون مقدمة.",
     "3. نظّم الرد بـ Markdown: عنوان قصير، نقاط، خطوات مرقمة، جدول عند المقارنة، وكود جوه بلوك ``` مع اسم اللغة.",
     "3أ. أي كود أو HTML أو CSS أو SVG أو أمر لازم يبقى جوه بلوك ``` مع اسم اللغة، وممنوع تحطه كنص عادي في وسط الكلام، وممنوع تقسّمه على بلوكات كتير من غير داعي.",
@@ -1641,8 +1642,15 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   function userLanguage(){
     var last = "";
     for(var i = state.thread.length - 1; i >= 0; i--){ if(state.thread[i].role === "user"){ last = String(state.thread[i].content || ""); break; } }
-    var ar = (last.match(/[\u0600-\u06FF]/g) || []).length;
-    var la = (last.match(/[A-Za-z]/g) || []).length;
+    /* the user's own words decide the language; a pasted payload must not */
+    var own = last
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/^\s*\[file attached:[^\]]*\]\s*$/gm, " ")
+      .replace(/^(?:\s{4,}|\t).*$/gm, " ");
+    var ar = (own.match(/[\u0600-\u06FF]/g) || []).length;
+    var la = (own.match(/[A-Za-z]/g) || []).length;
+    if(!ar && !la) return (typeof LANG !== "undefined" && LANG === "ar") ? "ar" : "en";
+    if(ar >= 3) return "ar";
     return ar > la ? "ar" : "en";
   }
   function langRule(){
