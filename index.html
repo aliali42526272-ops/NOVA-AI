@@ -2227,6 +2227,52 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     });
   }
 
+  function shareAsImage(text, done){
+    var say = function(m){ if(done) done(m); };
+    try{
+      var raw = String(text || "").replace(/\n\s*#{1,6}\s*(?:الرد المتوقع|Expected (?:reply|next))[\s\S]*$/i, "").trim();
+      if(!raw) raw = " ";
+      var W = 1080, PAD = 64, FS = 34, LH = 54, HEAD = 96;
+      var cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+      var body = FS + 'px "Segoe UI", "Noto Naskh Arabic", "Geeza Pro", system-ui, sans-serif';
+      ctx.font = body;
+      var lines = [];
+      raw.split(/\n+/).forEach(function(p){
+        var words = p.split(/\s+/), line = "";
+        words.forEach(function(w){
+          var t = line ? line + " " + w : w;
+          if(ctx.measureText(t).width > W - PAD * 2 && line){ lines.push(line); line = w; }
+          else { line = t; }
+        });
+        if(line) lines.push(line);
+      });
+      lines = lines.slice(0, 80);
+      var H = Math.max(360, PAD + HEAD + lines.length * LH + 72);
+      cv.width = W; cv.height = H;
+      ctx = cv.getContext("2d");
+      ctx.fillStyle = "#0C0C0C"; ctx.fillRect(0, 0, W, H);
+      ctx.direction = "rtl"; ctx.textAlign = "right";
+      ctx.fillStyle = "#FFFFFF"; ctx.font = '600 30px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText("NOVA", W - PAD, PAD + 26);
+      ctx.strokeStyle = "#262626"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(PAD, PAD + 58); ctx.lineTo(W - PAD, PAD + 58); ctx.stroke();
+      ctx.font = body; ctx.fillStyle = "#F2F2F2";
+      var y = PAD + 58 + 56;
+      lines.forEach(function(l){ ctx.fillText(l, W - PAD, y); y += LH; });
+      ctx.fillStyle = "#767676"; ctx.font = '24px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText("nova-ai-wine-tau.vercel.app", W - PAD, H - 34);
+      var url = cv.toDataURL("image/png");
+      var a = document.createElement("a");
+      a.href = url; a.download = "nova-reply.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      say(LANG === "ar" ? "اتنزلت الصورة" : "Image saved");
+      return url;
+    }catch(e){
+      say(LANG === "ar" ? "مش قادر أطلع الصورة هنا" : "Could not make the image here");
+      return null;
+    }
+  }
+
   function attachActions(msgEl, text, cost){
     var slot = msgEl.querySelector(".actions-slot");
     if(!slot || slot.dataset.done === "1") return;
@@ -2234,6 +2280,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     slot.innerHTML =
       '<div class="msg-actions">' +
       '<button class="act" data-a="copy" aria-label="نسخ"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>' +
+      '<button class="act" data-a="share" aria-label="مشاركة كصورة"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 15.5l4.5-4 4 3.5 3.5-3 5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/></svg></button>' +
       '<button class="act" data-a="regen" aria-label="إعادة التوليد"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.4-5.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M20 4v4h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<button class="act" data-a="up" aria-label="رد مفيد"><svg viewBox="0 0 24 24" fill="none"><path d="M7 20V10l4-6 1 1v5h5.5a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 16.5 20H7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>' +
       '<button class="act" data-a="down" aria-label="رد غير مفيد"><svg viewBox="0 0 24 24" fill="none"><path d="M17 4v10l-4 6-1-1v-5H6.5a2 2 0 0 1-2-2.3l1-6A2 2 0 0 1 7.5 4H17Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>' +
@@ -2244,6 +2291,9 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       var draft = String(text).replace(/\n\s*#{1,6}\s*(?:الرد المتوقع|Expected (?:reply|next))[\s\S]*$/i, "").trim();
       if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(draft).then(done, function(){ toast("مش قادر أنسخ هنا"); }); }
       else { toast("النسخ مش متاح في المتصفح ده"); }
+    });
+    slot.querySelector('[data-a="share"]').addEventListener("click", function(){
+      shareAsImage(String(text), function(msg){ toast(msg); });
     });
     slot.querySelector('[data-a="regen"]').addEventListener("click", function(){
       if(state.busy){ toast("استنى الرد يخلص الأول"); return; }
@@ -2959,7 +3009,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   if(qs.get("state") === "buy") openBuy();
   renderHistory();
   window.__fmt = fmt;
-  window.__nova = { openSettings: openSettings, setLang: setLang, openDrawer: openDrawer, openSheet: openSheet, closeDrawer: closeDrawer, closeSheet: closeSheet, state: state };
+  window.__nova = { openSettings: openSettings, setLang: setLang, openDrawer: openDrawer, openSheet: openSheet, closeDrawer: closeDrawer, closeSheet: closeSheet, state: state, shareAsImage: shareAsImage };
 })();
 </script>
 </body>
