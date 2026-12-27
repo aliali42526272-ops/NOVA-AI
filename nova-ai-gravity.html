@@ -1026,20 +1026,26 @@ function paintLabels(){
     ? "<b>بيبني واجهات أمامية</b> ويعرضها هنا مباشرة. مفيش سيرفر ولا تيرمنال ولا تشغيل كود على جهازك — المشروع بيتنزّل ويتشغّل عندك."
     : "<b>It builds front-end projects</b> and previews them here. There is no server, terminal or code execution on your machine — you download the project and run it yourself.";
   var named = {
-    "#depth":   isAr() ? "مستوى التفكير" : "Reasoning level",
-    "#tokChip": isAr() ? "رصيد التوكنز" : "Token balance",
-    "#bellBtn": isAr() ? "الإشعارات" : "Notifications",
-    "#planBtn": isAr() ? "الخطة والمهام" : "Plan & tasks",
-    "#palBtn":  isAr() ? "لوحة الأوامر" : "Command palette",
-    "#langBtn": isAr() ? "تغيير اللغة" : "Switch language",
-    "#menuBtn": isAr() ? "القائمة" : "Projects menu",
-    "#railBtn": isAr() ? "اطوِ المحادثة" : "Collapse the conversation",
-    "#nClose":  isAr() ? "إغلاق" : "Close",
-    "#honestX": isAr() ? "إغلاق" : "Close",
-    "#copyBtn": isAr() ? "نسخ الملف المفتوح" : "Copy the open file",
-    "#nClear":  isAr() ? "مسح الكل" : "Clear all"
+    "depth":   isAr() ? "مستوى التفكير" : "Reasoning level",
+    "tokChip": isAr() ? "رصيد التوكنز" : "Token balance",
+    "bellBtn": isAr() ? "الإشعارات" : "Notifications",
+    "planBtn": isAr() ? "الخطة والمهام" : "Plan & tasks",
+    "palBtn":  isAr() ? "لوحة الأوامر" : "Command palette",
+    "langBtn": isAr() ? "تغيير اللغة" : "Switch language",
+    "menuBtn": isAr() ? "القائمة" : "Projects menu",
+    "railBtn": isAr() ? "اطوِ المحادثة" : "Collapse the conversation",
+    "newBtn":  isAr() ? "مشروع جديد" : "New project",
+    "nClose":  isAr() ? "إغلاق" : "Close",
+    "honestX": isAr() ? "إغلاق" : "Close",
+    "copyBtn": isAr() ? "نسخ الملف المفتوح" : "Copy the open file",
+    "nClear":  isAr() ? "مسح الكل" : "Clear all",
+    "wBtn":    isAr() ? "عرض المعاينة" : "Preview width",
+    "themeBtn":isAr() ? "لون المشروع" : "Project colour",
+    "shotBtn": isAr() ? "صورة للمعاينة" : "Screenshot the preview",
+    "dlBtn":   isAr() ? "تحميل المشروع" : "Download the project",
+    "pvFrame": isAr() ? "معاينة المشروع" : "Project preview"
   };
-  for(var nk in named){ var nel = $(nk); if(!nel) continue;
+  for(var nk in named){ var nel = document.getElementById(nk); if(!nel) continue;
     nel.setAttribute("aria-label", named[nk]);
     if(nel.hasAttribute("title")) nel.title = named[nk];
   }
