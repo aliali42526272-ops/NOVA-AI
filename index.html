@@ -3052,7 +3052,11 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       if(/Tm$/.test(op)){
         var ny = parseFloat(m[19]);
         if(!isNaN(ny)){
-          if(lineY !== null && Math.abs(ny - lineY) > 3){ pendingBreak = true; }
+          var moved = (lineY !== null && Math.abs(ny - lineY) > 3);
+          if(moved){
+            if(inRev && revBuf.length){ flushRev(); }
+            pendingBreak = true;
+          }
           lineY = ny;
         }
         continue;
@@ -3065,16 +3069,21 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       }
     }
     flushRev();
-    /* group parts into lines on brk, order lines top to bottom, then reverse RTL runs inside a line */
-    /* a line break only between Latin runs: inside an RTL run the same y logic would split a line that is fine */
-    var linesArr = [], curLine = [];
+    /* a break is honoured except between two RTL parts on the same baseline, so an Arabic line is never split */
+    var withY = [], curLine = [];
     for(var i1 = 0; i1 < parts.length; i1++){
       var prevP = curLine.length ? curLine[curLine.length - 1] : null;
-      if(parts[i1].brk && prevP && !(parts[i1].rtl && prevP.rtl)){ linesArr.push(curLine); curLine = []; }
+      var sameLine = prevP && typeof parts[i1].y === "number" && typeof prevP.y === "number" && Math.abs(parts[i1].y - prevP.y) <= 4;
+      if(parts[i1].brk && prevP && !(parts[i1].rtl && prevP.rtl && sameLine)){
+        withY.push({ ln: curLine, y: (typeof curLine[0].y === "number" ? curLine[0].y : null), i: withY.length });
+        curLine = [];
+      }
       curLine.push(parts[i1]);
     }
-    if(curLine.length) linesArr.push(curLine);
-    var withY = linesArr.map(function(ln, idx){ return { ln: ln, y: null, i: idx }; });
+    if(curLine.length) withY.push({ ln: curLine, y: (typeof curLine[0].y === "number" ? curLine[0].y : null), i: withY.length });
+    var allY = true;
+    for(var wy = 0; wy < withY.length; wy++){ if(withY[wy].y === null) allY = false; }
+    if(allY && withY.length > 1){ withY.sort(function(a, b){ return (a.y - b.y) || (a.i - b.i); }); }
     var out = [];
     for(var lx = 0; lx < withY.length; lx++){
       var seg = withY[lx].ln, res = [], i2 = 0;
