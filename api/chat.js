@@ -368,7 +368,7 @@ module.exports = async function handler(req, res) {
   const reqOrigin = String(req.headers.origin || "");
   if (reqOrigin === PREVIEW_ORIGIN) {
     res.setHeader("Access-Control-Allow-Origin", PREVIEW_ORIGIN);
-    res.setHeader("Access-Control-Allow-Headers", "content-type");
+    res.setHeader("Access-Control-Allow-Headers", "content-type, x-nova-client, x-freeai-token");
     res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
     res.setHeader("Vary", "Origin");
   }
