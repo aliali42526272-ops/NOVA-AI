@@ -228,9 +228,6 @@ body:not(.inws) .tabs{display:none}
  .sel{max-width:104px}
  .ph{flex-basis:34px}
 }
-body[data-layout="2"] .ws{grid-template-columns:352px minmax(0,1fr)}
-body[data-layout="2"] #pPlan{display:none}
-@media (max-width:900px){body[data-layout="2"] .ws{grid-template-columns:1fr}}
 @media (max-width:560px){#hint{display:none}#wBtn,#shotBtn{display:none}#toolsBtn,#themeBtn{display:none}#pPrev .pt{display:none}#pPrev .ph{gap:4px;padding:0 7px}#pPrev .pbtn{width:22px;font-size:11px}.seg button{padding:0 7px;font-size:10.5px}.bname,.bar{display:none}#palBtn{display:none}.ghead{gap:6px;padding:0 8px}.sel{max-width:92px}}
 @media (min-width:901px){body[data-view]{--x:0}}
 
@@ -442,7 +439,7 @@ body:not(.railoff) .cmdbar{display:none}
 @media (max-width:900px){.cmdbar{display:none!important}}
 
 /* the command bar never covers the work */
-body.railoff #pPrev .space{padding-bottom:44px}
+body.railoff #pPrev{padding-bottom:44px}
 .brand{padding-inline-start:5px}
 
 /* ---- notifications: a quiet list behind the bell, never over the work ---- */
@@ -1187,7 +1184,6 @@ function openSheet(mode){
       { g:"proj", ic:"cols",  t:isAr() ? "قوالب البداية" : "Starter templates", run:function(){ openSheet("tpl"); } },
       { g:"proj", ic:"plus",  t:isAr() ? "خط المشروع" : "Project font", run:function(){ openSheet("font"); } },
       { g:"proj", ic:"eye",   t:isAr() ? "ألوان المشروع" : "Project colours", run:function(){ openSheet("color"); } },
-      { g:"proj", ic:"cols",  t:t("layout"), run:function(){ store.layout = store.layout === "3" ? "2" : "3"; saveStore(); applyLayout(); closeSheet(); } },
       { g:"more", ic:"hourglass", t:t("soon"), run:function(){ openSheet("soon"); } },
       { g:"more", ic:"back",  t:t("back"), run:function(){ location.href = "./"; } }
     ];
@@ -1319,7 +1315,6 @@ function palCommands(){
     { g:"go", ic:"eye", t:isAr()?"المعاينة":"Preview", k:"", run:function(){ setSpace("prev"); } },
     { g:"go", ic:"grid", t:isAr()?"المشاريع":"Projects", k:"", run:function(){ openSheet("projects"); } },
     { g:"go", ic:"clock", t:isAr()?"النسخ":"Versions", k:"", run:function(){ openSheet("versions"); } },
-    { g:"go", ic:"cols", t:isAr()?"تخطيط الأعمدة":"Column layout", k:"", run:function(){ store.layout = store.layout === "3" ? "2" : "3"; saveStore(); applyLayout(); } },
     { g:"go", ic:"hourglass", t:isAr()?"قريباً — اللي مش ممكن هنا":"Coming soon", k:"", run:function(){ openSheet("soon"); } },
     { g:"go", ic:"globe", t:isAr()?"تغيير اللغة":"Switch language", k:"", run:function(){ toggleLang(); } },
     { g:"go", ic:"back", t:isAr()?"رجوع إلى NOVA":"Back to NOVA", k:"", run:function(){ location.href = "./"; } }
