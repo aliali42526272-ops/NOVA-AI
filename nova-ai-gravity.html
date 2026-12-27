@@ -965,7 +965,7 @@ function run(text){
   ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   var to = setTimeout(function(){ try{ if(ctl) ctl.abort(); }catch(_){} }, 90000);
 
-  fetch(PROXY, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+  fetch(PROXY, { method:"POST", headers:{ "Content-Type":"application/json", "X-Nova-Client":"nova-web-1" }, body:JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
   .then(function(r){ if(!r.ok){ var e = new Error("status"); e.status = r.status; throw e; } return r; })
   .then(function(res){ return stream(res, p); })
   .then(function(full){ clearTimeout(to); finish(p, full, cost); })
