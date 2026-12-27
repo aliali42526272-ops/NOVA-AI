@@ -429,9 +429,9 @@ body.railoff #pPrev .space{padding-bottom:44px}
 .brand{padding-inline-start:5px}
 
 /* ---- quiet promo strip: inside the canvas, never over the composer ---- */
-.promo{position:absolute;inset-inline:0;bottom:0;z-index:6;display:none;align-items:center;gap:10px;
-  padding:9px 12px;background:#0A0A0A;border-top:1px solid var(--line2);font-size:12px;color:#C9C9C9}
-body.railoff .promo{bottom:44px}
+.promo{position:absolute;inset-inline:0;top:0;z-index:6;display:none;align-items:center;gap:10px;
+  padding:9px 12px;background:rgba(10,10,10,.96);border-bottom:1px solid var(--line2);font-size:12px;color:#C9C9C9;
+  backdrop-filter:blur(8px)}
 .promo.on{display:flex}
 .promo .pr-tag{font-size:9px;letter-spacing:.18em;color:#6E6E6E;border:1px solid #262626;padding:1px 6px;flex:0 0 auto}
 .promo .pr-txt{flex:1;min-width:0;line-height:1.6}
