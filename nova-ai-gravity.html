@@ -702,19 +702,20 @@ function askFreeaiToken(){
 function loadModels(){
   var sel = $("modelSel"); if(!sel) return;
   var t = freeaiToken();
-  if(!t){
+  var showConnect = function(){
     sel.innerHTML = "";
     var c = document.createElement("option");
     c.value = "__connect"; c.textContent = isAr() ? "اربط FreeAI…" : "Connect FreeAI…";
     sel.appendChild(c); sel.hidden = false;
     sel.onchange = function(){ if(sel.value === "__connect") askFreeaiToken(); };
-    return;
-  }
-  fetch(API_BASE + "/api/chat?models=1", { headers: { "x-freeai-token": t, "X-Nova-Client":"nova-web-1" } })
+  };
+  var hdrs = { "X-Nova-Client":"nova-web-1" };
+  if(t) hdrs["x-freeai-token"] = t;
+  fetch(API_BASE + "/api/chat?models=1", { headers: hdrs })
     .then(function(r){ return r.json(); })
     .then(function(j){
       var list = (j && j.models) || [];
-      if(!list.length){ sel.hidden = true; return; }
+      if(!list.length){ if(j && j.error === "no_token"){ showConnect(); } else { sel.hidden = true; } return; }
       sel.innerHTML = "";
       list.forEach(function(m){
         var o = document.createElement("option");
@@ -724,7 +725,7 @@ function loadModels(){
       });
       var pick = chosenModel();
       if(pick){ for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value === pick){ sel.selectedIndex = i; break; } } }
-      else { try{ localStorage.setItem(MODEL_STORE, sel.value); }catch(_){} }
+      if(!chosenModel() && sel.options.length){ try{ localStorage.setItem(MODEL_STORE, sel.value); }catch(_){} }
       sel.hidden = false;
       sel.onchange = function(){ try{ localStorage.setItem(MODEL_STORE, sel.value); }catch(_){} };
     })
@@ -1185,7 +1186,7 @@ function run(text){
   renderChat(); renderTasks(); saveStore();
 
   var ftok = freeaiToken(), fmodel = chosenModel();
-  var useProvider = !!(ftok && fmodel);
+  var useProvider = !!(fmodel && fmodel.indexOf("__connect") !== 0);
   var body = { model:useProvider ? fmodel : MODEL, messages:apiMessages(p, text), stream:true, temperature:d === "deep" ? 0.5 : 0.55, max_tokens:d === "deep" ? 3600 : 2600 };
   ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   var to = setTimeout(function(){ try{ if(ctl) ctl.abort(); }catch(_){} }, 90000);
