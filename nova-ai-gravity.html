@@ -1831,6 +1831,13 @@ else init();
     if (boot) clearInterval(boot);
   });
   rot = setInterval(function(){ show(idx + 1); }, 5 * 60 * 1000);
+  // the strip follows a language switch without waiting for the next rotation
+  setInterval(function(){
+    if (!el.classList.contains("on")) return;
+    var m = MSG[idx];
+    el.querySelector(".pr-tag").textContent = m.tag;
+    el.querySelector(".pr-txt").textContent = AR() ? m.ar : m.en;
+  }, 1000);
   boot = setInterval(function(){
     if (ready()) { clearInterval(boot); boot = null; show(0); }
   }, 10000);
