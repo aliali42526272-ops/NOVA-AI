@@ -2633,7 +2633,11 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     }
     return Promise.all(jobs).then(function(){
       var cm = readCMaps(chunks);
-      var txt = chunks.filter(Boolean).map(function(t){ return pdfStrings(t, cm); }).join("\n")
+      var txt = chunks.filter(Boolean).map(function(t){
+        if(/beginbfchar|beginbfrange|\/FontFile|CIDFont/.test(t)) return "";
+        if(!/(\bBT\b|Tj|TJ)/.test(t)) return "";
+        return pdfStrings(t, cm);
+      }).join("\n")
         .replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
       if(readable(txt) < 0.7) return "";
       return txt;
