@@ -45,7 +45,8 @@ function sign(serial, amount36) {
 }
 
 function serial4() {
-  const abc = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  // no 0, O, 1, I or L: a code is read off a screen and typed by hand
+  const abc = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
   let out = "";
   const b = crypto.randomBytes(4);
   for (let i = 0; i < 4; i++) out += abc[b[i] % 36];
