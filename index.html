@@ -359,16 +359,24 @@ html[data-theme="light"] .seg button.on{background:#fff;color:#111;box-shadow:0 
 
 /* ---------- drawer ---------- */
 body.noanim .drawer,body.noanim .sheet,body.noanim .scrim{transition:none!important}
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity var(--motion);z-index:40}
-.scrim.on{opacity:1;pointer-events:auto}
+.drawer-wrap{position:fixed;top:0;right:0;bottom:0;left:0;z-index:900;pointer-events:none;overflow:hidden;background:transparent}
+.drawer-wrap.on{pointer-events:auto}
+.scrim{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.62);opacity:0;transition:opacity var(--motion)}
+.drawer-wrap.on .scrim{opacity:1;pointer-events:auto}
 .drawer{
-  position:fixed;top:0;bottom:0;right:0;width:288px;max-width:86vw;z-index:50;
-  background:#0e0e0e;border-left:1px solid var(--line);
-  transform:translateX(100%);transition:transform var(--motion);
-  display:flex;flex-direction:column;padding:12px 14px 14px;
+  position:absolute;top:0;right:0;bottom:0;width:288px;max-width:86vw;
+  background:#0C0C0C;border-left:1px solid var(--line);
+  transform:translateX(101%);transition:transform var(--motion);
+  display:flex;flex-direction:column;padding:14px 14px 16px;
+  overflow:hidden;
 }
-.drawer.on{transform:translateX(0)}
-.drawer-scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:2px}
+.drawer > *{flex:none;margin:0 0 10px}
+.drawer > .drawer-scroll{flex:1 1 auto;margin-bottom:0}
+.drawer > *:last-child{margin-bottom:0}
+.drawer-wrap.on .drawer{transform:translateX(0)}
+.drawer-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:flex;flex-direction:column}
+.drawer-scroll > *{flex:none;margin-bottom:6px}
+.drawer-scroll > *:last-child{margin-bottom:0}
 .drawer-scroll::-webkit-scrollbar{display:none}
 .drawer-top{display:flex;justify-content:flex-start;margin-bottom:14px}
 .nav-row{display:flex;align-items:center;gap:12px;height:44px;border-radius:var(--r2);padding:0 8px;font-size:15px;color:#ededed}
@@ -647,6 +655,27 @@ html[data-theme="light"] .stream-caret{background:#0A0A0A}
 html[data-theme="light"] .stage::before{background:radial-gradient(260px circle at var(--mx,50%) var(--my,42%),rgba(0,0,0,.045),transparent 72%)}
 .p-empty{animation:fadeIn 260ms ease both}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ---------- drawer: final say (overlay, opaque, one column) ---------- */
+.drawer-wrap{position:fixed !important;top:0;right:0;bottom:0;left:0;z-index:900 !important;overflow:hidden}
+.drawer-wrap:not(.on){pointer-events:none}
+.drawer-wrap.on{pointer-events:auto}
+.drawer-wrap .scrim{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.62);opacity:0;transition:opacity .22s ease}
+.drawer-wrap.on .scrim{opacity:1}
+.drawer-wrap .drawer{
+  position:absolute !important;top:0;right:0;bottom:0;
+  width:288px;max-width:86vw;
+  background:#0C0C0C !important;
+  border-left:1px solid #262626;
+  box-shadow:-24px 0 60px rgba(0,0,0,.55);
+  display:flex;flex-direction:column;
+  padding:14px 14px 16px;
+  overflow:hidden;
+  transform:translateX(101%);
+  transition:transform .24s cubic-bezier(.22,.61,.36,1);
+}
+.drawer-wrap.on .drawer{transform:translateX(0)}
+html[data-theme="light"] .drawer-wrap .drawer{background:#FFFFFF !important;border-left-color:#E2E2E2;box-shadow:-24px 0 60px rgba(0,0,0,.10)}
 </style>
 <script>
 (function(){var l="en";try{l=localStorage.getItem("nova_lang")||"en";}catch(e){}
@@ -753,6 +782,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   <div class="panel-body" id="panelBody"></div>
 </div>
 
+<div class="drawer-wrap" id="drawerWrap" aria-hidden="true">
 <div class="scrim" id="scrim"></div>
 
 <aside class="drawer" id="drawer" aria-hidden="true">
@@ -840,6 +870,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     <div class="avatar avatar-mark"><span class="nmark" style="width:20px;height:20px" aria-hidden="true"></span></div>
   </div>
 </aside>
+</div>
 
 <div class="sheet" id="sheet" role="dialog" aria-label="النماذج">
   <div class="sheet-head">
@@ -1332,8 +1363,17 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     saveTok(); renderTokens(); renderRefill(); noteRefill(add);
     return add;
   }
-  function openDrawer(){ drawer.classList.add("on"); scrim.classList.add("on"); drawer.setAttribute("aria-hidden","false"); }
-  function closeDrawer(){ drawer.classList.remove("on"); scrim.classList.remove("on"); drawer.setAttribute("aria-hidden","true"); }
+  var drawerWrap = $("drawerWrap");
+  function openDrawer(){
+    drawer.classList.add("on"); scrim.classList.add("on");
+    if(drawerWrap){ drawerWrap.classList.add("on"); drawerWrap.setAttribute("aria-hidden","false"); }
+    drawer.setAttribute("aria-hidden","false");
+  }
+  function closeDrawer(){
+    drawer.classList.remove("on"); scrim.classList.remove("on");
+    if(drawerWrap){ drawerWrap.classList.remove("on"); drawerWrap.setAttribute("aria-hidden","true"); }
+    drawer.setAttribute("aria-hidden","true");
+  }
   function openSheet(){ sheet.classList.add("on"); }
   function closeSheet(){ sheet.classList.remove("on"); }
 
