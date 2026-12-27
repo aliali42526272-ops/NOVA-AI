@@ -2907,7 +2907,11 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     var text = "";
     for(var j = 0; j < out.length; j++){
       var pt = out[j];
-      if(pt.gap && text && text.charAt(text.length - 1) !== " ") text += " ";
+      if(pt.gap && text && text.charAt(text.length - 1) !== " "){
+        var prevCh = text.charAt(text.length - 1), nextCh = String(pt.t).charAt(0);
+        var ar = /[\u0600-\u06FF]/;
+        if(ar.test(prevCh) || ar.test(nextCh)) text += " ";
+      }
       text += pt.t;
     }
     return text;
