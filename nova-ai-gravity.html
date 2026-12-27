@@ -516,6 +516,7 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
       <span class="btag">BETA</span>
     </div>
     <div class="gsp"></div>
+    <select class="sel" id="modelSel" aria-label="الموديل" hidden></select>
     <select class="sel" id="depth" aria-label="مستوى التفكير">
       <option value="auto" selected>تلقائي · 5</option>
       <option value="fast">سريع · 5</option>
@@ -683,6 +684,52 @@ var PREVIEW_HOST = "aliali42526272-ops.github.io";
 var API_BASE = (location.hostname === PREVIEW_HOST) ? "https://nova-ai-wine-tau.vercel.app" : "";
 var PROXY = API_BASE + "/api/chat";
 var MODEL = "nova-code-1";
+
+/* ---- provider models: the real list comes from FreeAI through our own function.
+   The token never lives in this file; the owner pastes it once and it stays in
+   his browser only. ---- */
+var FREEAI_KEY_STORE = "nova_freeai_token";
+var MODEL_STORE = "nova_model";
+function freeaiToken(){ try{ return localStorage.getItem(FREEAI_KEY_STORE) || ""; }catch(_){ return ""; } }
+function chosenModel(){ try{ return localStorage.getItem(MODEL_STORE) || ""; }catch(_){ return ""; } }
+function askFreeaiToken(){
+  var t = window.prompt(isAr() ? "الصق توكن FreeAI (بيتخزن في المتصفح ده بس):" : "Paste your FreeAI token (stored in this browser only):", "");
+  if(t === null) return;
+  t = String(t).trim();
+  try{ if(t) localStorage.setItem(FREEAI_KEY_STORE, t); else localStorage.removeItem(FREEAI_KEY_STORE); }catch(_){}
+  loadModels();
+}
+function loadModels(){
+  var sel = $("modelSel"); if(!sel) return;
+  var t = freeaiToken();
+  if(!t){
+    sel.innerHTML = "";
+    var c = document.createElement("option");
+    c.value = "__connect"; c.textContent = isAr() ? "اربط FreeAI…" : "Connect FreeAI…";
+    sel.appendChild(c); sel.hidden = false;
+    sel.onchange = function(){ if(sel.value === "__connect") askFreeaiToken(); };
+    return;
+  }
+  fetch(API_BASE + "/api/models", { headers: { "x-freeai-token": t } })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var list = (j && j.models) || [];
+      if(!list.length){ sel.hidden = true; return; }
+      sel.innerHTML = "";
+      list.forEach(function(m){
+        var o = document.createElement("option");
+        o.value = m.id; o.textContent = m.name || m.id;
+        if(m.note) o.title = m.note;
+        sel.appendChild(o);
+      });
+      var pick = chosenModel();
+      if(pick){ for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value === pick){ sel.selectedIndex = i; break; } } }
+      else { try{ localStorage.setItem(MODEL_STORE, sel.value); }catch(_){} }
+      sel.hidden = false;
+      sel.onchange = function(){ try{ localStorage.setItem(MODEL_STORE, sel.value); }catch(_){} };
+    })
+    .catch(function(){ sel.hidden = true; });
+}
 
 var $ = function(id){ return document.getElementById(id); };
 var LANG = "ar";
@@ -1137,11 +1184,15 @@ function run(text){
   busy = true; $("runBtn").disabled = true; $("runLbl").textContent = t("run");
   renderChat(); renderTasks(); saveStore();
 
-  var body = { model:MODEL, messages:apiMessages(p, text), stream:true, temperature:d === "deep" ? 0.5 : 0.55, max_tokens:d === "deep" ? 3600 : 2600 };
+  var ftok = freeaiToken(), fmodel = chosenModel();
+  var useProvider = !!(ftok && fmodel);
+  var body = { model:useProvider ? fmodel : MODEL, messages:apiMessages(p, text), stream:true, temperature:d === "deep" ? 0.5 : 0.55, max_tokens:d === "deep" ? 3600 : 2600 };
   ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   var to = setTimeout(function(){ try{ if(ctl) ctl.abort(); }catch(_){} }, 90000);
 
-  fetch(PROXY, { method:"POST", headers:{ "Content-Type":"application/json", "X-Nova-Client":"nova-web-1" }, body:JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+  var hdrs = { "Content-Type":"application/json", "X-Nova-Client":"nova-web-1" };
+  if(useProvider) hdrs["x-freeai-token"] = ftok;
+  fetch(PROXY, { method:"POST", headers:hdrs, body:JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
   .then(function(r){ if(!r.ok){ var e = new Error("status"); e.status = r.status; throw e; } return r; })
   .then(function(res){ return stream(res, p); })
   .then(function(full){ clearTimeout(to); finish(p, full, cost); })
@@ -1850,6 +1901,7 @@ function insertMention(k){
 /* ---- wiring ---- */
 function init(){
   loadStore(); importFromHash(); applyLayout(); paintLabels(); renderAll();
+  try{ loadModels(); }catch(_){}
   var dp = $("depth");
   dp.value = store.depth || "auto";
   dp.addEventListener("change", function(){ store.depth = dp.value; saveStore(); paintCost(); });
