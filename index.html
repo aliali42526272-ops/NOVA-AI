@@ -299,6 +299,7 @@ html[data-theme="light"] .pack-row.sel{background:#FFFFFF;border-color:#0A0A0A;b
 .stage.has-chat .suggest{display:none}
 
 /* ---------- message actions ---------- */
+.stream-note{margin-top:8px;font-size:12.5px;color:var(--muted);border-inline-start:2px solid #3a3a3a;padding-inline-start:8px}
 .msg-actions{display:flex;align-items:center;gap:2px;margin-top:6px;flex-wrap:wrap;justify-content:flex-start}
 .followups{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 html[dir="rtl"] .followups{direction:rtl}
@@ -1813,21 +1814,49 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     if(sendMode) body.max_tokens = Math.max(body.max_tokens || 800, 2600);
     var chain = [body];
 
+    var acc = "";
     function attempt(i){
-      var req = fetch(PROXY, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(chain[i]) })
-        .then(function(r){ if(!r.ok) throw new Error("route " + r.status); return r; });
+      var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var to = setTimeout(function(){ try{ if(ctl) ctl.abort(); }catch(_){} }, 75000);
+      var req = fetch(PROXY, {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify(chain[i]),
+        signal: ctl ? ctl.signal : undefined
+      }).then(function(r){
+        if(!r.ok){ var e = new Error("status"); e.status = r.status; throw e; }
+        return r;
+      });
       return req.then(function(res){
-        if(!res.ok) throw new Error("http " + res.status);
-        var acc = ""; typer = makeTyper(bodyEl);
+        typer = makeTyper(bodyEl);
         return streamText(res, function(t){ acc = t; dots.remove(); typer.push(t); });
-      }).catch(function(){ throw new Error("failed"); });
+      }).then(function(full){ clearTimeout(to); return full; }, function(err){
+        clearTimeout(to); if(acc) err.partial = acc; throw err;
+      });
     }
 
-    attempt(0).then(finish).catch(function(){
+    attempt(0).then(finish).catch(function(err){
       if(dots && dots.parentNode) dots.remove();
       state.busy = false; setSending(false);
-      bodyEl.innerHTML = '<div style="color:var(--muted)">' + (LANG === "ar" ? "الخدمة مش متاحة دلوقتي. جرّب تاني بعد شوية." : "The service is not reachable right now. Try again in a moment.") + '</div>' +
-        '<div class="msg-actions"><button class="act" id="retryBtn">إعادة المحاولة</button></div>';
+      var st = err && err.status;
+      var msg;
+      if(typeof navigator !== "undefined" && navigator.onLine === false){
+        msg = LANG === "ar" ? "مفيش نت عندك دلوقتي. اتأكد من الاتصال وجرّب تاني." : "You are offline. Check the connection and try again.";
+      } else if(err && err.name === "AbortError"){
+        msg = LANG === "ar" ? "الرد خد وقت أطول من المتوقع. جرّب تاني." : "That took longer than expected. Try again.";
+      } else if(st === 429){
+        msg = LANG === "ar" ? "الخدمة مزحومة دلوقتي. جرّب بعد لحظة." : "The service is busy right now. Try again in a moment.";
+      } else if(st && st >= 500){
+        msg = LANG === "ar" ? "في مشكلة في الخدمة. جرّب تاني بعد شوية." : "The service hit a problem. Try again in a moment.";
+      } else {
+        msg = LANG === "ar" ? "الخدمة مش متاحة دلوقتي. جرّب تاني بعد شوية." : "The service is not reachable right now. Try again in a moment.";
+      }
+      var retry = '<div class="msg-actions"><button class="act" id="retryBtn">' + (LANG === "ar" ? "إعادة المحاولة" : "Try again") + '</button></div>';
+      if(acc){
+        bodyEl.innerHTML = fmt(acc) + '<div class="stream-note">' + (LANG === "ar" ? "الرد اتقطع قبل ما يخلص." : "The reply was cut off.") + '</div>' + retry;
+      } else {
+        bodyEl.innerHTML = '<div style="color:var(--muted)">' + msg + '</div>' + retry;
+      }
       var rb = bodyEl.querySelector("#retryBtn");
       if(rb) rb.addEventListener("click", function(){ var t = lastAsk; if(!t) return; input.value = t; autosize(); send(); });
       messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -2983,6 +3012,11 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     fileInput.value = "";
     if(!f) return;
     var name = f.name || "file";
+    var MAX_BYTES = 20 * 1024 * 1024;
+    if(f.size > MAX_BYTES){
+      toast(LANG === "ar" ? "الملف كبير أوي، الحد ٢٠ ميجا. جرّب ملف أصغر." : "That file is too large, the limit is 20 MB. Try a smaller one.");
+      return;
+    }
     state.pendingFile = null;
 
     if(/^image\//.test(f.type)){
