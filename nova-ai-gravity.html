@@ -421,6 +421,10 @@ body.planopen #planBtn{background:#fff;color:#000;border-color:#fff}
 .cmdbar .cb-cost{font-size:10.5px;color:#8A8A8A;font-variant-numeric:tabular-nums;direction:ltr}
 body:not(.railoff) .cmdbar{display:none}
 @media (max-width:900px){.cmdbar{display:none!important}}
+
+/* the command bar never covers the work */
+body.railoff #pPrev .space{padding-bottom:44px}
+.brand{padding-inline-start:5px}
 </style>
 </head>
 <body data-view="chat">
