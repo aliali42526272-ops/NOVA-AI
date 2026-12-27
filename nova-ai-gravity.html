@@ -573,7 +573,12 @@ function cleanMd(x){
 }
 function renderPlan(){
   var p = P(), box = $("planBox");
-  if(!p.plan){ box.innerHTML = '<span class="empty">' + esc(t("emptyPlan")) + "</span>"; }
+  if(!p.plan){
+    var msg = fileKeys(p).length
+      ? (isAr() ? "المشروع ده اتفتح من قالب أو ملف، فمفيش خطة مكتوبة له. اطلب أي تعديل من الصندوق وهتلاقي خطة ومهام هنا." : "This project came from a template or a file, so it has no written plan. Ask for any change and the plan and tasks appear here.")
+      : t("emptyPlan");
+    box.innerHTML = '<span class="empty">' + esc(msg) + "</span>";
+  }
   else box.textContent = cleanMd(p.plan);
 }
 function renderTasks(){
