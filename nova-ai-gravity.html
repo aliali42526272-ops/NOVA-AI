@@ -100,9 +100,9 @@ input,textarea,select{font:inherit;color:inherit}
 
 /* ---------- mark draws itself once, then the ring turns ---------- */
 .drawmark{display:block;color:currentColor}
-.drawmark .dm-outline{fill:none;stroke:currentColor;stroke-width:24;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:dmDraw 1.4s cubic-bezier(.4,0,.2,1) .05s forwards}
-.drawmark .dm-fill{fill:currentColor;opacity:0;animation:dmFill .4s ease 1.35s forwards}
-@keyframes dmDraw{to{stroke-dashoffset:0}}
+.drawmark .dm-outline{fill:none;stroke:currentColor;stroke-width:18;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;animation:dmDraw 5s cubic-bezier(.4,0,.2,1) infinite}
+.drawmark .dm-fill{fill:currentColor;opacity:0;animation:dmFill .45s ease 1.3s forwards}
+@keyframes dmDraw{0%{stroke-dashoffset:100;opacity:0}2%{opacity:.9}28%{stroke-dashoffset:0;opacity:.9}40%{opacity:0;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:100}}
 @keyframes dmFill{to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.drawmark .dm-outline{display:none}.drawmark .dm-fill{opacity:1;animation:none}}
 
