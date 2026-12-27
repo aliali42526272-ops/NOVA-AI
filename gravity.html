@@ -776,7 +776,7 @@ function openSheet(mode){
       [t("versions"), function(){ openSheet("versions"); }],
       [t("layout"), function(){ store.layout = store.layout === "3" ? "2" : "3"; saveStore(); applyLayout(); closeSheet(); }],
       [t("soon"), function(){ openSheet("soon"); }],
-      [t("back"), function(){ location.href = "/"; }]
+      [t("back"), function(){ location.href = "./"; }]
     ];
     rows.forEach(function(r){
       var d = document.createElement("button");
@@ -845,7 +845,7 @@ function palCommands(){
     { t:isAr()?"تخطيط الأعمدة":"Column layout", k:"", run:function(){ store.layout = store.layout === "3" ? "2" : "3"; saveStore(); applyLayout(); } },
     { t:isAr()?"قريباً — اللي مش ممكن هنا":"Coming soon", k:"", run:function(){ openSheet("soon"); } },
     { t:isAr()?"تغيير اللغة":"Switch language", k:"", run:function(){ toggleLang(); } },
-    { t:isAr()?"رجوع إلى NOVA":"Back to NOVA", k:"", run:function(){ location.href = "/"; } }
+    { t:isAr()?"رجوع إلى NOVA":"Back to NOVA", k:"", run:function(){ location.href = "./"; } }
   ];
   fileKeys(p).forEach(function(k){
     arr.push({ t:(isAr() ? "افتح " : "Open ") + k, k:"", run:function(){ curFile = k; setSpace("files"); renderFiles(); } });
