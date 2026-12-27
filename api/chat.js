@@ -289,7 +289,7 @@ async function searchContext(query, started) {
 // ---- abuse guard ------------------------------------------------------------
 // 1) only the owner's page may call this route from a browser
 // 2) a per-client fixed window keeps one copier from draining the key
-const ALLOW_HOSTS = new Set(["nova-ai-wine-tau.vercel.app", "localhost", "127.0.0.1"]);
+const ALLOW_HOSTS = new Set(["nova-ai-wine-tau.vercel.app", "localhost", "127.0.0.1", "aliali42526272-ops.github.io"]); /* preview host: remove with the preview */
 // the GitHub Pages preview he asked for; remove this line to close it again
 const PREVIEW_ORIGIN = "https://aliali42526272-ops.github.io";
 const WINDOW_MS = 10 * 60 * 1000;
