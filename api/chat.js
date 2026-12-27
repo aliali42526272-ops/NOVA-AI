@@ -153,8 +153,10 @@ async function searchContext(query, started) {
     const body = (pages[i] || "").trim();
     if (body.length < 120) return;
     if (sources.length >= 4) return;
-    sources.push({ n: sources.length + 1, title: h.title, url: h.url });
-    lines.push("[" + sources.length + "] " + h.title + "\nURL: " + h.url + "\n" + body.slice(0, 1800));
+    let pretty = h.url;
+    try { pretty = decodeURIComponent(h.url); } catch (_) {}
+    sources.push({ n: sources.length + 1, title: h.title, url: pretty });
+    lines.push("[" + sources.length + "] " + h.title + "\nURL: " + pretty + "\n" + body.slice(0, 1800));
   });
   if (!lines.length) return { text: "", sources: [] };
 
