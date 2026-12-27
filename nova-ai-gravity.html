@@ -121,7 +121,8 @@ input,textarea,select{font:inherit;color:inherit}
 }
 
 /* ---------- gravity field: the background, under everything ---------- */
-.aura{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+.aura{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.app{position:relative;z-index:1}
 .aura::before{content:"";position:absolute;inset:-80px;background-image:linear-gradient(to right,rgba(255,255,255,.030) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.030) 1px,transparent 1px);background-size:80px 80px;animation:auraDrift 72s linear infinite}
 .aura::after{content:"";position:absolute;left:50%;top:44%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;border:1px solid rgba(255,255,255,.055);box-shadow:0 0 0 26vmax rgba(255,255,255,.012) inset;animation:auraWell 34s ease-in-out infinite}
 @keyframes auraDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-80px,-80px,0)}}
