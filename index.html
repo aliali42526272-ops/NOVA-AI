@@ -2899,7 +2899,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   var micBtn = $("micBtn"), recog = null, micOn = false, micBase = "", micRetried = false;
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   function micLabel(){
-    var ar = LANG === "ar";
+    var ar = (document.documentElement.lang || LANG) !== "en";
     var label = micOn ? (ar ? "إيقاف الإدخال بالصوت" : "Stop dictation") : (ar ? "إدخال بالصوت" : "Dictate");
     micBtn.setAttribute("aria-label", label);
     micBtn.setAttribute("title", label);
@@ -2955,6 +2955,9 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   micBtn.addEventListener("click", micStart);
   if(!SR) micBtn.classList.add("unsupported");
   micLabel();
+  try{
+    new MutationObserver(function(){ micLabel(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  }catch(_){}
   $("attachX").addEventListener("click", function(e){ e.stopPropagation(); clearAttach(); });
 
   /* ---- PDF: read the text out of the content streams in the browser ---- */
