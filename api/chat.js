@@ -1,10 +1,171 @@
 // NOVA backend: one stateless route. The key lives in a Vercel environment
 // variable, never in the page. No database, no storage, nothing that can bill.
+//
+// search:true  ->  the function really searches, reads the top pages, hands the
+//                  excerpts to the model and makes it cite them.
 
 const UPSTREAM = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+const READER = "https://r.jina.ai/";
+const DEADLINE_MS = 26000;
 
 function key() {
   return process.env.GEMINI_KEY || process.env.GOOGLE_API_KEY || "";
+}
+
+async function grab(url, ms) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, {
+      signal: c.signal,
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; NovaBot/1.0)", "X-Return-Format": "markdown" }
+    });
+    if (!r.ok) return "";
+    return await r.text();
+  } catch (_) {
+    return "";
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+const SKIP = /(^|\.)(bing\.com|microsoft\.com|msn\.com|go\.microsoft|r\.bing\.com|duckduckgo\.com|google\.[a-z.]+|news\.google\.com|facebook\.com|pinterest\.)/i;
+
+function dec(x) {
+  return String(x || "")
+    .replace(/<!\[CDATA\[|\]\]>/g, "")
+    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(+d));
+}
+
+async function rss(url, ms) {
+  const xml = await grab(url, ms);
+  const out = [];
+  if (!xml) return out;
+  for (const it of xml.split(/<item[\s>]/).slice(1)) {
+    const t = /<title>([\s\S]*?)<\/title>/.exec(it);
+    const l = /<link>([\s\S]*?)<\/link>/.exec(it);
+    if (!t || !l) continue;
+    const title = dec(t[1]).replace(/\s+/g, " ").trim();
+    let link = dec(l[1]).trim();
+    const m = /[?&]url=([^&]+)/.exec(link);
+    if (/apiclick/.test(link) && m) { try { link = decodeURIComponent(m[1]); } catch (_) {} }
+    if (!/^https?:\/\//.test(link)) continue;
+    if (title.length < 8) continue;
+    out.push({ title, url: link });
+  }
+  return out;
+}
+
+function dedupe(list) {
+  const seen = new Set();
+  const out = [];
+  for (const h of list) {
+    let key = h.url;
+    try { const u = new URL(h.url); key = u.hostname.replace(/^www\./, "") + u.pathname; } catch (_) {}
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(h);
+  }
+  return out;
+}
+
+async function discover(query) {
+  const q = encodeURIComponent(query);
+  const [ar, en, bing] = await Promise.all([
+    rss("https://news.google.com/rss/search?q=" + q + "&hl=ar&gl=EG&ceid=EG:ar", 9000),
+    rss("https://news.google.com/rss/search?q=" + q + "&hl=en-US&gl=US&ceid=US:en", 9000),
+    rss("https://www.bing.com/news/search?q=" + q + "&format=rss", 9000)
+  ]);
+  let hits = dedupe([].concat(ar, en, bing)).filter((h) => !SKIP.test(h.url));
+  hits = hits.slice(0, 6);
+
+  if (hits.length < 3) {
+    for (const lang of ["ar", "en"]) {
+      const j = await grab("https://" + lang + ".wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
+        q + "&format=json&srlimit=3&origin=*", 7000);
+      try {
+        const o = JSON.parse(j);
+        for (const it of (o.query && o.query.search) || []) {
+          hits.push({ title: it.title, url: "https://" + lang + ".wikipedia.org/wiki/" + encodeURIComponent(it.title.replace(/ /g, "_")) });
+        }
+      } catch (_) {}
+      if (hits.length >= 4) break;
+    }
+  }
+  return dedupe(hits).slice(0, 5);
+}
+
+async function readOne(h) {
+  const u = new URL(h.url);
+  if (/wikipedia\.org$/.test(u.hostname.replace(/^www\./, ""))) {
+    const lang = u.hostname.split(".")[0];
+    const title = decodeURIComponent(u.pathname.replace(/^\/wiki\//, ""));
+    const j = await grab("https://" + lang + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title), 7000);
+    try {
+      const o = JSON.parse(j);
+      if (o.extract) return o.extract;
+    } catch (_) {}
+  }
+  return tidy(await grab(READER + h.url, 12000)).slice(0, 2200);
+}
+
+function tidy(t) {
+  const raw = String(t || "")
+    .replace(/^Title:.*$/m, "")
+    .replace(/^URL Source:.*$/m, "")
+    .replace(/^Published Time:.*$/m, "")
+    .replace(/^Markdown Content:\s*/m, "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\((?:[^)]*)\)/g, "$1")
+    .replace(/<[^>]{1,80}>/g, " ");
+  const keep = [];
+  for (const line of raw.split(/\r?\n/)) {
+    const l = line.replace(/\s+/g, " ").trim();
+    if (l.length < 55) continue;
+    if (/^(home|menu|search|subscribe|sign in|log in|cookie|privacy|terms|share|follow|advertisement)\b/i.test(l)) continue;
+    keep.push(l);
+    if (keep.length >= 14) break;
+  }
+  return keep.join("\n");
+}
+
+async function searchContext(query, started) {
+  const hits = await discover(query);
+  if (!hits.length) return { text: "", sources: [] };
+
+  const pages = await Promise.all(
+    hits.slice(0, 4).map(async (h) => {
+      if (Date.now() - started > DEADLINE_MS - 8000) return "";
+      let body = await readOne(h);
+      if (!body || body.length < 200) {
+        const plain = await grab(h.url, 8000);
+        if (plain && plain.length > 400) body = tidy(plain);
+      }
+      return body || "";
+    })
+  );
+
+  const lines = [];
+  const sources = [];
+  hits.forEach((h, i) => {
+    const body = (pages[i] || "").trim();
+    if (body.length < 120) return;
+    if (sources.length >= 4) return;
+    sources.push({ n: sources.length + 1, title: h.title, url: h.url });
+    lines.push("[" + sources.length + "] " + h.title + "\nURL: " + h.url + "\n" + body.slice(0, 1800));
+  });
+  if (!lines.length) return { text: "", sources: [] };
+
+  return {
+    sources,
+    text:
+      "Web results for: " + query + "\n\n" + lines.join("\n\n---\n\n") +
+      "\n\nUse only the results above. Cite each claim with its number like [1]. " +
+      "End the reply with a short list of the sources you actually used, one per line, as: [n] title - url. " +
+      "If the results do not answer the question, say so plainly; never invent a source."
+  };
 }
 
 module.exports = async function handler(req, res) {
@@ -40,9 +201,33 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  // keep the request inside what the key is allowed to spend
+  const started = Date.now();
+  const wantsSearch = body.search === true;
+  delete body.search;
+
   if (!body.model) body.model = "gemini-3.5-flash-lite";
   if (!body.max_tokens || body.max_tokens > 8192) body.max_tokens = Math.min(body.max_tokens || 4096, 8192);
+
+  if (wantsSearch) {
+    const lastUser = [...body.messages].reverse().find((m) => m.role === "user");
+    const q = typeof lastUser?.content === "string"
+      ? lastUser.content
+      : Array.isArray(lastUser?.content)
+        ? lastUser.content.map((p) => p.text || "").join(" ")
+        : "";
+    try {
+      const ctx = await searchContext(String(q).slice(0, 400), started);
+      if (ctx.text) {
+        body.messages = body.messages.concat([{ role: "system", content: ctx.text }]);
+      } else {
+        body.messages = body.messages.concat([{
+          role: "system",
+          content: "The web search returned nothing usable. Say you could not find sources this time; do not invent any."
+        }]);
+      }
+      res.setHeader("X-Nova-Sources", String(ctx.sources.length));
+    } catch (_) {}
+  }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120000);
@@ -74,7 +259,7 @@ module.exports = async function handler(req, res) {
     res.end();
   } catch (err) {
     if (!res.headersSent) {
-      res.status(502).json({ ok: false, error: String(err && err.message || err) });
+      res.status(502).json({ ok: false, error: String((err && err.message) || err) });
     } else {
       try { res.end(); } catch (_) {}
     }
@@ -82,3 +267,6 @@ module.exports = async function handler(req, res) {
     clearTimeout(timer);
   }
 };
+
+// local test hook; harmless in production
+module.exports._debug = { discover, searchContext, tidy };
