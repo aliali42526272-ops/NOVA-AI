@@ -121,6 +121,8 @@ input,textarea,select{font:inherit;color:inherit}
 }
 
 /* ---------- gravity field: the background, under everything ---------- */
+.ntop .ngo{margin-inline-start:auto;color:#6B6B6B;font-size:11px;padding-inline-start:8px}
+.nitem:hover .ngo{color:#fff}
 .prow{display:flex;align-items:center;gap:4px}
 .prow .pitem{flex:1;min-width:0}
 .pbtn.act{width:22px;height:22px;flex:none;opacity:.45}
@@ -1761,6 +1763,17 @@ function init(){
   $("runBtn").addEventListener("click", go);
   $("newBtn").addEventListener("click", addProject);
   $("menuBtn").addEventListener("click", function(){ openSheet("menu"); });
+  document.addEventListener("nova:notif-go", function(e){
+    var go = e && e.detail ? e.detail.go : "";
+    var pn = document.getElementById("pNotif");
+    if(pn) document.body.classList.remove("notifopen");
+    if(go === "home"){ goHome(); return; }
+    if(go === "tpl"){ openSheet("tpl"); return; }
+    if(go === "prompt"){
+      var el = document.getElementById("prompt");
+      if(el){ el.focus(); try{ el.scrollIntoView({block:"nearest"}); }catch(_){} }
+    }
+  });
   $("palBtn").addEventListener("click", openPal);
   $("palChip").addEventListener("click", openPal);
   $("langBtn").addEventListener("click", toggleLang);
@@ -1901,17 +1914,17 @@ else init();
   var AR = function(){ return (document.documentElement.lang || "ar").slice(0,2) === "ar"; };
   var KEY = "nova.notif.v1", ROT = 5 * 60 * 1000, CAP = 24;
   var POOL = [
-    { tag:"NOVA", ar:"نوفا بيرد على أي سؤال ويكتب كود، من غير ما تفتح برنامج تاني.",
+    { tag:"NOVA", go:"nova", ar:"نوفا بيرد على أي سؤال ويكتب كود، من غير ما تفتح برنامج تاني.",
       en:"NOVA answers any question and writes code, without opening another app." },
-    { tag:"GRAVITY", ar:"جرافيتي يبني المشروع كامل: خطة، ملفات، ومعاينة شغالة قدامك.",
+    { tag:"GRAVITY", go:"home", ar:"جرافيتي يبني المشروع كامل: خطة، ملفات، ومعاينة شغالة قدامك.",
       en:"Gravity builds the whole project: a plan, the files, and a running preview." },
-    { tag:"NOVA", ar:"ارفع صورة واسأل عنها، أو حوّل المحادثة لملف وورد أو إكسل.",
+    { tag:"NOVA", go:"nova", ar:"ارفع صورة واسأل عنها، أو حوّل المحادثة لملف وورد أو إكسل.",
       en:"Upload an image and ask about it, or turn a chat into a Word or Excel file." },
-    { tag:"GRAVITY", ar:"عدّل أي حاجة بعد البناء بجملة واحدة، والتغيير بيوصل للمعاينة على طول.",
+    { tag:"GRAVITY", go:"prompt", ar:"عدّل أي حاجة بعد البناء بجملة واحدة، والتغيير بيوصل للمعاينة على طول.",
       en:"Change anything after the build in one line, and the preview updates right away." },
-    { tag:"NOVA", ar:"محادثاتك محفوظة على جهازك، وتقدر تاخد نسخة احتياطية في أي وقت.",
+    { tag:"NOVA", go:"nova", ar:"محادثاتك محفوظة على جهازك، وتقدر تاخد نسخة احتياطية في أي وقت.",
       en:"Your chats stay on your device, and you can take a backup at any time." },
-    { tag:"GRAVITY", ar:"قوالب جاهزة تبدأ منها، ومشروعك بيتنزّل ملفات تشتغل عندك.",
+    { tag:"GRAVITY", go:"tpl", ar:"قوالب جاهزة تبدأ منها، ومشروعك بيتنزّل ملفات تشتغل عندك.",
       en:"Ready templates to start from, and your project downloads as files that run on your machine." }
   ];
   var st = { items: [], ci: 0, nextAt: 0 };
@@ -1959,9 +1972,17 @@ else init();
       if (!it.read) { var ud = document.createElement("span"); ud.className = "nun"; top.appendChild(ud); }
       top.appendChild(tm);
       var tx = document.createElement("div"); tx.className = "ntxt"; tx.textContent = AR() ? m.ar : m.en;
+      var goIc = document.createElement("span"); goIc.className = "ngo"; goIc.textContent = m.go === "nova" ? "↗" : "›";
+      top.appendChild(goIc);
       row.appendChild(top); row.appendChild(tx);
       row.addEventListener("click", function(idx){
-        return function(){ st.items[idx].read = true; save(); paint(); badge(); };
+        return function(){
+          var mm = POOL[st.items[idx].i % POOL.length];
+          st.items[idx].read = true; save(); paint(); badge();
+          if(!mm) return;
+          if(mm.go === "nova"){ try{ window.open("./", "_blank", "noopener"); }catch(_){} return; }
+          try{ document.dispatchEvent(new CustomEvent("nova:notif-go", { detail:{ go:mm.go } })); }catch(_){}
+        };
       }(k));
       list.appendChild(row);
     }
