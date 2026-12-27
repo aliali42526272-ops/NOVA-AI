@@ -813,8 +813,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   </div>
   <div class="drawer-scroll">
     <button class="nav-row" data-nav="tasks">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      <span>المهام التلقائية</span>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 3 5.5 13.5H11l-1 7.5 8-11h-5.5L13 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <span>مهام جاهزة</span>
     </button>
     <button class="nav-row" data-nav="library">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M4 10h16" stroke="currentColor" stroke-width="1.7"/></svg>
@@ -1110,7 +1110,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     ["اشرحلي فكرة","Explain an idea"],
     ["اكتبلي إيميل","Write an email"],
     ["شوف الكود","Review code"],
-    ["المهام التلقائية","Scheduled tasks"],
+    ["مهام جاهزة","Saved tasks"],
     ["المكتبة","Library"],
     ["المشاريع","Projects"],
     ["رصيدك الحالي","Your balance"],
@@ -1965,9 +1965,9 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     panelKind = kind;
     closeDrawer();
     panel.classList.add("on"); panel.setAttribute("aria-hidden","false");
-    if(kind === "library"){ panelTitle.textContent = "المكتبة"; renderLibrary(); }
-    if(kind === "projects"){ panelTitle.textContent = "المشاريع"; renderProjects(); }
-    if(kind === "tasks"){ panelTitle.textContent = "المهام التلقائية"; renderTasks(); }
+    if(kind === "library"){ renderLibrary(); }
+    if(kind === "projects"){ renderProjects(); }
+    if(kind === "tasks"){ panelTitle.textContent = t2("مهام جاهزة", "Saved tasks"); renderTasks(); }
   }
   function closePanel(){ panel.classList.remove("on"); panel.setAttribute("aria-hidden","true"); }
   $("panelClose").addEventListener("click", closePanel);
@@ -2152,58 +2152,128 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     return d;
   }
 
+  function t2(ar, en){ return LANG === "en" ? en : ar; }
+
   function renderLibrary(){
     panelBody.innerHTML = "";
+    panelTitle.textContent = t2("المكتبة", "Library");
     if(!store.threads.length){
-      panelBody.innerHTML = '<div class="p-empty">مفيش محادثات محفوظة لسه.<br>أي محادثة بتتحفظ هنا تلقائياً بعد أول رد.</div>';
+      panelBody.innerHTML = '<div class="p-empty">' + t2("مفيش محادثات محفوظة لسه.<br>أي محادثة بتتحفظ هنا تلقائياً بعد أول رد.", "No saved chats yet.<br>Every chat is saved here after the first reply.") + '</div>';
       return;
     }
-    store.threads.forEach(function(t){
-      var lastRaw = t.msgs.length ? (t.msgs[t.msgs.length-1].text || "صورة") : "";
-      var last = snippet(lastRaw);
-      panelBody.appendChild(rowEl(t.title, fmtDate(t.at) + " · " + last.slice(0,60),
-        function(){ openThread(t.id); },
-        function(){
-          store.threads = store.threads.filter(function(x){ return x.id !== t.id; });
-          saveStore(); renderLibrary(); renderHistory();
-        }));
-    });
+    var q = "";
+    var search = document.createElement("input");
+    search.className = "p-field";
+    search.setAttribute("type", "search");
+    search.placeholder = t2("ابحث في محادثاتك", "Search your chats");
+    search.addEventListener("input", function(){ q = search.value.trim().toLowerCase(); paint(); });
+    panelBody.appendChild(search);
+    var wrap = document.createElement("div");
+    panelBody.appendChild(wrap);
+    function paint(){
+      wrap.innerHTML = "";
+      var rows = store.threads.filter(function(t){
+        if(!q) return true;
+        var txt = (t.title || "");
+        for(var i=0;i<t.msgs.length;i++) txt += " " + (t.msgs[i].text || "");
+        return txt.toLowerCase().indexOf(q) >= 0;
+      });
+      if(!rows.length){
+        var e0 = document.createElement("div"); e0.className = "p-empty";
+        e0.textContent = t2("مفيش نتايج للبحث ده", "No chats match that search");
+        wrap.appendChild(e0);
+        return;
+      }
+      rows.forEach(function(t){
+        var lastRaw = t.msgs.length ? (t.msgs[t.msgs.length-1].text || t2("صورة", "image")) : "";
+        var last = snippet(lastRaw);
+        var d = rowEl(t.title, fmtDate(t.at) + " · " + last.slice(0,60),
+          function(){ openThread(t.id); },
+          function(){
+            store.threads = store.threads.filter(function(x){ return x.id !== t.id; });
+            saveStore(); renderLibrary(); renderHistory();
+          });
+        d.querySelector(".p-cta").textContent = t2("افتح", "Open");
+        wrap.appendChild(d);
+      });
+    }
+    paint();
   }
 
   function renderProjects(){
     panelBody.innerHTML = "";
+    panelTitle.textContent = t2("المشاريع", "Projects");
     var field = document.createElement("input");
-    field.className = "p-field"; field.placeholder = "اسم مشروع جديد"; field.id = "projName";
+    field.className = "p-field";
+    field.placeholder = t2("اسم مشروع جديد", "New project name");
+    field.id = "projName";
     var add = document.createElement("button");
-    add.className = "p-add"; add.textContent = "أنشئ مشروع";
+    add.className = "p-add";
+    add.textContent = t2("أنشئ مشروع", "Create project");
     add.addEventListener("click", function(){
       var v = field.value.trim();
-      if(!v){ toast("اكتب اسم المشروع"); return; }
+      if(!v){ toast(t2("اكتب اسم المشروع", "Type a project name")); return; }
       store.projects.push({ id: "p"+Date.now(), name: v, at: Date.now() });
       saveStore(); renderProjects();
     });
     panelBody.appendChild(field); panelBody.appendChild(add);
     if(!store.projects.length){
       var e = document.createElement("div"); e.className = "p-empty";
-      e.textContent = "مفيش مشاريع. المشروع بيجمع محادثاتك تحت اسم واحد.";
+      e.textContent = t2("مفيش مشاريع. المشروع بيجمع محادثاتك تحت اسم واحد.", "No projects yet. A project groups your chats under one name.");
       panelBody.appendChild(e);
       return;
     }
     store.projects.forEach(function(p){
       var n = store.threads.filter(function(t){ return t.project === p.id; }).length;
-      var d = rowEl(p.name, n + " محادثة", function(){
-        var t = cur.id ? null : null;
-        if(!cur.id){ toast("افتح محادثة الأول عشان تضيفها"); return; }
-        var th = null;
-        for(var i=0;i<store.threads.length;i++) if(store.threads[i].id === cur.id) th = store.threads[i];
-        if(!th){ toast("ابعت رسالة الأول"); return; }
-        th.project = p.id; cur.project = p.id; saveStore(); renderProjects(); toast("اتضافت للمشروع");
+      var d = rowEl(p.name, n + t2(" محادثة", n === 1 ? " chat" : " chats"), function(){
+        renderProject(p.id);
       }, function(){
         store.projects = store.projects.filter(function(x){ return x.id !== p.id; });
         store.threads.forEach(function(t){ if(t.project === p.id) t.project = null; });
         saveStore(); renderProjects();
       });
-      d.querySelector(".p-cta").textContent = "أضف الحالية";
+      d.querySelector(".p-cta").textContent = t2("افتح", "Open");
+      panelBody.appendChild(d);
+    });
+  }
+
+  function renderProject(pid){
+    var p = null;
+    for(var i=0;i<store.projects.length;i++) if(store.projects[i].id === pid) p = store.projects[i];
+    if(!p){ renderProjects(); return; }
+    panelBody.innerHTML = "";
+    panelTitle.textContent = p.name;
+    var back = document.createElement("button");
+    back.className = "p-add"; back.style.marginBottom = "8px";
+    back.textContent = t2("→ كل المشاريع", "← All projects");
+    back.addEventListener("click", function(){ renderProjects(); });
+    panelBody.appendChild(back);
+    var addCur = document.createElement("button");
+    addCur.className = "p-add"; addCur.style.marginBottom = "8px";
+    addCur.textContent = t2("أضف المحادثة الحالية", "Add the current chat");
+    addCur.addEventListener("click", function(){
+      if(!cur.id){ toast(t2("افتح محادثة الأول عشان تضيفها", "Open a chat first")); return; }
+      var th = null;
+      for(var j=0;j<store.threads.length;j++) if(store.threads[j].id === cur.id) th = store.threads[j];
+      if(!th){ toast(t2("ابعت رسالة الأول", "Send a message first")); return; }
+      th.project = pid; cur.project = pid; saveStore(); renderProject(pid);
+      toast(t2("اتضافت للمشروع", "Added to the project"));
+    });
+    panelBody.appendChild(addCur);
+    var list = store.threads.filter(function(t){ return t.project === pid; });
+    if(!list.length){
+      var e2 = document.createElement("div"); e2.className = "p-empty";
+      e2.textContent = t2("المشروع ده لسه فاضي. افتح محادثة واضغط أضف المحادثة الحالية.", "This project is empty. Open a chat and add it here.");
+      panelBody.appendChild(e2);
+      return;
+    }
+    list.forEach(function(t){
+      var lastRaw = t.msgs.length ? (t.msgs[t.msgs.length-1].text || "") : "";
+      var last = snippet(lastRaw);
+      var d = rowEl(t.title, fmtDate(t.at) + " · " + last.slice(0,60), function(){ openThread(t.id); }, function(){
+        t.project = null; saveStore(); renderProject(pid);
+      });
+      d.querySelector(".p-cta").textContent = t2("افتح", "Open");
       panelBody.appendChild(d);
     });
   }
