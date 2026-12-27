@@ -1025,6 +1025,25 @@ function paintLabels(){
   $("honestTxt").innerHTML = isAr()
     ? "<b>بيبني واجهات أمامية</b> ويعرضها هنا مباشرة. مفيش سيرفر ولا تيرمنال ولا تشغيل كود على جهازك — المشروع بيتنزّل ويتشغّل عندك."
     : "<b>It builds front-end projects</b> and previews them here. There is no server, terminal or code execution on your machine — you download the project and run it yourself.";
+  var named = {
+    "#depth":   isAr() ? "مستوى التفكير" : "Reasoning level",
+    "#tokChip": isAr() ? "رصيد التوكنز" : "Token balance",
+    "#bellBtn": isAr() ? "الإشعارات" : "Notifications",
+    "#planBtn": isAr() ? "الخطة والمهام" : "Plan & tasks",
+    "#palBtn":  isAr() ? "لوحة الأوامر" : "Command palette",
+    "#langBtn": isAr() ? "تغيير اللغة" : "Switch language",
+    "#menuBtn": isAr() ? "القائمة" : "Projects menu",
+    "#railBtn": isAr() ? "اطوِ المحادثة" : "Collapse the conversation",
+    "#nClose":  isAr() ? "إغلاق" : "Close",
+    "#honestX": isAr() ? "إغلاق" : "Close",
+    "#copyBtn": isAr() ? "نسخ الملف المفتوح" : "Copy the open file",
+    "#nClear":  isAr() ? "مسح الكل" : "Clear all"
+  };
+  for(var nk in named){ var nel = $(nk); if(!nel) continue;
+    nel.setAttribute("aria-label", named[nk]);
+    if(nel.hasAttribute("title")) nel.title = named[nk];
+  }
+  var nclr = $("nClear"); if(nclr) nclr.textContent = isAr() ? "مسح" : "Clear";
   $("verLbl").textContent = P().versions.length ? (isAr() ? "نسخة " + arNum(P().versions.length) : "v" + P().versions.length) : "";
   paintCost();
 }
@@ -1944,7 +1963,7 @@ else init();
   var pp = document.querySelector("#pPlan .ph");
   if (pp) {
     var x = document.createElement("button");
-    x.className = "pbtn"; x.textContent = "×"; x.title = "إغلاق"; x.setAttribute("aria-label","إغلاق");
+    x.className = "pbtn"; x.textContent = "×"; x.title = isAr() ? "إغلاق" : "Close"; x.setAttribute("aria-label", x.title);
     x.addEventListener("click", function(){ body.classList.remove("planopen"); });
     pp.appendChild(x);
   }
