@@ -428,16 +428,27 @@ body:not(.railoff) .cmdbar{display:none}
 body.railoff #pPrev .space{padding-bottom:44px}
 .brand{padding-inline-start:5px}
 
-/* ---- quiet promo strip: inside the canvas, never over the composer ---- */
-.promo{position:absolute;inset-inline:0;top:0;z-index:6;display:none;align-items:center;gap:10px;
-  padding:9px 12px;background:rgba(10,10,10,.96);border-bottom:1px solid var(--line2);font-size:12px;color:#C9C9C9;
-  backdrop-filter:blur(8px)}
-.promo.on{display:flex}
-.promo .pr-tag{font-size:9px;letter-spacing:.18em;color:#6E6E6E;border:1px solid #262626;padding:1px 6px;flex:0 0 auto}
-.promo .pr-txt{flex:1;min-width:0;line-height:1.6}
-.promo .pr-x{flex:0 0 auto;color:#6E6E6E;font-size:15px;line-height:1;padding:0 2px}
-.promo .pr-x:hover{color:#fff}
-@media (max-width:900px){.promo{font-size:11.5px;padding:8px 10px}}
+/* ---- notifications: a quiet list behind the bell, never over the work ---- */
+.nb{position:relative}
+.nbdot{position:absolute;inset-block-start:-6px;inset-inline-end:-6px;min-width:15px;height:15px;padding:0 4px;
+  border-radius:999px;background:#fff;color:#000;font-size:9.5px;font-weight:700;line-height:15px;text-align:center;
+  font-variant-numeric:tabular-nums}
+#pNotif{position:fixed;inset-block:56px 0;inset-inline-end:0;width:min(400px,94vw);z-index:26;display:none;background:#000;
+  border-inline-start:1px solid var(--line);box-shadow:0 0 80px rgba(0,0,0,.85)}
+body.notifopen #pNotif{display:flex}
+body.notifopen #bellBtn{background:#fff;color:#000;border-color:#fff}
+body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
+.nlist{flex:1;min-height:0;overflow:auto}
+.nitem{display:block;width:100%;text-align:start;padding:12px 14px;border-bottom:1px solid var(--line)}
+.nitem:hover{background:#0A0A0A}
+.nitem .ntop{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.nitem .ntag{font-size:9px;letter-spacing:.18em;color:#6E6E6E;border:1px solid #262626;padding:1px 6px;flex:0 0 auto}
+.nitem .ntime{font-size:10px;color:var(--dim);margin-inline-start:auto;direction:ltr}
+.nitem .nun{width:5px;height:5px;border-radius:50%;background:#fff;flex:0 0 auto}
+.nitem .ntxt{font-size:12.5px;color:#9A9A9A;line-height:1.65}
+.nitem.unread .ntxt{color:#fff}
+.nempty{padding:20px 14px;color:var(--dim);font-size:12px;line-height:1.7}
+@media (max-width:900px){#pNotif{inset-block:52px 52px;width:100%;border-inline-start:0}}
 </style>
 </head>
 <body data-view="chat">
@@ -455,6 +466,7 @@ body.railoff #pPrev .space{padding-bottom:44px}
       <option value="deep">عميق · 10</option>
     </select>
     <span class="hbtn ghost tok" id="tokChip" title="رصيد التوكنز">٠</span>
+    <button class="hbtn nb" id="bellBtn" title="الإشعارات" aria-label="الإشعارات"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 4 1.6 5.6 2 6H4c.4-.4 2-2 2-6Z"/><path d="M9.8 19a2.2 2.2 0 0 0 4.4 0"/></svg><span class="nbdot" id="bellDot" hidden>0</span></button>
     <button class="hbtn" id="planBtn" title="الخطة والمهام" aria-label="الخطة والمهام">▤</button>
     <button class="hbtn" id="palBtn" aria-label="لوحة الأوامر"><span>⌘</span><span class="lbl">أوامر</span></button>
     <button class="hbtn" id="langBtn" aria-label="تغيير اللغة">EN</button>
@@ -536,6 +548,15 @@ body.railoff #pPrev .space{padding-bottom:44px}
         <div class="secttl" id="revTtl" hidden>المراجعة الذاتية</div>
         <div class="review" id="revBox" hidden></div>
       </div>
+    </section>
+
+    <!-- notifications: the bell opens a list, nothing floats over the work -->
+    <section class="pane" id="pNotif">
+      <div class="ph"><span class="pt" id="nTtl">الإشعارات</span><div class="gsp"></div>
+        <button class="pbtn" id="nClear" title="مسح الكل">مسح</button>
+        <button class="pbtn" id="nClose" title="إغلاق" aria-label="إغلاق">×</button>
+      </div>
+      <div class="nlist" id="nList"></div>
     </section>
 
     <!-- space: preview + files -->
@@ -1787,60 +1808,124 @@ else init();
 
 <script>
 (function(){
-  if (sessionStorage.getItem("nova.promo.off") === "1") return;
-  var stage = document.getElementById("pPrev");
-  if (!stage) return;
+  var btn = document.getElementById("bellBtn"), dot = document.getElementById("bellDot");
+  var panel = document.getElementById("pNotif"), list = document.getElementById("nList");
+  var ttl = document.getElementById("nTtl"), clr = document.getElementById("nClear");
+  if (!btn || !panel || !list) return;
+  var body = document.body;
   var AR = function(){ return (document.documentElement.lang || "ar").slice(0,2) === "ar"; };
-  var MSG = [
-    { tag:"NOVA",  ar:"نوفا بيرد على أي سؤال ويكتب كود، من غير ما تفتح برنامج تاني.", en:"NOVA answers any question and writes code, without opening another app." },
-    { tag:"GRAVITY", ar:"جرافيتي يبني المشروع كامل: خطة، ملفات، ومعاينة شغالة قدامك.", en:"Gravity builds the whole project: a plan, the files, and a running preview." }
+  var KEY = "nova.notif.v1", ROT = 5 * 60 * 1000, CAP = 24;
+  var POOL = [
+    { tag:"NOVA", ar:"نوفا بيرد على أي سؤال ويكتب كود، من غير ما تفتح برنامج تاني.",
+      en:"NOVA answers any question and writes code, without opening another app." },
+    { tag:"GRAVITY", ar:"جرافيتي يبني المشروع كامل: خطة، ملفات، ومعاينة شغالة قدامك.",
+      en:"Gravity builds the whole project: a plan, the files, and a running preview." },
+    { tag:"NOVA", ar:"ارفع صورة واسأل عنها، أو حوّل المحادثة لملف وورد أو إكسل.",
+      en:"Upload an image and ask about it, or turn a chat into a Word or Excel file." },
+    { tag:"GRAVITY", ar:"عدّل أي حاجة بعد البناء بجملة واحدة، والتغيير بيوصل للمعاينة على طول.",
+      en:"Change anything after the build in one line, and the preview updates right away." },
+    { tag:"NOVA", ar:"محادثاتك محفوظة على جهازك، وتقدر تاخد نسخة احتياطية في أي وقت.",
+      en:"Your chats stay on your device, and you can take a backup at any time." },
+    { tag:"GRAVITY", ar:"قوالب جاهزة تبدأ منها، ومشروعك بيتنزّل ملفات تشتغل عندك.",
+      en:"Ready templates to start from, and your project downloads as files that run on your machine." }
   ];
-  var el = document.createElement("div");
-  el.className = "promo";
-  el.innerHTML = '<span class="pr-tag"></span><span class="pr-txt"></span><button class="pr-x" aria-label="\u0625\u063a\u0644\u0627\u0642">\u00d7</button>';
-  stage.appendChild(el);
-  var idx = 0, hideTimer = null, rot = null, boot = null;
-
-  function busy(){
-    var b = document.getElementById("runBtn");
-    if (b && b.disabled) return true;
-    var a = document.activeElement;
-    if (a && (a.id === "prompt" || a.tagName === "TEXTAREA" || a.tagName === "INPUT")) return true;
-    return false;
+  var st = { items: [], ci: 0, nextAt: 0 };
+  try {
+    var raw = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (raw && raw.items && raw.items.length) st = raw;
+  } catch (e) {}
+  if (!st.items.length) {
+    st.items = [{ i: 0, ts: Date.now(), read: false }];
+    st.ci = 1 % POOL.length;
+    st.nextAt = Date.now() + ROT;
   }
-  function ready(){
-    if (document.visibilityState !== "visible") return false;
-    if (busy()) return false;
-    if (!document.querySelectorAll("#msgs .row").length) return false;
-    return true;
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function unread(){ var n = 0; for (var i=0;i<st.items.length;i++) if (!st.items[i].read) n++; return n; }
+  function badge(){
+    var n = unread();
+    if (!n) { dot.hidden = true; return; }
+    dot.hidden = false; dot.textContent = n > 9 ? "9+" : String(n);
   }
-  function show(i){
-    if (!ready()) return;
-    idx = i % MSG.length;
-    var m = MSG[idx];
-    el.querySelector(".pr-tag").textContent = m.tag;
-    el.querySelector(".pr-txt").textContent = AR() ? m.ar : m.en;
-    el.classList.add("on");
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(function(){ el.classList.remove("on"); }, 14000);
+  function clock(ts){
+    var d = new Date(ts);
+    return ("0"+d.getHours()).slice(-2) + ":" + ("0"+d.getMinutes()).slice(-2);
   }
-  el.querySelector(".pr-x").addEventListener("click", function(){
-    el.classList.remove("on");
-    sessionStorage.setItem("nova.promo.off", "1");
-    if (rot) clearInterval(rot);
-    if (boot) clearInterval(boot);
+  function paint(){
+    ttl.textContent = AR() ? "الإشعارات" : "Notifications";
+    clr.textContent = AR() ? "مسح" : "Clear";
+    list.textContent = "";
+    if (!st.items.length) {
+      var e = document.createElement("div");
+      e.className = "nempty";
+      e.textContent = AR() ? "مفيش إشعارات. أول ما ييجي حاجة هتلاقيها هنا." : "Nothing yet. New notes land here.";
+      list.appendChild(e);
+      return;
+    }
+    for (var k=0;k<st.items.length;k++){
+      var it = st.items[k], m = POOL[it.i % POOL.length];
+      if (!m) continue;
+      var row = document.createElement("button");
+      row.className = "nitem" + (it.read ? "" : " unread");
+      row.type = "button";
+      var top = document.createElement("div"); top.className = "ntop";
+      var tg = document.createElement("span"); tg.className = "ntag"; tg.textContent = m.tag;
+      var tm = document.createElement("span"); tm.className = "ntime"; tm.textContent = clock(it.ts);
+      top.appendChild(tg);
+      if (!it.read) { var ud = document.createElement("span"); ud.className = "nun"; top.appendChild(ud); }
+      top.appendChild(tm);
+      var tx = document.createElement("div"); tx.className = "ntxt"; tx.textContent = AR() ? m.ar : m.en;
+      row.appendChild(top); row.appendChild(tx);
+      row.addEventListener("click", function(idx){
+        return function(){ st.items[idx].read = true; save(); paint(); badge(); };
+      }(k));
+      list.appendChild(row);
+    }
+  }
+  function markAll(){
+    var changed = false;
+    for (var i=0;i<st.items.length;i++) if (!st.items[i].read) { st.items[i].read = true; changed = true; }
+    if (changed) { save(); badge(); }
+  }
+  function open(){
+    body.classList.add("notifopen");
+    paint();
+    setTimeout(markAll, 900);
+  }
+  function close(){ body.classList.remove("notifopen"); }
+  btn.addEventListener("click", function(e){
+    e.stopPropagation();
+    if (body.classList.contains("notifopen")) close(); else open();
   });
-  rot = setInterval(function(){ show(idx + 1); }, 5 * 60 * 1000);
-  // the strip follows a language switch without waiting for the next rotation
+  document.getElementById("nClose").addEventListener("click", close);
+  clr.addEventListener("click", function(){
+    st.items = []; st.nextAt = Date.now() + ROT; save(); paint(); badge();
+  });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") close(); });
+  document.addEventListener("click", function(e){
+    if (!body.classList.contains("notifopen")) return;
+    if (panel.contains(e.target) || btn.contains(e.target)) return;
+    close();
+  }, true);
+  // one new note every five minutes, and it stays in the list
   setInterval(function(){
-    if (!el.classList.contains("on")) return;
-    var m = MSG[idx];
-    el.querySelector(".pr-tag").textContent = m.tag;
-    el.querySelector(".pr-txt").textContent = AR() ? m.ar : m.en;
-  }, 1000);
-  boot = setInterval(function(){
-    if (ready()) { clearInterval(boot); boot = null; show(0); }
-  }, 10000);
+    if (Date.now() < st.nextAt) return;
+    if (document.visibilityState !== "visible") return;
+    var rb = document.getElementById("runBtn");
+    if (rb && rb.disabled) { st.nextAt = Date.now() + 30000; save(); return; }
+    st.items.unshift({ i: st.ci % POOL.length, ts: Date.now(), read: false });
+    st.ci = (st.ci + 1) % POOL.length;
+    if (st.items.length > CAP) st.items.length = CAP;
+    st.nextAt = Date.now() + ROT;
+    save(); badge();
+    if (body.classList.contains("notifopen")) paint();
+  }, 5000);
+  var wasAr = AR();
+  setInterval(function(){
+    if (AR() === wasAr) return;
+    wasAr = AR();
+    if (body.classList.contains("notifopen")) paint();
+  }, 1200);
+  badge();
 })();
 </script>
 </body>
