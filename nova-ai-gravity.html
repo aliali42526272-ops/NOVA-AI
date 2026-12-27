@@ -915,6 +915,8 @@ var PRICE = { "cheaperinference/beam-contributor": 15, "cheaperinference/glyph-c
 var PRICE_DEFAULT = 10;
 function priceOf(id){ return (id && PRICE[id] != null) ? PRICE[id] : PRICE_DEFAULT; }
 function costOf(){ return priceOf(chosenModel()); }
+/* the sheet lives in its own script block, so it reads the same table through this handle */
+window.NOVA_PRICE = PRICE; window.NOVA_PRICE_DEFAULT = PRICE_DEFAULT;
 
 function fileContext(p){
   var ks = Object.keys(p.files);
@@ -2328,7 +2330,7 @@ else init();
       var o = s.options[x];
       if(!o.value || o.value === '__connect') continue;
       var i = info(o.value, o), on = (x === s.selectedIndex);
-      var pr = (typeof PRICE !== 'undefined') ? (PRICE[o.value] != null ? PRICE[o.value] : PRICE_DEFAULT) : 10;
+      var PR = window.NOVA_PRICE || {}, pr = (PR[o.value] != null ? PR[o.value] : (window.NOVA_PRICE_DEFAULT || 10));
       h += '<button class="mrow" type="button" role="option" aria-selected="'+(on?'true':'false')+'" data-v="'+esc(o.value)+'" title="'+pr+' '+(isRtl()?'توكن':'tokens')+'">'
          + '<span class="mmark">'+svgFor(i.k)+'</span>'
          + '<span class="mtxt"><span class="mnm2">'+esc(i.n)+(i.def?'<span class="mdfl">'+(isRtl()?'\u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636\u064a':'DEFAULT')+'</span>':'')+'<span class="mpr">'+pr+'</span></span>'
