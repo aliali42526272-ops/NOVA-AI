@@ -1116,13 +1116,25 @@ function dl(blob, name){
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
+function xhtml(h){
+  return String(h)
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<(meta|link|base)[^>]*>/gi, "")
+    .replace(/<(br|hr|img|input|source|area|col|embed|param|track|wbr)([^>]*?)\/?>/gi, "<$1$2/>")
+    .replace(/&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/gi, "&amp;");
+}
 function shot(){
   var fr = $("pvFrame"), d = pvDoc();
   if(!d || !d.documentElement){ toast(isAr() ? "افتح المعاينة الأول" : "Open the preview first"); return; }
   var w = fr.clientWidth || 800, h = fr.clientHeight || 600;
-  var html = d.documentElement.outerHTML;
+  var styles = "";
+  try{
+    Array.prototype.forEach.call(d.querySelectorAll("style"), function(st){ styles += st.textContent; });
+  }catch(_){}
+  var body = xhtml(d.body ? d.body.innerHTML : d.documentElement.innerHTML);
   var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' +
-            '<foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:' + w + 'px">' + html + "</div></foreignObject></svg>";
+            '<foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:' + w + 'px;height:' + h + 'px;overflow:hidden;background:#fff">' +
+            "<style>" + styles + "</style>" + body + "</div></foreignObject></svg>";
   var img = new Image();
   img.onload = function(){
     var c = document.createElement("canvas"); c.width = w; c.height = h;
