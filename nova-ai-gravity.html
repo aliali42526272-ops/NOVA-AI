@@ -726,10 +726,10 @@ function loadModels(){
       var pick = chosenModel();
       if(pick){ for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value === pick){ sel.selectedIndex = i; break; } } }
       if(!chosenModel() && sel.options.length){
-        // prefer a model that writes files in one pass; the auto/* ones are
-        // reasoning models that can spend the whole budget before answering
+        // prefer the model that writes files inside the function's 60s budget;
+        // the auto/* ones reason first and return empty, glyph-cluster is too slow
         var pref = -1;
-        for(var pi=0; pi<sel.options.length; pi++){ if(/glyph-cluster/.test(sel.options[pi].value)){ pref = pi; break; } }
+        for(var pi=0; pi<sel.options.length; pi++){ if(/beam-contributor/.test(sel.options[pi].value)){ pref = pi; break; } }
         if(pref >= 0) sel.selectedIndex = pref;
         try{ localStorage.setItem(MODEL_STORE, sel.value); }catch(_){}
       }
