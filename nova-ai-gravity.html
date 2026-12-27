@@ -123,6 +123,8 @@ input,textarea,select{font:inherit;color:inherit}
 /* ---------- gravity field: the background, under everything ---------- */
 .ntop .ngo{margin-inline-start:auto;color:#6B6B6B;font-size:11px;padding-inline-start:8px}
 .nitem:hover .ngo{color:#fff}
+.psearch{display:flex;padding:2px 4px 8px}
+.psearch .rnin{width:100%}
 .prow{display:flex;align-items:center;gap:4px}
 .prow .pitem{flex:1;min-width:0}
 .pbtn.act{width:22px;height:22px;flex:none;opacity:.45}
@@ -613,6 +615,7 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
         <button class="pbtn" id="themeBtn" title="لون المشروع">◐</button>
         <button class="pbtn" id="shotBtn" title="صورة للمعاينة">⤓</button>
         <button class="pbtn" id="toolsBtn" title="أدوات المشروع">⋯</button>
+        <button class="pbtn" id="copyBtn" title="نسخ الملف المفتوح" aria-label="نسخ الملف المفتوح">⧉</button>
         <button class="pbtn" id="dlBtn" title="تحميل المشروع">↓</button>
       </div>
       <div class="pvwrap" id="pvWrap">
@@ -1189,30 +1192,56 @@ function openSheet(mode){
   list.innerHTML = ""; foot.innerHTML = "";
   if(mode === "projects"){
     title.textContent = t("projects");
-    store.projects.forEach(function(p){
-      var row = document.createElement("div");
-      row.className = "prow";
-      var d = document.createElement("button");
-      d.className = "pitem" + (p.id === store.active ? " on" : "");
-      d.innerHTML = '<span class="dot ' + (p.status === "working" ? "run" : p.built ? "done" : "") + '"></span><span class="nm">' + esc(p.name) + '</span><span class="st">' + esc(projStatus(p)) + "</span>";
-      d.addEventListener("click", function(){ store.active = p.id; curFile = ""; saveStore(); closeSheet(); renderAll(); });
-      var rn = document.createElement("button");
-      rn.className = "pbtn act"; rn.type = "button"; rn.textContent = "✎";
-      rn.title = isAr() ? "إعادة تسمية" : "Rename";
-      rn.setAttribute("aria-label", rn.title);
-      rn.addEventListener("click", function(e){ e.stopPropagation(); startRename(d, p); });
-      var dl2 = document.createElement("button");
-      dl2.className = "pbtn act"; dl2.type = "button"; dl2.textContent = "×";
-      dl2.title = isAr() ? "حذف المشروع" : "Delete project";
-      dl2.setAttribute("aria-label", dl2.title);
-      dl2.addEventListener("click", function(e){ e.stopPropagation(); askDelete(dl2, p); });
-      row.appendChild(d); row.appendChild(rn); row.appendChild(dl2);
-      list.appendChild(row);
-    });
-    var b = document.createElement("button");
-    b.className = "pitem"; b.innerHTML = '<span class="nm">＋ ' + esc(t("newItem")) + "</span>";
-    b.addEventListener("click", function(){ addProject(); });
-    list.appendChild(b);
+    var qCur = "";
+    var many = store.projects.length > 5;
+    function drawProjects(){
+      list.textContent = "";
+      if(many){
+        var sw = document.createElement("div"); sw.className = "psearch";
+        var si = document.createElement("input");
+        si.type = "text"; si.className = "rnin"; si.value = qCur;
+        si.placeholder = isAr() ? "ابحث في المشاريع" : "Search projects";
+        si.setAttribute("aria-label", si.placeholder);
+        si.addEventListener("input", function(){ qCur = si.value; drawProjects(); var f = list.querySelector(".rnin"); if(f){ f.focus(); f.setSelectionRange(f.value.length, f.value.length); } });
+        sw.appendChild(si); list.appendChild(sw);
+      }
+      var ql = qCur.trim().toLowerCase();
+      var shown = 0;
+      store.projects.forEach(function(p){
+        if(ql && String(p.name).toLowerCase().indexOf(ql) < 0) return;
+        shown++;
+        var row = document.createElement("div");
+        row.className = "prow";
+        var d = document.createElement("button");
+        d.className = "pitem" + (p.id === store.active ? " on" : "");
+        d.innerHTML = '<span class="dot ' + (p.status === "working" ? "run" : p.built ? "done" : "") + '"></span><span class="nm">' + esc(p.name) + '</span><span class="st">' + esc(projStatus(p)) + "</span>";
+        d.addEventListener("click", function(){ store.active = p.id; curFile = ""; saveStore(); closeSheet(); renderAll(); });
+        var rn = document.createElement("button");
+        rn.className = "pbtn act"; rn.type = "button"; rn.textContent = "✎";
+        rn.title = isAr() ? "إعادة تسمية" : "Rename";
+        rn.setAttribute("aria-label", rn.title);
+        rn.addEventListener("click", function(e){ e.stopPropagation(); startRename(d, p); });
+        var dl2 = document.createElement("button");
+        dl2.className = "pbtn act"; dl2.type = "button"; dl2.textContent = "×";
+        dl2.title = isAr() ? "حذف المشروع" : "Delete project";
+        dl2.setAttribute("aria-label", dl2.title);
+        dl2.addEventListener("click", function(e){ e.stopPropagation(); askDelete(dl2, p); });
+        row.appendChild(d); row.appendChild(rn); row.appendChild(dl2);
+        list.appendChild(row);
+      });
+      if(ql && !shown){
+        var ne = document.createElement("div"); ne.className = "nempty";
+        ne.textContent = isAr() ? "مفيش مشروع بالاسم ده." : "No project with that name.";
+        list.appendChild(ne);
+      }
+      if(!ql){
+        var b = document.createElement("button");
+        b.className = "pitem"; b.innerHTML = '<span class="nm">＋ ' + esc(t("newItem")) + "</span>";
+        b.addEventListener("click", function(){ addProject(); });
+        list.appendChild(b);
+      }
+    }
+    drawProjects();
   }
   if(mode === "menu"){
     title.textContent = "NOVA GRAVITY";
@@ -1778,6 +1807,7 @@ function init(){
   $("palChip").addEventListener("click", openPal);
   $("langBtn").addEventListener("click", toggleLang);
   $("dlBtn").addEventListener("click", download);
+  if($("copyBtn")) $("copyBtn").addEventListener("click", copyFile);
   $("sheetX").addEventListener("click", closeSheet);
   $("sheet").addEventListener("click", function(e){ if(e.target === $("sheet")) closeSheet(); });
   $("pal").addEventListener("click", function(e){ if(e.target === $("pal")) closePal(); });
