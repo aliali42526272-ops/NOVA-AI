@@ -1680,6 +1680,7 @@ function importFromHash(){
   try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){}
   toast(isAr() ? "المشروع المشترك اتفتح" : "Shared project opened");
 }
+window.addEventListener("hashchange", function(){ importFromHash(); });
 function fork(){
   var p = P(), c = JSON.parse(JSON.stringify(p));
   c.id = uid(); c.at = Date.now();
