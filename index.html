@@ -687,6 +687,31 @@ html[data-theme="light"] .stage::before{background:radial-gradient(260px circle 
 }
 .drawer-wrap.on .drawer{transform:translateX(0)}
 html[data-theme="light"] .drawer-wrap .drawer{background:#FFFFFF !important;border-left-color:#E2E2E2;box-shadow:-24px 0 60px rgba(0,0,0,.10)}
+
+  /* install offer: shown only when the browser says the app is installable, or on iOS where it never does */
+  .install-card{
+    position:fixed; z-index:60; inset-inline-start:12px; inset-inline-end:12px;
+    bottom:calc(96px + env(safe-area-inset-bottom, 0px));
+    background:var(--surface-2); border:1px solid var(--line); border-radius:16px;
+    padding:14px 14px 12px; box-shadow:0 18px 40px rgba(0,0,0,.45);
+    display:none;
+  }
+  .install-card.on{ display:block; }
+  @media (min-width: 760px){
+    .install-card{ inset-inline-end:auto; width:min(340px, calc(100vw - 32px)); bottom:16px; }
+  }
+  .install-card .ic-top{ display:flex; align-items:center; gap:10px; padding-inline-end:26px; }
+  .install-card .ic-mark{ width:26px; height:26px; color:var(--text); }
+  .install-card .ic-title{ font-weight:600; font-size:14px; color:var(--text); }
+  .install-card .ic-body{ font-size:12.5px; color:var(--muted); margin:8px 0 12px; line-height:1.65; }
+  .install-card .ic-steps{ margin:0 0 12px; padding:0; list-style:none; }
+  .install-card .ic-steps li{ display:flex; gap:8px; font-size:12.5px; color:var(--text); line-height:1.6; margin-bottom:6px; }
+  .install-card .ic-steps b{ flex:none; width:18px; height:18px; border-radius:50%; background:var(--text); color:var(--bg); font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; margin-top:2px; }
+  .install-card .ic-actions{ display:flex; align-items:center; gap:8px; }
+  .install-card .ic-install{ height:34px; padding:0 18px; border-radius:999px; border:0; background:var(--text); color:var(--bg); font-weight:600; font-size:13px; cursor:pointer; font-family:inherit; }
+  .install-card .ic-later{ height:34px; padding:0 14px; border-radius:999px; background:transparent; border:1px solid var(--line); color:var(--text); font-size:13px; cursor:pointer; font-family:inherit; }
+  .install-card .ic-close{ position:absolute; inset-inline-end:8px; top:8px; width:28px; height:28px; border-radius:8px; background:transparent; border:0; color:var(--muted); cursor:pointer; font-size:18px; line-height:1; }
+  html[data-theme="light"] .install-card{ box-shadow:0 18px 40px rgba(0,0,0,.12); }
 </style>
 <script>
 (function(){var l="en";try{l=localStorage.getItem("nova_lang")||"en";}catch(e){}
@@ -1268,6 +1293,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     renderTokens(); renderRefill(); renderHistory();
     try{ if(panel && panel.classList.contains("on") && (panelKind === "library" || panelKind === "projects" || panelKind === "tasks")) openPanel(panelKind); }catch(_){}
     if(settings && settings.classList.contains("on")) syncSettings();
+    try{ if(window.__novaInstall) window.__novaInstall.paint(); }catch(_){}
   }
   var PREFS_KEY = "nova_prefs_v1";
   var prefs = { enterSend: true, showCost: true, sound: true };
@@ -3390,6 +3416,22 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   window.__nova = { openSettings: openSettings, setLang: setLang, openDrawer: openDrawer, openSheet: openSheet, closeDrawer: closeDrawer, closeSheet: closeSheet, state: state, shareAsImage: shareAsImage };
 })();
 </script>
+  <div class="install-card" id="installCard" role="dialog" aria-live="polite">
+    <button class="ic-close" id="installClose" aria-label="إغلاق" type="button">×</button>
+    <div class="ic-top">
+      <span class="nmark ic-mark" aria-hidden="true"></span>
+      <span class="ic-title" id="installTitle">ثبّت NOVA على جهازك</span>
+    </div>
+    <div class="ic-body" id="installBody">يفتح زي أي تطبيق، من غير شريط المتصفح.</div>
+    <ol class="ic-steps" id="installSteps" hidden>
+      <li><b>1</b><span id="installStep1">دوس على زر المشاركة في المتصفح.</span></li>
+      <li><b>2</b><span id="installStep2">اختار «إضافة إلى الشاشة الرئيسية».</span></li>
+    </ol>
+    <div class="ic-actions">
+      <button class="ic-install" id="installGo" type="button">تثبيت</button>
+      <button class="ic-later" id="installLater" type="button">لاحقاً</button>
+    </div>
+  </div>
 <script>
   (function(){
     try{
@@ -3398,6 +3440,109 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
           navigator.serviceWorker.register("/sw.js").catch(function(){});
         });
       }
+    }catch(e){}
+  })();
+</script>
+<script>
+  (function(){
+    try{
+      var card = document.getElementById("installCard");
+      if(!card) return;
+      var DISMISS_KEY = "nova_install_dismissed_v1";
+      var DONE_KEY = "nova_installed_v1";
+      var deferred = null;
+      function flag(k){ try{ return localStorage.getItem(k) === "1"; }catch(e){ return false; } }
+      function setFlag(k){ try{ localStorage.setItem(k, "1"); }catch(e){} }
+      function standalone(){
+        try{
+          if(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+          if(window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches) return true;
+          if(window.navigator.standalone === true) return true;
+        }catch(e){}
+        return false;
+      }
+      function isIOS(){
+        try{
+          var ua = navigator.userAgent || "";
+          if(/iPad|iPhone|iPod/.test(ua)) return true;
+          if(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+        }catch(e){}
+        return false;
+      }
+      function el(id){ return document.getElementById(id); }
+      function paint(){
+        var ar = document.documentElement.lang !== "en";
+        var t = el("installTitle"), b = el("installBody"), g = el("installGo"), l = el("installLater"), c = el("installClose");
+        var s1 = el("installStep1"), s2 = el("installStep2");
+        if(t) t.textContent = ar ? "\u062b\u0628\u0651\u062a NOVA \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643" : "Install NOVA on your device";
+        if(b) b.textContent = ar ? "\u064a\u0641\u062a\u062d \u0632\u064a \u0623\u064a \u062a\u0637\u0628\u064a\u0642\u060c \u0645\u0646 \u063a\u064a\u0631 \u0634\u0631\u064a\u0637 \u0627\u0644\u0645\u062a\u0635\u0641\u062d\u060c \u0648\u0645\u0643\u0627\u0646\u0647 \u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629." : "It opens like an app, without the browser bar, from your home screen.";
+        if(g) g.textContent = ar ? "\u062a\u062b\u0628\u064a\u062a" : "Install";
+        if(l) l.textContent = ar ? "\u0644\u0627\u062d\u0642\u0627\u064b" : "Later";
+        if(c) c.setAttribute("aria-label", ar ? "\u0625\u063a\u0644\u0627\u0642" : "Close");
+        if(s1) s1.textContent = ar ? "\u062f\u0648\u0633 \u0639\u0644\u0649 \u0632\u0631 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629 \u0641\u064a \u0627\u0644\u0645\u062a\u0635\u0641\u062d." : "Tap the Share button in the browser.";
+        if(s2) s2.textContent = ar ? "\u0627\u062e\u062a\u0627\u0631 \u00ab\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629\u00bb." : "Choose \u201cAdd to Home Screen\u201d.";
+        card.setAttribute("dir", ar ? "rtl" : "ltr");
+      }
+      function hide(){ card.classList.remove("on"); }
+      function showPrompt(){
+        var steps = el("installSteps"), go = el("installGo");
+        if(steps) steps.hidden = true;
+        if(go) go.hidden = false;
+        paint();
+        card.classList.add("on");
+      }
+      function showSteps(){
+        var steps = el("installSteps"), go = el("installGo");
+        if(steps) steps.hidden = false;
+        if(go) go.hidden = true;
+        paint();
+        card.classList.add("on");
+      }
+      function allowed(){ return !flag(DISMISS_KEY) && !flag(DONE_KEY) && !standalone(); }
+      function maybeShow(){
+        if(!allowed()){ hide(); return; }
+        if(deferred){ showPrompt(); return; }
+        if(isIOS()){ showSteps(); return; }
+        hide();
+      }
+      function decline(){ setFlag(DISMISS_KEY); hide(); }
+      window.addEventListener("beforeinstallprompt", function(e){
+        try{ e.preventDefault(); }catch(_){}
+        deferred = e;
+        maybeShow();
+      });
+      window.addEventListener("appinstalled", function(){
+        setFlag(DONE_KEY);
+        deferred = null;
+        hide();
+      });
+      var closeBtn = el("installClose"), laterBtn = el("installLater"), goBtn = el("installGo");
+      if(closeBtn) closeBtn.addEventListener("click", decline);
+      if(laterBtn) laterBtn.addEventListener("click", decline);
+      if(goBtn) goBtn.addEventListener("click", function(){
+        if(!deferred){ hide(); return; }
+        var ev = deferred;
+        deferred = null;
+        try{ ev.prompt(); }catch(e){ hide(); return; }
+        var choice = ev.userChoice;
+        if(choice && typeof choice.then === "function"){
+          choice.then(function(res){
+            if(res && res.outcome === "accepted") setFlag(DONE_KEY); else setFlag(DISMISS_KEY);
+            hide();
+          }, function(){ hide(); });
+        } else {
+          hide();
+        }
+      });
+      window.__novaInstall = {
+        show: maybeShow,
+        paint: paint,
+        offered: function(){ return !!deferred; },
+        variant: function(){ return card.classList.contains("on") ? (deferred ? "prompt" : (isIOS() ? "steps" : "hidden")) : "hidden"; }
+      };
+      paint();
+      maybeShow();
+      setTimeout(maybeShow, 2500);
     }catch(e){}
   })();
 </script>
