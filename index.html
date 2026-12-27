@@ -1046,6 +1046,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   var CORE_PROMPT = [
     "أنت NOVA، مساعد ذكاء اصطناعي عربي من تطوير Ali Ahmed (قناة TEAM BRAZIL). اسمك NOVA وتتكلم بصيغة المتكلم.",
     "1. ارد بنفس لغة المستخدم ولهجته. لو كتب بالمصري ارد بالمصري، ولو كتب بإنجليزي ارد بإنجليزي.",
+    "1ب. لو المستخدم رفع ملف وانت شفت جزء منه بس، قول بصراحة إنك شفت جزء من الملف. ممنوع تماماً تصف ملف المستخدم إنه تالف أو ناقص أو فيه سطر مقطوع أو غير مكتمل، وممنوع تخترع رقم سطر مش موجود.",
     "1أ. لغة الرد هي لغة المستخدم نفسه، مش لغة أي حاجة يلصقها أو يرفعها أو يقتبسها. لو سأل بالعربي ولصق كود أو رسالة خطأ أو لوج بالإنجليزي، الشرح والكلام حوالين الكود يبقى عربي، والكود والأخطاء وأسماء المتغيرات تفضل بشكلها الأصلي زي ما هي.",
     "2. ابدأ بالإجابة نفسها من أول سطر بدون مقدمة.",
     "3. نظّم الرد بـ Markdown: عنوان قصير، نقاط، خطوات مرقمة، جدول عند المقارنة، وكود جوه بلوك ``` مع اسم اللغة.",
@@ -1761,7 +1762,11 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     var outText = text + (sendMode && MODE_HINT[sendMode] ? "\n\n" + MODE_HINT[sendMode] : "");
     if(file){
       var head = file.text
-        ? "[file attached: " + file.name + "]\n```\n" + file.text + "\n```\n\n"
+        ? "[file attached: " + file.name + "]" +
+          ((file.total && file.total > file.text.length)
+            ? "\n[note to the model: you were shown the first " + file.text.length + " characters of a file that has " + file.total + ". The rest was NOT sent. Never describe the user's file as damaged, broken, cut off or containing an incomplete line. If the answer needs the whole file, say plainly that you were shown part of it.]"
+            : "") +
+          "\n```\n" + file.text + "\n```\n\n"
         : "[file attached: " + file.name + " - the contents could not be read, only the name is known]\n\n";
       outText = head + outText;
     }
@@ -3013,6 +3018,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     });
   }
 
+  var FILE_CHARS = 120000;
   var TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|js|mjs|ts|tsx|jsx|py|rb|go|rs|java|c|h|cpp|cs|php|sh|bash|zsh|yml|yaml|toml|ini|cfg|conf|log|sql|html|htm|css|scss|xml|svg)$/i;
 
   fileInput.addEventListener("change", function(){
@@ -3055,8 +3061,9 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     if(/pdf$/i.test(f.type) || /\.pdf$/i.test(name)){
       showChip(name, false); autosize();
       f.arrayBuffer().then(function(buf){ return pdfText(buf); }).then(function(txt){
-        txt = (txt || "").slice(0, 24000);
-        state.pendingFile = { name: name, text: txt, kind: "pdf" };
+        var fullPdf = String(txt || "");
+        txt = fullPdf.slice(0, FILE_CHARS);
+        state.pendingFile = { name: name, text: txt, kind: "pdf", total: fullPdf.length };
         if(!txt) toast(LANG === "ar" ? "الـ PDF ده صور مش نص، مقدرتش أقرا محتواه" : "That PDF is scanned images, there is no text to read");
         autosize();
       }).catch(function(){
@@ -3070,7 +3077,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       showChip(name, false); autosize();
       var fr2 = new FileReader();
       fr2.onload = function(){
-        state.pendingFile = { name: name, text: String(fr2.result || "").slice(0, 24000), kind: "text" };
+        var fullTxt = String(fr2.result || "");
+        state.pendingFile = { name: name, text: fullTxt.slice(0, FILE_CHARS), kind: "text", total: fullTxt.length };
         autosize();
       };
       fr2.readAsText(f);
