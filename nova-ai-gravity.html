@@ -281,9 +281,9 @@ body[data-layout="2"] #pPlan{display:none}
         <span class="mini" id="verLbl" style="color:var(--dim)"></span>
       </div>
       <div class="pbody">
-        <div class="secttl">الخطة</div>
+        <div class="secttl" id="planTtl">الخطة</div>
         <div class="plan" id="planBox"><span class="empty">لسه مفيش خطة. اكتب المشروع وابدأ.</span></div>
-        <div class="secttl">المهام</div>
+        <div class="secttl" id="tasksTtl">المهام</div>
         <ul class="tasks" id="taskList"></ul>
         <div class="secttl" id="revTtl" hidden>المراجعة الذاتية</div>
         <div class="review" id="revBox" hidden></div>
@@ -675,6 +675,14 @@ function paintLabels(){
   var pl = document.querySelector("#palBtn .lbl"); if(pl) pl.textContent = t("cmds");
   var ml = document.querySelector("#menuBtn .lbl"); if(ml) ml.textContent = t("projects");
   var st = $("ghStartTtl"); if(st) st.textContent = isAr() ? "ابدأ من واحدة" : "Start from one";
+  var pt = $("planTtl"); if(pt) pt.textContent = t("planTtl");
+  var tt = $("tasksTtl"); if(tt) tt.textContent = t("tasks");
+  var rt2 = $("revTtl"); if(rt2) rt2.textContent = t("rev");
+  var q1 = $("explainBtn"); if(q1) q1.textContent = isAr() ? "اشرح الكود" : "Explain the code";
+  var q2 = $("fixBtn"); if(q2) q2.textContent = isAr() ? "صلّح المشكلة" : "Fix what is wrong";
+  var q3 = $("tplBtn"); if(q3) q3.textContent = isAr() ? "قوالب" : "Templates";
+  var q4 = $("impBtn"); if(q4) q4.textContent = isAr() ? "افتح ملف HTML" : "Open an HTML file";
+  var tb = $("toolsBtn"); if(tb) tb.title = isAr() ? "أدوات المشروع" : "Project tools";
   $("honestTxt").innerHTML = isAr()
     ? "<b>بيبني واجهات أمامية</b> ويعرضها هنا مباشرة. مفيش سيرفر ولا تيرمنال ولا تشغيل كود على جهازك — المشروع بيتنزّل ويتشغّل عندك."
     : "<b>It builds front-end projects</b> and previews them here. There is no server, terminal or code execution on your machine — you download the project and run it yourself.";
@@ -1080,6 +1088,7 @@ function buildFromHome(){
 /* ---- project tools: widths, theme, screenshot, fonts, colours, templates, import ---- */
 var WIDTHS = [[360,"360"],[768,"768"],[0,"full"]], wIdx = 0, projTheme = "dark";
 function applyWidth(){
+  if(!applyWidth.init){ applyWidth.init = 1; if(window.innerWidth > 900) wIdx = 2; }
   var fr = $("pvFrame"), w = WIDTHS[wIdx][0];
   if(w){ fr.style.maxWidth = w + "px"; fr.style.margin = "0 auto"; fr.style.boxShadow = "0 0 0 1px #1F1F1F"; fr.style.width = "100%"; }
   else { fr.style.maxWidth = "none"; fr.style.margin = "0"; fr.style.boxShadow = "none"; }
