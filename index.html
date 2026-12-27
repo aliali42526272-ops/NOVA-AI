@@ -425,6 +425,10 @@ body.noanim .drawer,body.noanim .sheet,body.noanim .scrim{transition:none!import
 .chat-btn{display:flex;align-items:center;gap:8px;background:#fff;color:#0a0a0a;border-radius:var(--r4);padding:10px 16px;font-size:14px;font-weight:600}
 .chat-btn svg{width:16px;height:16px}
 .avatar-mark{color:#e8e8e8}
+.icon-btn.listening{background:#fff;color:#0a0a0a}
+.icon-btn.unsupported{opacity:.45}
+.icon-btn.listening::after{content:"";position:absolute;inset:-3px;border-radius:var(--r4);border:1px solid rgba(255,255,255,.35);animation:nova-mic 1.2s ease-out infinite}
+@keyframes nova-mic{0%{opacity:.7;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}
 .msg.user .file-chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;font-size:11.5px;color:var(--muted);background:transparent;direction:ltr;unicode-bidi:isolate;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .avatar{width:40px;height:40px;border-radius:50%;background:#111;border:1px solid #333;display:grid;place-items:center;font-size:10px;font-weight:700;color:#e8e8e8;letter-spacing:.5px}
 
@@ -800,6 +804,12 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
           <span id="modeLabel">نوفا لايت</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M13 2 4.5 13.5H11l-1 8.5 9-12h-6.5L13 2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="micBtn" aria-label="إدخال بالصوت" title="إدخال بالصوت">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
         </button>
         <div class="spacer"></div>
@@ -1299,6 +1309,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     try{ if(panel && panel.classList.contains("on") && (panelKind === "library" || panelKind === "projects" || panelKind === "tasks")) openPanel(panelKind); }catch(_){}
     if(settings && settings.classList.contains("on")) syncSettings();
     try{ if(window.__novaInstall) window.__novaInstall.paint(); }catch(_){}
+    try{ if(typeof micLabel === "function") micLabel(); }catch(_){}
   }
   var PREFS_KEY = "nova_prefs_v1";
   var prefs = { enterSend: true, showCost: true, sound: true };
@@ -2883,6 +2894,67 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     attachRow.hidden = false;
   }
   $("plusBtn").addEventListener("click", function(){ fileInput.click(); });
+
+  /* ===== dictation: built on first tap so the first paint costs nothing ===== */
+  var micBtn = $("micBtn"), recog = null, micOn = false, micBase = "", micRetried = false;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  function micLabel(){
+    var ar = LANG === "ar";
+    var label = micOn ? (ar ? "إيقاف الإدخال بالصوت" : "Stop dictation") : (ar ? "إدخال بالصوت" : "Dictate");
+    micBtn.setAttribute("aria-label", label);
+    micBtn.setAttribute("title", label);
+  }
+  function micOff(){ micOn = false; micBtn.classList.remove("listening"); micLabel(); }
+  function micStop(){ try{ if(recog) recog.stop(); }catch(_){} micOff(); }
+  function micSay(ar, en){ toast(LANG === "ar" ? ar : en); }
+  function micStart(){
+    if(!SR){
+      micSay("المتصفح ده مش بيدعم الإدخال بالصوت. جرّب كروم على أندرويد أو سفاري على آيفون.",
+             "This browser does not support dictation. Try Chrome on Android or Safari on iPhone.");
+      return;
+    }
+    if(micOn){ micStop(); return; }
+    try{
+      if(!recog){
+        recog = new SR();
+        recog.interimResults = true;
+        recog.continuous = false;
+        recog.onstart = function(){ micOn = true; micBtn.classList.add("listening"); micLabel(); };
+        recog.onend = function(){ micOff(); };
+        recog.onerror = function(ev){
+          var code = (ev && ev.error) || "";
+          if(code === "language-not-supported" && !micRetried){
+            micRetried = true;
+            try{ recog.lang = ""; recog.start(); return; }catch(_){}
+          }
+          micOff();
+          if(code === "not-allowed" || code === "service-not-allowed"){ micSay("لازم تسمح للمتصفح بالميكروفون الأول.", "Allow the microphone in your browser first."); }
+          else if(code === "no-speech"){ micSay("مسمعتش حاجة، جرّب تاني.", "I did not hear anything, try again."); }
+          else { micSay("الإدخال بالصوت وقف. جرّب تاني.", "Dictation stopped. Try again."); }
+        };
+        recog.onresult = function(ev){
+          var txt = "";
+          for(var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+          if(!txt) return;
+          var el = $("input");
+          el.value = (micBase ? micBase.replace(/\s+$/, "") + " " : "") + txt;
+          autosize();
+          try{ el.focus(); }catch(_){}
+        };
+      }
+      micRetried = false;
+      recog.lang = LANG === "ar" ? "ar-EG" : "en-US";
+      micBase = $("input").value;
+      recog.start();
+      micOn = true; micBtn.classList.add("listening"); micLabel();
+    }catch(e){
+      micOff();
+      micSay("مش قادر أشغل الإدخال بالصوت دلوقتي.", "Could not start dictation right now.");
+    }
+  }
+  micBtn.addEventListener("click", micStart);
+  if(!SR) micBtn.classList.add("unsupported");
+  micLabel();
   $("attachX").addEventListener("click", function(e){ e.stopPropagation(); clearAttach(); });
 
   /* ---- PDF: read the text out of the content streams in the browser ---- */
