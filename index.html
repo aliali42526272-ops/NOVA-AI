@@ -1201,16 +1201,29 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     ["افتح","Open"]
   ];
   I18N.sort(function(a,b){ return b[0].length - a[0].length; });
+  var I18N_MAP = (function(){ var m = {}; for(var i=0;i<I18N.length;i++){ m[I18N[i][0]] = I18N[i][1]; } return m; })();
   function T(txt){
     if(LANG === "ar" || !txt) return txt;
-    var out = String(txt);
-    for(var i=0;i<I18N.length;i++){ if(out.indexOf(I18N[i][0]) >= 0) out = out.split(I18N[i][0]).join(I18N[i][1]); }
-    return out;
+    var raw = String(txt), key = raw.trim();
+    if(!key) return txt;
+    if(!Object.prototype.hasOwnProperty.call(I18N_MAP, key)) return txt;
+    return raw.replace(key, I18N_MAP[key]);
+  }
+  function inRawSubtree(node){
+    var el = node && node.parentNode;
+    while(el && el.nodeType === 1){
+      if(el.id === "messages") return true;
+      if(el.classList && el.classList.contains("no-i18n")) return true;
+      if(el === document.body) return false;
+      el = el.parentNode;
+    }
+    return false;
   }
   function applyLang(){
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
     while((n = walker.nextNode())){
       if(n.parentNode && n.parentNode.id === "suggText") continue;
+      if(inRawSubtree(n)) continue;
       if(n.__src === undefined) n.__src = n.nodeValue;
       var src = n.__src;
       if(!src || !src.trim()) continue;
@@ -1483,8 +1496,6 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   }
   function fmt(text){
     var out = esc(text);
-    /* upstream sometimes leaks a bare English "Done" inside an Arabic word; it is not content */
-    out = out.replace(/([\u0600-\u06FF])Done(?=[\u0600-\u06FF])/g, "$1");
     var blocks = [];
     out = out.replace(/```([a-zA-Z0-9+#-]*)\n([\s\S]*?)```/g, function(_,lang,code){
       var body = code.replace(/\n$/,"");
