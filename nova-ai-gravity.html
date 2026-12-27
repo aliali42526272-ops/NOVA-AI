@@ -1255,6 +1255,7 @@ function openSheet(mode){
       { g:"proj", ic:"plus",  t:isAr() ? "خط المشروع" : "Project font", run:function(){ openSheet("font"); } },
       { g:"proj", ic:"eye",   t:isAr() ? "ألوان المشروع" : "Project colours", run:function(){ openSheet("color"); } },
       { g:"proj", ic:"copy",  t:isAr() ? "نسخ رابط المشروع" : "Copy project link", run:function(){ closeSheet(); shareLink(); } },
+      { g:"more", ic:"kb",        t:isAr() ? "الاختصارات" : "Keyboard shortcuts", run:function(){ openSheet("keys"); } },
       { g:"more", ic:"hourglass", t:t("soon"), run:function(){ openSheet("soon"); } },
       { g:"more", ic:"back",  t:t("back"), run:function(){ location.href = "./"; } }
     ];
@@ -1296,6 +1297,24 @@ function openSheet(mode){
       d.className = "menu-row";
       d.style.alignItems = "flex-start";
       d.innerHTML = '<span style="flex:1"><b style="font-weight:600">' + esc(it[0]) + '</b><br><span style="color:var(--dim);font-size:11.5px">' + esc(it[1]) + "</span></span><span class=\"soon\">" + esc(t("soon")) + "</span>";
+      list.appendChild(d);
+    });
+  }
+  if(mode === "keys"){
+    title.textContent = isAr() ? "الاختصارات" : "Keyboard shortcuts";
+    var K = [
+      ["⌘K", isAr() ? "الأوامر — كل حاجة من مكان واحد" : "Commands — everything from one place"],
+      ["⌘N", isAr() ? "مشروع جديد" : "New project"],
+      ["⌘B", isAr() ? "فرع من المشروع الحالي" : "Fork this project"],
+      ["⌘S", isAr() ? "تحميل المشروع كملف HTML" : "Download the project as one file"],
+      ["Enter", isAr() ? "إرسال الطلب · Shift+Enter سطر جديد" : "Send · Shift+Enter for a new line"],
+      ["@", isAr() ? "منشن ملف جوه الطلب" : "Mention a file in the prompt"],
+      ["Esc", isAr() ? "يقفل أي لوحة مفتوحة" : "Close whatever is open"]
+    ];
+    K.forEach(function(it){
+      var d = document.createElement("div");
+      d.className = "menu-row";
+      d.innerHTML = '<span style="flex:1">' + esc(it[1]) + '</span><kbd style="font-family:inherit;font-size:11px;border:1px solid var(--line2);border-radius:6px;padding:1px 7px;color:var(--mut);white-space:nowrap">' + esc(it[0]) + '</kbd>';
       list.appendChild(d);
     });
   }
@@ -1358,6 +1377,7 @@ var palItems = [], palIdx = 0;
 var PAL_ICONS = {
   plus:"M12 5v14M5 12h14", branch:"M6 4v10a3 3 0 0 0 3 3h9M6 20V4M15 14l3 3-3 3",
   down:"M12 4v11m0 0 4-4m-4 4-4-4M5 20h14", copy:"M9 9h9v9H9zM6 15V6h9",
+  kb:"M4 8h16v8H4zM7 11h.01M10 11h.01M13 11h.01M16 11h.01M8 14h8",
   file:"M7 4h7l4 4v12H7zM14 4v4h4", eye:"M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
   grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   clock:"M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 8v4l3 2",
@@ -1387,6 +1407,7 @@ function palCommands(){
     { g:"go", ic:"eye", t:isAr()?"المعاينة":"Preview", k:"", run:function(){ setSpace("prev"); } },
     { g:"go", ic:"grid", t:isAr()?"المشاريع":"Projects", k:"", run:function(){ openSheet("projects"); } },
     { g:"go", ic:"clock", t:isAr()?"النسخ":"Versions", k:"", run:function(){ openSheet("versions"); } },
+    { g:"go", ic:"kb", t:isAr()?"الاختصارات":"Keyboard shortcuts", k:"?", run:function(){ openSheet("keys"); } },
     { g:"go", ic:"hourglass", t:isAr()?"قريباً — اللي مش ممكن هنا":"Coming soon", k:"", run:function(){ openSheet("soon"); } },
     { g:"go", ic:"globe", t:isAr()?"تغيير اللغة":"Switch language", k:"", run:function(){ toggleLang(); } },
     { g:"go", ic:"back", t:isAr()?"رجوع إلى NOVA":"Back to NOVA", k:"", run:function(){ location.href = "./"; } }
@@ -1870,6 +1891,8 @@ function init(){
     if(meta && (e.key === "s" || e.key === "S")){ e.preventDefault(); download(); return; }
     if(meta && (e.key === "b" || e.key === "B")){ e.preventDefault(); fork(); return; }
     if(meta && (e.key === "n" || e.key === "N")){ e.preventDefault(); addProject(); return; }
+    var tg = (e.target && e.target.tagName) || "";
+    if(e.key === "?" && tg !== "INPUT" && tg !== "TEXTAREA" && !(e.target && e.target.isContentEditable)){ e.preventDefault(); openSheet("keys"); return; }
     if(e.key === "Escape"){ closePal(); closeSheet(); }
   });
   setView("chat"); setSpace("prev");
