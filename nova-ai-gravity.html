@@ -398,7 +398,9 @@ body.planopen #planBtn{background:#fff;color:#000;border-color:#fff}
 /* the stage owns the screen: its header carries the mode switch */
 #pPrev .ph{position:relative;z-index:2}
 @media (max-width:900px){
-  .ws{display:block}
+  .ws{display:flex;flex-direction:column;min-height:0}
+  #pPrev{flex:1 1 auto;min-height:0}
+  #pChat{flex:0 0 auto;min-height:0}
   #pChat{flex:none;width:auto;border-inline-end:0}
   body.railoff #pChat{flex:none}
   body.railoff #pChat .pbody,body.railoff #pChat .compose{display:flex}
