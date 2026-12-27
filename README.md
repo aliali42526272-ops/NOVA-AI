@@ -15,6 +15,4 @@ Single-file build: `index.html` is the whole site. No build step, no dependencie
 
 `vercel.json` gives that function up to 60 seconds so a search has time to read pages.
 
-## Keys
-
-No key, token or secret may live in `index.html` or in any other file served to the browser. The page talks only to `/api/chat`, and that function reads its key from the environment. If the route is down the page says so; it never falls back to a key shipped in the page.
+_Last build note: the composer reads PDFs in the browser and the chat route holds the key._
