@@ -233,6 +233,129 @@ body[data-layout="2"] #pPlan{display:none}
 @media (max-width:900px){body[data-layout="2"] .ws{grid-template-columns:1fr}}
 @media (max-width:560px){#hint{display:none}#wBtn,#shotBtn{display:none}#toolsBtn,#themeBtn{display:none}#pPrev .pt{display:none}#pPrev .ph{gap:4px;padding:0 7px}#pPrev .pbtn{width:22px;font-size:11px}.seg button{padding:0 7px;font-size:10.5px}.bname,.bar{display:none}#palBtn{display:none}.ghead{gap:6px;padding:0 8px}.sel{max-width:92px}}
 @media (min-width:901px){body[data-view]{--x:0}}
+
+/* =====================================================================
+   DESIGN PASS 2 — "instrument": one flush surface, hairlines, 2px radii
+   ===================================================================== */
+:root{--r:2px;--line:#181818;--line2:#262626}
+body{font-size:13.5px;letter-spacing:-.004em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#1E1E1E;border:3px solid #000;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:#333}
+
+/* --- header: flat bar, no pills --- */
+.ghead{height:56px;flex:0 0 56px;padding:0 14px;gap:11px;background:#000;border-bottom:1px solid var(--line2)}
+.bname{font-size:11px;letter-spacing:.26em;font-weight:500}
+.bname b{font-weight:700}
+.bar{font-size:10px;letter-spacing:.08em;color:#6E6E6E;border-inline-start-color:#242424}
+.btag{font-size:8.5px;letter-spacing:.2em;border-radius:0;padding:2px 6px;color:#8A8A8A;border-color:#2E2E2E}
+.hbtn{height:30px;border-radius:2px;background:transparent;border:1px solid #2A2A2A;color:#C4C4C4;font-size:11.5px;letter-spacing:.02em;transition:background .14s,color .14s,border-color .14s}
+.hbtn:hover{background:#fff;color:#000;border-color:#fff}
+.hbtn.ghost{border-color:transparent}
+.hbtn.ghost:hover{background:#151515;color:#fff;border-color:#2A2A2A}
+.sel{border-radius:2px;background-color:transparent;border-color:#2A2A2A}
+
+/* --- workspace: three columns of one instrument, hairlines only --- */
+.ws{gap:0;padding:0;background:#000}
+.pane{border:0;border-radius:0;background:#000;border-inline-end:1px solid var(--line)}
+.ws>.pane:last-child{border-inline-end:0}
+.ph{flex:0 0 40px;background:#000;border-bottom:1px solid var(--line);padding:0 12px}
+.pt{font-size:9.5px;letter-spacing:.22em;color:#787878;font-weight:600}
+.pbtn{border-radius:2px;width:26px;height:26px;color:#8A8A8A}
+.pbtn:hover{background:#1A1A1A;color:#fff}
+.pbody{padding:12px}
+
+/* --- conversation --- */
+.msgs{gap:14px}
+.bub{border-radius:2px;background:#0E0E0E;border:1px solid #1E1E1E;padding:9px 11px;font-size:12.8px;line-height:1.8}
+.row.me .bub{background:#F5F5F5;color:#000;border-color:#F5F5F5}
+.row.me .bub code,.row.me .bub pre{background:#E2E2E2;color:#000;border-color:#D2D2D2}
+.bub.agent{background:transparent;border:0;padding:2px 0}
+.av{border-radius:2px;width:18px;height:18px;flex-basis:18px;border-color:#2A2A2A}
+.meta{font-size:10px;letter-spacing:.06em;color:#5C5C5C}
+.note{border-radius:2px;background:#0A0A0A;border-color:#222;font-size:11px;padding:9px 11px}
+.empty-chat{font-size:11.5px;color:#666;margin-top:18px;letter-spacing:.02em}
+
+/* --- composer: one block, white commit button --- */
+.compose{border-top:1px solid var(--line);padding:10px 12px;background:#000}
+.cbox{border-radius:2px;background:#0A0A0A;border-color:#262626;padding:10px}
+.cbox:focus-within{border-color:#4A4A4A;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+.cbox textarea{font-size:12.8px}
+.prim{border-radius:2px;height:32px;padding:0 14px;font-size:11.5px;letter-spacing:.03em;font-weight:600}
+.prim.alt{border-radius:2px;background:transparent;border-color:#2E2E2E}
+.prim.alt:hover{background:#151515}
+.chipc{border-radius:2px;height:26px;font-size:11px;border-color:#262626}
+.chipc:hover{background:#fff;color:#000;border-color:#fff}
+.mini{font-size:10.5px;color:#7A7A7A;letter-spacing:.02em}
+#pPrev #wBtn{border-radius:2px}
+
+/* --- plan / tasks / files --- */
+.secttl{font-size:9.5px;letter-spacing:.22em;color:#6A6A6A;font-weight:600}
+.tasks li{border-radius:2px;padding:5px 7px}
+.tasks li:hover{background:#0C0C0C}
+.tasks li .bx{border-radius:1px;border-color:#3E3E3E}
+.review{border-inline-start-color:#2A2A2A;font-size:12px}
+.fitem{border-radius:2px;font-size:11.5px}
+.fitem.sel{background:#fff;color:#000}
+.fitem.sel .ex{color:#333;border-color:#BBB}
+.seg{border-radius:2px;border-color:#262626}
+.seg button{border-radius:0}
+.seg button.on{background:#fff;color:#000}
+.codeview{font-size:11px}
+.pvnote{border-top-color:var(--line)}
+
+/* --- home --- */
+.gh-name{letter-spacing:.34em;font-weight:600}
+.gh-ar{letter-spacing:.2em;color:#7A7A7A}
+.gh-line{color:#9C9C9C}
+.gh-box{border-radius:3px;background:#080808;border-color:#242424}
+.gh-box:focus-within{border-color:#4A4A4A;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.gh-sec{font-size:9px;letter-spacing:.26em;color:#6A6A6A}
+.gh-chips .chipc{height:32px;border-radius:2px;background:#080808}
+.gh-item{border-radius:2px;background:#080808;border-color:#1E1E1E}
+.gh-item:hover{background:#111;border-color:#2E2E2E}
+.gh-kbd{border-radius:2px;border-color:#242424}
+.gh-foot{color:#5A5A5A}
+
+/* --- sheets + palette: squared on desktop, bottom sheet on a phone --- */
+.pal{background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}
+.palbox{border-radius:3px;background:#0A0A0A;border-color:#2A2A2A;box-shadow:0 30px 90px rgba(0,0,0,.9)}
+.palhead{font-size:9px;letter-spacing:.24em;color:#5C5C5C}
+.palitem{border-radius:2px}
+.palitem.on,.palitem:hover{background:#fff;color:#000;border-color:#fff}
+.palitem.on .pi,.palitem:hover .pi{color:#000}
+.palitem kbd{border-radius:2px}
+.pitem{border-radius:2px}
+.pitem:hover,.pitem.on{background:#161616}
+.sheet-head{font-size:12.5px;letter-spacing:.04em;border-bottom-color:var(--line)}
+.sheet-foot{border-top-color:var(--line)}
+.menu-row{border-radius:2px}
+.menu-row:hover{background:#161616}
+.soon{border-radius:2px}
+.mention{border-radius:2px}
+.toast{border-radius:2px;letter-spacing:.02em}
+
+/* --- phone: bottom tab bar, bottom sheets --- */
+@media (max-width:900px){
+  .ghead{height:52px;flex:0 0 52px;padding:0 10px;gap:8px}
+  .ws{grid-template-columns:1fr}
+  .pane{border-inline-end:0;border-top:0}
+  .ph{flex:0 0 38px;padding:0 10px}
+  .pbody{padding:10px}
+  .compose{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  .tabs{padding:0;gap:0;border-top:1px solid var(--line2);background:#000;padding-bottom:env(safe-area-inset-bottom)}
+  .tabs button{height:52px;border-radius:0;border:0;border-top:2px solid transparent;font-size:10.5px;letter-spacing:.08em;color:#6E6E6E;transition:color .14s}
+  .tabs button.on{background:#000;color:#fff;border-color:transparent;border-top-color:#fff}
+  .pal{padding:0;align-items:flex-end}
+  .palbox{max-width:none;border-radius:14px 14px 0 0;border-bottom:0;position:relative;padding-bottom:env(safe-area-inset-bottom)}
+  .palbox::before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:34px;height:3px;border-radius:2px;background:#2E2E2E}
+  .palbox input{padding-top:20px}
+  .pallist{max-height:64vh}
+  .ghome{padding:22px 14px 26px}
+  .gh-box{border-radius:3px}
+  .gh-chips .chipc{height:34px}
+}
+@media (prefers-reduced-motion:reduce){.hbtn,.chipc,.tabs button{transition:none}}
 </style>
 </head>
 <body data-view="chat">
