@@ -44,7 +44,7 @@ body{
 }
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 svg{display:block}
-.app{position:relative;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.app{position:relative;height:var(--app-h,100dvh);display:flex;flex-direction:column;overflow:hidden}
 
 /* ---------- top bar ---------- */
 .topbar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top, 0px)) var(--gutter) 8px;flex:none;direction:ltr;position:relative;z-index:41;background:var(--bg)}
@@ -3197,6 +3197,21 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   if(qs.get("state") === "buy") openBuy();
   renderHistory();
   window.__fmt = fmt;
+  /* keep the layout sized to the visible area so the keyboard never hides the composer */
+  (function(){
+    try{
+      var vv = window.visualViewport;
+      if(!vv) return;
+      var apply = function(){
+        document.documentElement.style.setProperty("--app-h", Math.round(vv.height) + "px");
+        if(messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+      };
+      vv.addEventListener("resize", apply);
+      vv.addEventListener("scroll", apply);
+      apply();
+    }catch(_){}
+  })();
+
   window.__nova = { openSettings: openSettings, setLang: setLang, openDrawer: openDrawer, openSheet: openSheet, closeDrawer: closeDrawer, closeSheet: closeSheet, state: state, shareAsImage: shareAsImage };
 })();
 </script>
