@@ -1018,9 +1018,6 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
 
   /* ===== backend contract (unchanged from the previous site) ===== */
   var PROXY = "/api/chat";
-  var NOTRACK_ENDPOINT = "https://api.notrack.ai/v1/chat/completions";
-  var NOTRACK_KEY = "sk-notrack-fbe0e3b8cd6c69f99f050ae44a3d9952a8fe47d42affe670";
-  var NOTRACK_MODEL = "notrack-uncensored";
   var GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
   var PROXY_MODEL = "gemini-3.5-flash-lite";
   var GEMINI_KEY = ""; /* the key lives in the server env var; this page never holds it */
@@ -1638,18 +1635,6 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     return { model: m.id, messages: msgs, stream: true, temperature: m.temp, max_tokens: m.max };
   }
 
-  function postDirect(body){
-    var useGemini = GEMINI_KEY && GEMINI_KEY.length > 10;
-    var url = useGemini ? GEMINI_ENDPOINT : NOTRACK_ENDPOINT;
-    var key = useGemini ? GEMINI_KEY : NOTRACK_KEY;
-    if(!useGemini) body.model = NOTRACK_MODEL;
-    return fetch(url, {
-      method:"POST",
-      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + key },
-      body: JSON.stringify(body)
-    });
-  }
-
   /* ===== typewriter for streamed answers, with a soft click per word ===== */
   var sound = { ctx: null, armed: false };
   function armSound(){
@@ -1804,39 +1789,19 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     var chain = [body];
 
     function attempt(i){
-      var req;
-      if(i === 0 && state.proxy){
-        req = fetch(PROXY, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(chain[0]) })
-          .then(function(r){ if(!r.ok) throw new Error("proxy " + r.status); return r; })
-          .catch(function(){
-            var nb = JSON.parse(JSON.stringify(body));
-            nb.model = NOTRACK_MODEL; delete nb.search;
-            return postDirect(nb);
-          });
-      } else {
-        req = postDirect(chain[i]);
-      }
+      var req = fetch(PROXY, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(chain[i]) })
+        .then(function(r){ if(!r.ok) throw new Error("route " + r.status); return r; });
       return req.then(function(res){
         if(!res.ok) throw new Error("http " + res.status);
         var acc = ""; typer = makeTyper(bodyEl);
         return streamText(res, function(t){ acc = t; dots.remove(); typer.push(t); });
-      }).catch(function(){
-        var m = MODELS[state.model];
-        var next = GEMINI_MODELS.indexOf(m.id) + 1;
-        if(!state.proxy && GEMINI_KEY && next > 0 && next < GEMINI_MODELS.length){
-          var nb = JSON.parse(JSON.stringify(body));
-          nb.model = GEMINI_MODELS[next];
-          chain.push(nb);
-          return attempt(chain.length - 1);
-        }
-        throw new Error("failed");
-      });
+      }).catch(function(){ throw new Error("failed"); });
     }
 
     attempt(0).then(finish).catch(function(){
       if(dots && dots.parentNode) dots.remove();
       state.busy = false; setSending(false);
-      bodyEl.innerHTML = '<div style="color:var(--muted)">معلش، الرد مش راضي يوصل.</div>' +
+      bodyEl.innerHTML = '<div style="color:var(--muted)">' + (LANG === "ar" ? "الخدمة مش متاحة دلوقتي. جرّب تاني بعد شوية." : "The service is not reachable right now. Try again in a moment.") + '</div>' +
         '<div class="msg-actions"><button class="act" id="retryBtn">إعادة المحاولة</button></div>';
       var rb = bodyEl.querySelector("#retryBtn");
       if(rb) rb.addEventListener("click", function(){ var t = lastAsk; if(!t) return; input.value = t; autosize(); send(); });
@@ -1995,7 +1960,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   /* ===== NOVA Bot ===== */
   function botCall(sys, user, maxTok){
     var payload = { model: "gemini-3.5-flash-lite", messages: [ { role:"system", content: sys }, { role:"user", content: user } ], stream:false, temperature:0.5, max_tokens: maxTok || 800 };
-    return postDirect(payload).then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); }).then(function(j){
+    return fetch(PROXY, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(payload) })
+      .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); }).then(function(j){
       return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
     });
   }
