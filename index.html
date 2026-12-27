@@ -2331,7 +2331,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     var say = function(m){ if(done) done(m); };
     try{
       var raw = replyOnly(text);
-      raw = raw.replace(/^\s*#{1,6}\s*/gm, "").replace(/\*\*/g, "").replace(/__/g, "").replace(/^\s*[-*]\s+/gm, "• ");
+      raw = raw.replace(/^\s*```.*$/gm, "").replace(/^\s*#{1,6}\s*/gm, "").replace(/\*\*/g, "").replace(/__/g, "").replace(/^\s*[-*]\s+/gm, "• ").replace(/\n{3,}/g, "\n\n");
       if(!raw) raw = " ";
       var W = 1080, PAD = 64, FS = 34, LH = 54, HEAD = 96;
       var cv = document.createElement("canvas"), ctx = cv.getContext("2d");
@@ -2364,7 +2364,18 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       ctx.beginPath(); ctx.moveTo(PAD, PAD + 58); ctx.lineTo(W - PAD, PAD + 58); ctx.stroke();
       ctx.font = body; ctx.fillStyle = "#F2F2F2";
       var y = PAD + 58 + 56;
-      lines.forEach(function(l){ ctx.fillText(l, edge, y); y += LH; });
+      lines.forEach(function(l){
+        var isCode = /[{};=<>]|^\s*(print|const|let|var|function|def|import|class|return)\b/.test(l);
+        var a2 = (l.match(/[\u0600-\u06FF]/g) || []).length;
+        var l2 = (l.match(/[A-Za-z]/g) || []).length;
+        var ltr = isCode || l2 > a2;
+        ctx.direction = ltr ? "ltr" : "rtl";
+        ctx.textAlign = ltr ? "left" : "right";
+        ctx.font = isCode ? '28px ui-monospace, Menlo, Consolas, monospace' : body;
+        ctx.fillStyle = isCode ? "#D8D8D8" : "#F2F2F2";
+        ctx.fillText(l, ltr ? PAD : W - PAD, y);
+        y += LH;
+      });
       ctx.fillStyle = "#767676"; ctx.font = '24px "Segoe UI", system-ui, sans-serif';
       ctx.fillText("nova-ai-wine-tau.vercel.app", edge, H - 34);
       var url = cv.toDataURL("image/png");
