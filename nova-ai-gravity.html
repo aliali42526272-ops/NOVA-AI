@@ -22,9 +22,7 @@ input,textarea,select{font:inherit;color:inherit}
 /* header */
 .ghead{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);background:#050505;position:relative;z-index:6}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
-.nmark{width:22px;height:22px;display:inline-block;background:
- conic-gradient(from 210deg,#fff 0deg,#8a8a8a 90deg,#fff 180deg,#3a3a3a 270deg,#fff 360deg);
- -webkit-mask:radial-gradient(circle at 50% 50%,transparent 34%,#000 36%);mask:radial-gradient(circle at 50% 50%,transparent 34%,#000 36%);border-radius:50%}
+.nmark{width:22px;height:22px;display:inline-block;background:currentColor;-webkit-mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZyBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNNjEuMSAzMC44TDEzNC4xIDEwMy43TDEzNyAxMDguNkwxNDQuOSAxMTUuNUwxNDQuOSAxMTcuNEwxNDguOCAxMTkuNEwxNjguNCAxMzlMMTc2LjIgMTQ4LjhMMTkxLjkgMTYzLjVMMTkxLjkgMTY1LjRMMjczLjEgMjQ2LjdMMjk1LjcgMjcyLjJMMjk3LjYgMjcyLjJMMzE0LjMgMjg5LjhMMzE3LjIgMjk0LjdMMzU4LjMgMzM0LjhMMzYyLjMgMzQwLjdMMzkwLjcgMzY4LjFMNDA2LjMgMzg1LjhMNDA5LjMgMzgyLjhMNDA5LjMgMjQ1LjdMNDEyLjIgMjM4LjlMNDI0LjkgMjI0LjJMNDQ3LjUgMTkxLjlMNDU0LjMgMTg1TDQ1NC4zIDE4M0w0NzQuOSAxNTYuNkw0NzQuOSAxNTQuNkw0NzcuOCAxNTIuN0w0ODYuNiAxNDBMNDkxLjUgMTM4TDQ4OS42IDE0NS44TDQ4NS42IDE1NC4yTDQ4My43IDE1NC4yTDQ4MS43IDE2MS41TDQ3MC41IDE4MC4xTDQ3MC41IDE4Ni41TDQ2OCAxODYuNUw0NTAuNCAyMjEuMkw0NTAuNCAyMjcuMUw0NDguNCAyMjkuMUw0NTAuNCAyNjIuNEw0NTAuNCA0MDEuNEw0NDguOCA0MjUuOUw0NDguNyA0ODEuMkw0NDUuNSA0ODEuMkw0NDIuNiA0NzcuM0w0MzkuNiA0NzcuM0w0MDkuMyA0NDUuNUw0MDQuNCA0MzguNkwzOTYuNSA0MzIuOEwzODguMiA0MjQuOUwzODguMiA0MjJMMzgwLjkgNDE3LjFMMzU3LjQgMzkwLjdMMzAyLjUgMzM1LjhMMzAyLjUgMzMzLjlMMjU1LjUgMjg3LjhMMjU1LjUgMjg1LjlMMjQ1LjcgMjc1LjFMMjE2LjMgMjQ2LjdMMjAwLjcgMjI4LjFMMTQ1LjggMTczLjJMMTMyLjEgMTU2LjZMMTAxLjggMTI2LjJMOTcuOCAxMjkuMkw5OS44IDI2NC4zTDk3LjggMjczLjFMOTQuOSAyNzUuMUw3OS4yIDI5NS43TDY2LjUgMzE1LjJMNTQuOCAzMjlMNTAuOCAzMzYuOEw0MyAzNDQuNkw0MyAzNDYuNkwzMS4zIDM2MS4zTDMxLjMgMzY0LjJMMjkuMyAzNjQuMkwyNy4zIDM2OS4xTDIwLjUgMzc1TDIwLjUgMzcxLjFMMjMuNCAzNjguMUwyMy40IDM2NS4yTDMxLjcgMzUxLjVMMzEuNyAzNDYuNkw0Ny45IDMxNC4zTDUwLjggMzExLjNMNTAuOCAzMDguNEw1Ni43IDI5NS4yTDU5IDI5NS4yTDU5IDEzOUw2MS4xIDMwLjhaTTQ0NCAzMy41TDQ0OC44IDMzLjVMNDQ5LjMgMTUzLjdMNDQ3LjUgMTU3LjZMNDE5LjEgMTkxLjlMNDE1LjEgMTk4LjdMNDA5LjMgMjAwLjdMNDA5LjMgMTIzLjNMNDExLjIgMTE4LjRMNDA2LjMgMTE1LjVMMzk4LjUgMTIzLjNMMzk2LjUgMTIzLjNMMzc0IDE0My40TDM3MS4xIDE0My40TDM2OC4yIDE0OC44TDM2OC4xIDMwNC41TDM2MS4zIDMwMC42TDM1Ny40IDI5NC43TDM0MS43IDI4MEwzNDEuNyAyNzhMMjk0LjcgMjMyTDI3MS4yIDIwNS42TDI1NS41IDE5MC45TDI1MC42IDE4NEwyMzIgMTY2LjRMMjA1LjYgMTM3TDE5Mi4zIDEyNS4zTDE5Mi4zIDEyMi4zTDE2My45IDkzLjlMMTYzLjkgOTJMMTcyLjMgOTYuOUwxNzQuMiA5OS44TDE3OS4xIDEwMS44TDE5NC44IDExNkwxOTcuNyAxMTZMMjAwLjcgMTIwLjRMMjA2LjUgMTIzLjNMMjE0LjQgMTMxLjFMMjE3LjMgMTMxLjFMMjM3LjkgMTQ4LjhMMjQ2LjcgMTUzLjdMMjU2LjUgMTYzLjVMMjU4LjQgMTYzLjVMMjcxLjIgMTc0LjdMMjc0LjEgMTc0LjdMMjc2LjEgMTc4LjFMMjc4IDE3OC4xTDI4Ni44IDE4N0wyODguOCAxODdMMjk0LjcgMTkyLjhMMzE0LjMgMjA2LjVMMzE2LjIgMjA5LjVMMzE4LjIgMjA5LjVMMzI2IDIxNy4zTDMyOSAyMTcuM0wzMzAuOSAyMTMuNEwzMzAuOSAxMjguMkwzNTcuNCAxMDQuMkwzNjAuMyAxMDQuMkwzNzMgOTJMMzc1IDkyTDM3Ny45IDg4LjFMMzc5LjkgODguMUwzODIuOCA4NC4xTDQwMy40IDY4LjVMNDExLjIgNjAuNkw0MTMuMiA2MC42TDQxNi4xIDU2LjdMNDIwIDU0LjhMNDIwIDUyLjhMNDIyIDUyLjhMNDQ0IDMzLjVaTTE0MC45IDIxMy4xTDE0NC45IDIxMy4xTDE0Ny44IDIxOC4zTDE1Ny42IDIyNi4xTDE4Mi4xIDI1Mi42TDIxNy4zIDI4NS45TDIyNC4yIDI5NC43TDIzOC45IDMwOC40TDIzOC45IDMxMC44TDI0MS44IDMxMC44TDI0Ni43IDMxOC4yTDI3MC4yIDM0MC43TDI3NC4xIDM0Ni42TDI5My43IDM2NS4yTDMxNS4yIDM4OS43TDMyOS45IDQwMy40TDMzMi45IDQwOC4zTDM0OC41IDQyM0wzNDguNSA0MjQuOUwzNTMuNCA0MjcuOUwzNDkgNDI3LjlMMzQ5IDQyNC45TDM0NS42IDQyNC45TDMyOCA0MTAuMkwzMTcuNyA0MDQuNEwzMTcuNyA0MDIuNEwzMTUuMiA0MDIuNEwyOTYuNiAzODYuN0wyODcuMyAzODEuM0wyMzkuOCAzNDQuNkwyMzEgMzM1LjhMMjI5LjEgMzM1LjhMMjI2LjEgMzMxLjlMMjE0LjQgMzI0LjFMMjAxLjYgMzExLjhMMTk3LjcgMzExLjhMMTk0LjggMzA3LjRMMTkyLjggMzA3LjRMMTgyLjEgMjk3LjZMMTc3LjcgMjk3LjZMMTc3LjcgMzg2LjdMMTcwLjMgMzk0LjZMMTY4LjQgMzk0LjZMMTQ2LjggNDEzLjdMMTQzLjkgNDEzLjdMMTQwLjkgNDE4LjFMMTMzLjEgNDIzTDEyOS4yIDQyNy45TDExNS41IDQzNy43TDExMy41IDQ0MC42TDExMS42IDQ0MC42TDg1LjEgNDY0LjZMODIuMiA0NjQuNkw2OS40IDQ3Ni44TDY3LjUgNDc2LjhMNjQuMSA0ODAuOEw2MC4xIDQ4MC44TDYwLjEgMzYxLjNMNjcuNSAzNTMuNEw2Ny41IDM1MS41TDc5LjIgMzM1LjhMODIuMiAzMzMuOUw4OSAzMjMuMUw5NS45IDMxNS4yTDk3LjggMzE1LjJMOTcuOCAzOTYuNUwxMDEuOCAzOTkuNUwxMDUuNyAzOTcuNUwxMjYuMiAzNzguOUwxMzQuMSAzNzRMMTQwLjkgMzY3LjFMMTQwLjkgMjEzLjFaIi8+PC9nPjwvc3ZnPg==") center/contain no-repeat;mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZyBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNNjEuMSAzMC44TDEzNC4xIDEwMy43TDEzNyAxMDguNkwxNDQuOSAxMTUuNUwxNDQuOSAxMTcuNEwxNDguOCAxMTkuNEwxNjguNCAxMzlMMTc2LjIgMTQ4LjhMMTkxLjkgMTYzLjVMMTkxLjkgMTY1LjRMMjczLjEgMjQ2LjdMMjk1LjcgMjcyLjJMMjk3LjYgMjcyLjJMMzE0LjMgMjg5LjhMMzE3LjIgMjk0LjdMMzU4LjMgMzM0LjhMMzYyLjMgMzQwLjdMMzkwLjcgMzY4LjFMNDA2LjMgMzg1LjhMNDA5LjMgMzgyLjhMNDA5LjMgMjQ1LjdMNDEyLjIgMjM4LjlMNDI0LjkgMjI0LjJMNDQ3LjUgMTkxLjlMNDU0LjMgMTg1TDQ1NC4zIDE4M0w0NzQuOSAxNTYuNkw0NzQuOSAxNTQuNkw0NzcuOCAxNTIuN0w0ODYuNiAxNDBMNDkxLjUgMTM4TDQ4OS42IDE0NS44TDQ4NS42IDE1NC4yTDQ4My43IDE1NC4yTDQ4MS43IDE2MS41TDQ3MC41IDE4MC4xTDQ3MC41IDE4Ni41TDQ2OCAxODYuNUw0NTAuNCAyMjEuMkw0NTAuNCAyMjcuMUw0NDguNCAyMjkuMUw0NTAuNCAyNjIuNEw0NTAuNCA0MDEuNEw0NDguOCA0MjUuOUw0NDguNyA0ODEuMkw0NDUuNSA0ODEuMkw0NDIuNiA0NzcuM0w0MzkuNiA0NzcuM0w0MDkuMyA0NDUuNUw0MDQuNCA0MzguNkwzOTYuNSA0MzIuOEwzODguMiA0MjQuOUwzODguMiA0MjJMMzgwLjkgNDE3LjFMMzU3LjQgMzkwLjdMMzAyLjUgMzM1LjhMMzAyLjUgMzMzLjlMMjU1LjUgMjg3LjhMMjU1LjUgMjg1LjlMMjQ1LjcgMjc1LjFMMjE2LjMgMjQ2LjdMMjAwLjcgMjI4LjFMMTQ1LjggMTczLjJMMTMyLjEgMTU2LjZMMTAxLjggMTI2LjJMOTcuOCAxMjkuMkw5OS44IDI2NC4zTDk3LjggMjczLjFMOTQuOSAyNzUuMUw3OS4yIDI5NS43TDY2LjUgMzE1LjJMNTQuOCAzMjlMNTAuOCAzMzYuOEw0MyAzNDQuNkw0MyAzNDYuNkwzMS4zIDM2MS4zTDMxLjMgMzY0LjJMMjkuMyAzNjQuMkwyNy4zIDM2OS4xTDIwLjUgMzc1TDIwLjUgMzcxLjFMMjMuNCAzNjguMUwyMy40IDM2NS4yTDMxLjcgMzUxLjVMMzEuNyAzNDYuNkw0Ny45IDMxNC4zTDUwLjggMzExLjNMNTAuOCAzMDguNEw1Ni43IDI5NS4yTDU5IDI5NS4yTDU5IDEzOUw2MS4xIDMwLjhaTTQ0NCAzMy41TDQ0OC44IDMzLjVMNDQ5LjMgMTUzLjdMNDQ3LjUgMTU3LjZMNDE5LjEgMTkxLjlMNDE1LjEgMTk4LjdMNDA5LjMgMjAwLjdMNDA5LjMgMTIzLjNMNDExLjIgMTE4LjRMNDA2LjMgMTE1LjVMMzk4LjUgMTIzLjNMMzk2LjUgMTIzLjNMMzc0IDE0My40TDM3MS4xIDE0My40TDM2OC4yIDE0OC44TDM2OC4xIDMwNC41TDM2MS4zIDMwMC42TDM1Ny40IDI5NC43TDM0MS43IDI4MEwzNDEuNyAyNzhMMjk0LjcgMjMyTDI3MS4yIDIwNS42TDI1NS41IDE5MC45TDI1MC42IDE4NEwyMzIgMTY2LjRMMjA1LjYgMTM3TDE5Mi4zIDEyNS4zTDE5Mi4zIDEyMi4zTDE2My45IDkzLjlMMTYzLjkgOTJMMTcyLjMgOTYuOUwxNzQuMiA5OS44TDE3OS4xIDEwMS44TDE5NC44IDExNkwxOTcuNyAxMTZMMjAwLjcgMTIwLjRMMjA2LjUgMTIzLjNMMjE0LjQgMTMxLjFMMjE3LjMgMTMxLjFMMjM3LjkgMTQ4LjhMMjQ2LjcgMTUzLjdMMjU2LjUgMTYzLjVMMjU4LjQgMTYzLjVMMjcxLjIgMTc0LjdMMjc0LjEgMTc0LjdMMjc2LjEgMTc4LjFMMjc4IDE3OC4xTDI4Ni44IDE4N0wyODguOCAxODdMMjk0LjcgMTkyLjhMMzE0LjMgMjA2LjVMMzE2LjIgMjA5LjVMMzE4LjIgMjA5LjVMMzI2IDIxNy4zTDMyOSAyMTcuM0wzMzAuOSAyMTMuNEwzMzAuOSAxMjguMkwzNTcuNCAxMDQuMkwzNjAuMyAxMDQuMkwzNzMgOTJMMzc1IDkyTDM3Ny45IDg4LjFMMzc5LjkgODguMUwzODIuOCA4NC4xTDQwMy40IDY4LjVMNDExLjIgNjAuNkw0MTMuMiA2MC42TDQxNi4xIDU2LjdMNDIwIDU0LjhMNDIwIDUyLjhMNDIyIDUyLjhMNDQ0IDMzLjVaTTE0MC45IDIxMy4xTDE0NC45IDIxMy4xTDE0Ny44IDIxOC4zTDE1Ny42IDIyNi4xTDE4Mi4xIDI1Mi42TDIxNy4zIDI4NS45TDIyNC4yIDI5NC43TDIzOC45IDMwOC40TDIzOC45IDMxMC44TDI0MS44IDMxMC44TDI0Ni43IDMxOC4yTDI3MC4yIDM0MC43TDI3NC4xIDM0Ni42TDI5My43IDM2NS4yTDMxNS4yIDM4OS43TDMyOS45IDQwMy40TDMzMi45IDQwOC4zTDM0OC41IDQyM0wzNDguNSA0MjQuOUwzNTMuNCA0MjcuOUwzNDkgNDI3LjlMMzQ5IDQyNC45TDM0NS42IDQyNC45TDMyOCA0MTAuMkwzMTcuNyA0MDQuNEwzMTcuNyA0MDIuNEwzMTUuMiA0MDIuNEwyOTYuNiAzODYuN0wyODcuMyAzODEuM0wyMzkuOCAzNDQuNkwyMzEgMzM1LjhMMjI5LjEgMzM1LjhMMjI2LjEgMzMxLjlMMjE0LjQgMzI0LjFMMjAxLjYgMzExLjhMMTk3LjcgMzExLjhMMTk0LjggMzA3LjRMMTkyLjggMzA3LjRMMTgyLjEgMjk3LjZMMTc3LjcgMjk3LjZMMTc3LjcgMzg2LjdMMTcwLjMgMzk0LjZMMTY4LjQgMzk0LjZMMTQ2LjggNDEzLjdMMTQzLjkgNDEzLjdMMTQwLjkgNDE4LjFMMTMzLjEgNDIzTDEyOS4yIDQyNy45TDExNS41IDQzNy43TDExMy41IDQ0MC42TDExMS42IDQ0MC42TDg1LjEgNDY0LjZMODIuMiA0NjQuNkw2OS40IDQ3Ni44TDY3LjUgNDc2LjhMNjQuMSA0ODAuOEw2MC4xIDQ4MC44TDYwLjEgMzYxLjNMNjcuNSAzNTMuNEw2Ny41IDM1MS41TDc5LjIgMzM1LjhMODIuMiAzMzMuOUw4OSAzMjMuMUw5NS45IDMxNS4yTDk3LjggMzE1LjJMOTcuOCAzOTYuNUwxMDEuOCAzOTkuNUwxMDUuNyAzOTcuNUwxMjYuMiAzNzguOUwxMzQuMSAzNzRMMTQwLjkgMzY3LjFMMTQwLjkgMjEzLjFaIi8+PC9nPjwvc3ZnPg==") center/contain no-repeat}
 .bname{font-size:12px;letter-spacing:.22em;font-weight:600;white-space:nowrap}
 .bname b{font-weight:600}
 .bar{font-size:10.5px;color:var(--mut);white-space:nowrap;border-inline-start:1px solid var(--line2);padding-inline-start:8px}
@@ -205,9 +203,9 @@ body[data-layout="2"] #pPlan{display:none}
     </div>
     <div class="gsp"></div>
     <select class="sel" id="depth" aria-label="مستوى التفكير">
-      <option value="auto" selected>تلقائي · ٥</option>
-      <option value="fast">سريع · ٥</option>
-      <option value="deep">عميق · ١٠</option>
+      <option value="auto" selected>تلقائي · 5</option>
+      <option value="fast">سريع · 5</option>
+      <option value="deep">عميق · 10</option>
     </select>
     <span class="hbtn ghost tok" id="tokChip" title="رصيد التوكنز">٠</span>
     <button class="hbtn" id="palBtn" aria-label="لوحة الأوامر"><span>⌘</span><span class="lbl">أوامر</span></button>
@@ -225,8 +223,8 @@ body[data-layout="2"] #pPlan{display:none}
     <div class="gh-box">
       <textarea id="homePrompt" rows="3" placeholder="مثال: آلة حاسبة بسيطة بملفات HTML وCSS وJS"></textarea>
       <div class="gh-row">
-        <button class="prim" id="homeBuild"><span id="homeBuildLbl">ابنِ المشروع</span><span id="homeCost" style="opacity:.6">· ٥</span></button>
-        <span class="mini" id="homeHint">٥ توكنز للمشروع الصغير · ١٠ للكبير</span>
+        <button class="prim" id="homeBuild"><span id="homeBuildLbl">ابنِ المشروع</span><span id="homeCost" style="opacity:.6" dir="ltr">· 5</span></button>
+        <span class="mini" id="homeHint">5 tokens for a small project · 10 for a big one</span>
         <span class="gh-kbd">⌘K</span>
       </div>
     </div>
@@ -266,10 +264,10 @@ body[data-layout="2"] #pPlan{display:none}
         <div class="cbox">
           <textarea id="prompt" rows="2" placeholder="اوصف المشروع اللي عايزه…"></textarea>
           <div class="crow">
-            <button class="prim" id="runBtn"><span id="runLbl">ابنِ</span><span id="runCost" style="opacity:.6">· ٥</span></button>
+            <button class="prim" id="runBtn"><span id="runLbl">ابنِ</span><span id="runCost" style="opacity:.6" dir="ltr">· 5</span></button>
             <button class="chipc" id="palChip">⌘K</button>
             <div class="gsp"></div>
-            <span class="mini" id="hint">٥ توكنز للمشروع الصغير · ١٠ للكبير</span>
+            <span class="mini" id="hint">5 tokens for a small project · 10 for a big one</span>
           </div>
         </div>
       </div>
@@ -674,8 +672,8 @@ function paintLabels(){
   $("langBtn").textContent = isAr() ? "EN" : "ع";
   var dp = $("depth");
   if(dp && dp.options.length >= 3){
-    dp.options[1].text = isAr() ? "سريع · ٥" : "Fast · 5";
-    dp.options[2].text = isAr() ? "عميق · ١٠" : "Deep · 10";
+    dp.options[1].text = isAr() ? "سريع · 5" : "Fast · 5";
+    dp.options[2].text = isAr() ? "عميق · 10" : "Deep · 10";
   }
   var pl = document.querySelector("#palBtn .lbl"); if(pl) pl.textContent = t("cmds");
   var ml = document.querySelector("#menuBtn .lbl"); if(ml) ml.textContent = t("projects");
@@ -696,9 +694,9 @@ function paintLabels(){
 }
 function paintCost(){
   var d = decideDepth($("prompt").value || "");
-  $("runCost").textContent = "· " + arNum(costOf(d));
+  $("runCost").textContent = "· " + costOf(d);
   var sel = $("depth");
-  if(sel && sel.value === "auto") sel.options[0].text = (isAr() ? "تلقائي · " + arNum(costOf(d)) : "Auto · " + costOf(d));
+  if(sel && sel.value === "auto") sel.options[0].text = (isAr() ? "تلقائي · " : "Auto · ") + costOf(d);
 }
 
 /* ---- the run: one streamed call, panels fill as it writes ---- */
@@ -1068,7 +1066,7 @@ function renderHome(){
   if(l) l.textContent = isAr() ? "اوصف مشروعك في سطر: هو يخطط، يكتب كل الملفات، ويعرضهالك شغالة — وتقدر تعدّل عليه بعد كده." : "Describe your project in one line: it plans, writes every file and shows it running — then you can ask for changes.";
   if(f) f.textContent = isAr() ? "المساحة فيها المحادثة والخطة والملفات والمعاينة — بتفتح أول ما تبني." : "The workspace holds the conversation, plan, files and preview. It opens as soon as you build.";
   if(hb) hb.textContent = isAr() ? "ابنِ المشروع" : "Build the project";
-  if(hh) hh.textContent = t("hint");
+  if(hh) hh.textContent = isAr() ? "5 توكنز للمشروع الصغير · 10 للكبير" : "5 tokens for a small project · 10 for a big one";
   var hp = $("homePrompt");
   if(hp) hp.placeholder = isAr() ? "مثال: آلة حاسبة بسيطة بملفات HTML وCSS وJS" : "e.g. a simple calculator in separate HTML, CSS and JS files";
   paintHomeCost();
@@ -1076,7 +1074,7 @@ function renderHome(){
 function paintHomeCost(){
   var hp = $("homePrompt"); if(!hp) return;
   var d = decideDepth(hp.value || "");
-  $("homeCost").textContent = "· " + arNum(costOf(d));
+  $("homeCost").textContent = "· " + costOf(d);
 }
 function enterWorkspace(){
   document.body.classList.add("inws"); renderAll();
