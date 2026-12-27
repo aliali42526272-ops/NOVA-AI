@@ -93,8 +93,63 @@ function mintKeyOk(key) {
   }
 }
 
+
+// same guard as /api/chat: only the owner's page may call this from a browser,
+// and one client cannot hammer it (mint attempts included).
+const ALLOW_HOSTS = new Set(["nova-ai-wine-tau.vercel.app", "localhost", "127.0.0.1", "aliali42526272-ops.github.io"]);
+const PREVIEW_ORIGIN = "https://aliali42526272-ops.github.io";
+const WINDOW_MS = 10 * 60 * 1000;
+const PER_CLIENT = 30;
+const hits = new Map();
+
+function clientIp(req) {
+  const f = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  return f || String((req.socket && req.socket.remoteAddress) || "unknown");
+}
+function hostOf(v) {
+  try { return new URL(v).hostname.toLowerCase(); } catch (_) { return ""; }
+}
+function sameOrigin(req) {
+  const origin = req.headers.origin;
+  const referer = req.headers.referer;
+  if (origin) return ALLOW_HOSTS.has(hostOf(origin));
+  if (referer) return ALLOW_HOSTS.has(hostOf(referer));
+  return true;
+}
+function allow(ip) {
+  const now = Date.now();
+  const row = hits.get(ip);
+  if (!row || now - row.start > WINDOW_MS) { hits.set(ip, { start: now, n: 1 }); return true; }
+  if (row.n >= PER_CLIENT) return false;
+  row.n += 1;
+  if (hits.size > 5000) hits.clear();
+  return true;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+
+  const reqOrigin = String(req.headers.origin || "");
+  if (reqOrigin === PREVIEW_ORIGIN) {
+    res.setHeader("Access-Control-Allow-Origin", PREVIEW_ORIGIN);
+    res.setHeader("Access-Control-Allow-Headers", "content-type");
+    res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
+    res.setHeader("Vary", "Origin");
+  }
+  if (req.method === "OPTIONS") {
+    res.status(204).end();
+    return;
+  }
+
+  if (!sameOrigin(req)) {
+    res.status(403).json({ ok: false, error: "origin" });
+    return;
+  }
+  if (!allow(clientIp(req))) {
+    res.setHeader("Retry-After", "60");
+    res.status(429).json({ ok: false, error: "rate" });
+    return;
+  }
 
   if (!masterKey()) {
     res.status(503).json({ ok: false, error: "not_configured", message: "Gift codes are not set up on this deployment." });
