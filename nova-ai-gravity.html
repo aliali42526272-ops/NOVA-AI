@@ -987,6 +987,8 @@ function paintLabels(){
   var q4 = $("impBtn"); if(q4) q4.textContent = isAr() ? "افتح ملف HTML" : "Open an HTML file";
   var tb = $("toolsBtn"); if(tb) tb.title = isAr() ? "أدوات المشروع" : "Project tools";
   var pi = $("palInput"); if(pi) pi.placeholder = isAr() ? "اكتب أمر…" : "Type a command…";
+  var cbt = document.querySelector(".cmdbar .cb-txt");
+  if(cbt) cbt.textContent = isAr() ? "اطلب تعديل أو اسأل عن المشروع" : "Ask for a change, or ask about the project";
   var ph2 = $("palHead"); if(ph2) ph2.textContent = isAr() ? "الأوامر" : "Commands";
   var pf = $("palHint"); if(pf) pf.textContent = isAr() ? "↑↓ للتنقل · Enter للتشغيل · Esc للإغلاق" : "↑↓ to move · Enter to run · Esc to close";
   $("honestTxt").innerHTML = isAr()
