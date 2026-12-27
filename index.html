@@ -1828,10 +1828,25 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     saveStore(); renderHistory();
   }
   function fmtDate(ts){
-    var d = new Date(ts), diff = (Date.now() - ts) / 60000;
-    if(diff < 60) return "دلوقتي";
-    if(diff < 1440) return Math.round(diff/60) + " ساعة";
+    var d = new Date(ts), diff = (Date.now() - ts) / 60000, en = (LANG === "en");
+    if(diff < 60) return en ? "just now" : "دلوقتي";
+    if(diff < 1440){
+      var h = Math.round(diff/60);
+      if(en) return h + (h === 1 ? " hour ago" : " hours ago");
+      return h + " ساعة";
+    }
+    var days = Math.floor(diff/1440);
+    if(days < 7){
+      if(en) return days + (days === 1 ? " day ago" : " days ago");
+      return days + " يوم";
+    }
     return d.getDate() + "/" + (d.getMonth()+1);
+  }
+  function snippet(raw){
+    var t = String(raw || "");
+    if(/<svg[\s>]/i.test(t) || /^\s*<(!doctype|html|div|svg|table)/i.test(t)) return (LANG === "en" ? "Image" : "صورة");
+    if(/^\s*```/.test(t)) return (LANG === "en" ? "Code" : "كود");
+    return plain(t);
   }
   function renderHistory(){
     var list = $("histList"), empty = $("histEmpty");
@@ -2071,7 +2086,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     }
     store.threads.forEach(function(t){
       var lastRaw = t.msgs.length ? (t.msgs[t.msgs.length-1].text || "صورة") : "";
-      var last = plain(lastRaw);
+      var last = snippet(lastRaw);
       panelBody.appendChild(rowEl(t.title, fmtDate(t.at) + " · " + last.slice(0,60),
         function(){ openThread(t.id); },
         function(){
