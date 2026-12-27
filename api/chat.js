@@ -71,15 +71,59 @@ function dedupe(list) {
   return out;
 }
 
+function hasArabic(t) { return /[\u0600-\u06FF]/.test(String(t || "")); }
+
+async function ddg(query, ms) {
+  const out = [];
+  const html = await grab("https://lite.duckduckgo.com/lite/?q=" + encodeURIComponent(query), ms);
+  if (!html) return out;
+  const re = /<a[^>]+class="result-link"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    const url = dec(m[1]);
+    const title = dec(m[2].replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
+    if (!/^https?:\/\//.test(url) || title.length < 8) continue;
+    out.push({ title, url });
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+const FEEDS_AR = [
+  "https://www.youm7.com/rss/SectionRss?SectionID=65",
+  "https://feeds.bbci.co.uk/arabic/rss.xml",
+  "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9",
+  "https://www.skynewsarabia.com/web/rss/1.xml"
+];
+const FEEDS_EN = [
+  "https://feeds.bbci.co.uk/news/world/rss.xml",
+  "https://www.aljazeera.com/xml/rss/all.xml",
+  "https://feeds.npr.org/1001/rss.xml"
+];
+
 async function discover(query) {
   const q = encodeURIComponent(query);
-  const [ar, en, bing] = await Promise.all([
+  const ar = hasArabic(query);
+  const [googleAr, googleEn, bing, duck] = await Promise.all([
     rss("https://news.google.com/rss/search?q=" + q + "&hl=ar&gl=EG&ceid=EG:ar", 9000),
     rss("https://news.google.com/rss/search?q=" + q + "&hl=en-US&gl=US&ceid=US:en", 9000),
-    rss("https://www.bing.com/news/search?q=" + q + "&format=rss", 9000)
+    rss("https://www.bing.com/news/search?q=" + q + "&format=rss", 9000),
+    ddg(query, 9000)
   ]);
-  let hits = dedupe([].concat(ar, en, bing)).filter((h) => !SKIP.test(h.url));
-  hits = hits.slice(0, 6);
+  const used = [];
+  if (googleAr.length) used.push("google-ar");
+  if (googleEn.length) used.push("google-en");
+  if (bing.length) used.push("bing");
+  if (duck.length) used.push("ddg");
+
+  let hits = dedupe([].concat(duck, googleAr, googleEn, bing)).filter((h) => !SKIP.test(h.url));
+
+  if (hits.length < 3) {
+    const feeds = ar ? FEEDS_AR : FEEDS_EN;
+    const got = await Promise.all(feeds.map((u) => rss(u, 8000)));
+    got.forEach((list, i) => { if (list.length) { used.push("feed" + i); hits = hits.concat(list); } });
+    hits = dedupe(hits).filter((h) => !SKIP.test(h.url));
+  }
 
   if (hits.length < 3) {
     for (const lang of ["ar", "en"]) {
@@ -87,13 +131,16 @@ async function discover(query) {
         q + "&format=json&srlimit=3&origin=*", 7000);
       try {
         const o = JSON.parse(j);
-        for (const it of (o.query && o.query.search) || []) {
+        const got = (o.query && o.query.search) || [];
+        if (got.length) used.push("wiki-" + lang);
+        for (const it of got) {
           hits.push({ title: it.title, url: "https://" + lang + ".wikipedia.org/wiki/" + encodeURIComponent(it.title.replace(/ /g, "_")) });
         }
       } catch (_) {}
       if (hits.length >= 4) break;
     }
   }
+  discover.lastFeeds = used.join(",");
   return dedupe(hits).slice(0, 5);
 }
 
@@ -228,6 +275,7 @@ module.exports = async function handler(req, res) {
         }]);
       }
       res.setHeader("X-Nova-Sources", String(ctx.sources.length));
+      try { res.setHeader("X-Nova-Feeds", String(discover.lastFeeds || "")); } catch (_) {}
     } catch (_) {}
   }
 
