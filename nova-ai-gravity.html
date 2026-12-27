@@ -356,6 +356,19 @@ body{font-size:13.5px;letter-spacing:-.004em;-webkit-font-smoothing:antialiased;
   .gh-chips .chipc{height:34px}
 }
 @media (prefers-reduced-motion:reduce){.hbtn,.chipc,.tabs button{transition:none}}
+
+/* --- pass 2b: phone header keeps the wordmark, composer row never overlaps --- */
+.gh-row{row-gap:8px}
+.gh-row .prim{flex:0 0 auto}
+.gh-row .mini{min-width:0;flex:1 1 40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){
+  .bname{display:block;font-size:8.5px;letter-spacing:.16em}
+  .bar{display:none}
+  .ghead{gap:6px;padding:0 9px}
+  .gh-kbd{display:none}
+  .hbtn{padding:0 8px}
+  .sel{max-width:88px}
+}
 </style>
 </head>
 <body data-view="chat">
