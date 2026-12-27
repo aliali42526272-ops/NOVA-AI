@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/gravity", "destination": "/gravity.html" }
+  ],
   "functions": {
     "api/chat.js": {
       "maxDuration": 60
