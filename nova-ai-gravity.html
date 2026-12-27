@@ -1073,7 +1073,10 @@ function paintHomeCost(){
   var d = decideDepth(hp.value || "");
   $("homeCost").textContent = "· " + arNum(costOf(d));
 }
-function enterWorkspace(){ document.body.classList.add("inws"); renderAll(); }
+function enterWorkspace(){
+  document.body.classList.add("inws"); renderAll();
+  try{ if(window.innerWidth <= 900 && !(P().msgs || []).length && fileKeys(P()).length) setView("prev"); else setView("chat"); }catch(_){}
+}
 function goHome(){ document.body.classList.remove("inws"); closeSheet(); closePal(); renderHome(); }
 function buildFromHome(){
   var v = ($("homePrompt").value || "").trim();
