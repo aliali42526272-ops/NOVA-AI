@@ -710,7 +710,7 @@ function loadModels(){
     sel.onchange = function(){ if(sel.value === "__connect") askFreeaiToken(); };
     return;
   }
-  fetch(API_BASE + "/api/models", { headers: { "x-freeai-token": t } })
+  fetch(API_BASE + "/api/chat?models=1", { headers: { "x-freeai-token": t, "X-Nova-Client":"nova-web-1" } })
     .then(function(r){ return r.json(); })
     .then(function(j){
       var list = (j && j.models) || [];
