@@ -873,7 +873,7 @@ html[data-theme="light"] .drawer-wrap .drawer{background:#FFFFFF !important;bord
   <input type="file" id="fileInput" accept="image/*,application/pdf,text/*,.pdf,.md,.txt,.csv,.json,.js,.ts,.py,.html,.css,.yml,.yaml,.log,.rtf,.docx,.xlsx" hidden />
   <div class="composer-wrap">
     <div class="composer">
-      <textarea id="input" rows="1" placeholder="اسال عن أي شيء" enterkeyhint="send"></textarea>
+      <textarea id="input" rows="1" placeholder="اسال عن أي شيء" aria-label="اسأل عن أي شيء — Ask anything" enterkeyhint="send"></textarea>
       <div class="attach-row" id="attachRow" hidden>
         <div class="attach-chip" id="attachChip">
           <img id="attachThumb" alt="" />
@@ -1118,7 +1118,7 @@ html[data-theme="light"] .drawer-wrap .drawer{background:#FFFFFF !important;bord
       <div class="s">اكتب الكود اللي وصلك والتوكنز هتتضاف على طول</div>
     </div>
   </div>
-  <input id="giftCode" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="NOVA-XXXX-XX-XXXXXXXXXX"
+  <input id="giftCode" aria-label="كود الهدية — Gift code" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="NOVA-XXXX-XX-XXXXXXXXXX"
          style="width:100%;box-sizing:border-box;background:#121212;border:1px solid #262626;border-radius:14px;color:#fff;font-size:15px;padding:13px 14px;text-align:center;letter-spacing:1px;direction:ltr;font-family:ui-monospace,monospace">
   <button class="gate-primary buy-cta on" id="giftUse" style="margin-top:10px">استخدم الكود</button>
   <div id="giftMsg" style="min-height:18px;padding:8px 4px 2px;text-align:center;font-size:12px;color:var(--muted)"></div>
