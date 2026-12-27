@@ -2295,6 +2295,38 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       .trim();
   }
 
+  function showShareCard(url){
+    var old = document.getElementById("shareCard");
+    if(old) old.remove();
+    var wrap = document.createElement("div");
+    wrap.id = "shareCard";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-label", LANG === "ar" ? "الرد كصورة" : "Reply as an image");
+    wrap.style.cssText = "position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px";
+    var img = document.createElement("img");
+    img.src = url;
+    img.alt = LANG === "ar" ? "الرد كصورة" : "Reply as an image";
+    img.style.cssText = "max-width:min(560px,94vw);max-height:64vh;border-radius:12px;border:1px solid #262626;background:#0c0c0c";
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:10px";
+    var dl = document.createElement("button");
+    dl.textContent = LANG === "ar" ? "تنزيل الصورة" : "Download";
+    dl.style.cssText = "min-height:40px;padding:0 18px;border-radius:999px;background:#fff;color:#0c0c0c;border:0;font-size:13px;font-weight:600";
+    dl.addEventListener("click", function(){
+      var a = document.createElement("a");
+      a.href = url; a.download = "nova-reply.png";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+    var cl = document.createElement("button");
+    cl.textContent = LANG === "ar" ? "إغلاق" : "Close";
+    cl.style.cssText = "min-height:40px;padding:0 18px;border-radius:999px;background:#1a1a1a;color:#fff;border:1px solid #262626;font-size:13px";
+    cl.addEventListener("click", function(){ wrap.remove(); });
+    wrap.addEventListener("click", function(e){ if(e.target === wrap) wrap.remove(); });
+    row.appendChild(dl); row.appendChild(cl);
+    wrap.appendChild(img); wrap.appendChild(row);
+    document.body.appendChild(wrap);
+  }
+
   function shareAsImage(text, done){
     var say = function(m){ if(done) done(m); };
     try{
@@ -2336,10 +2368,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       ctx.fillStyle = "#767676"; ctx.font = '24px "Segoe UI", system-ui, sans-serif';
       ctx.fillText("nova-ai-wine-tau.vercel.app", edge, H - 34);
       var url = cv.toDataURL("image/png");
-      var a = document.createElement("a");
-      a.href = url; a.download = "nova-reply.png";
-      document.body.appendChild(a); a.click(); a.remove();
-      say(LANG === "ar" ? "اتنزلت الصورة" : "Image saved");
+      showShareCard(url);
+      say(LANG === "ar" ? "الصورة جاهزة" : "Image ready");
       return url;
     }catch(e){
       say(LANG === "ar" ? "مش قادر أطلع الصورة هنا" : "Could not make the image here");
