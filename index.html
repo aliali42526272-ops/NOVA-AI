@@ -707,7 +707,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     </div>
   </div>
 
-  <input type="file" id="fileInput" accept="image/*" hidden />
+  <input type="file" id="fileInput" accept="image/*,application/pdf,text/*,.pdf,.md,.txt,.csv,.json,.js,.ts,.py,.html,.css,.yml,.yaml,.log,.rtf" hidden />
   <div class="composer-wrap">
     <div class="composer">
       <textarea id="input" rows="1" placeholder="اسال عن أي شيء" enterkeyhint="send"></textarea>
@@ -823,6 +823,10 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     <button class="tool-pill" data-tool="app">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 4 5.5 5.5-3 3-5.5-5.5 3-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11 7.5 5 13.5 4 20l6.5-1 6-6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
       <span>ابني التطبيق</span>
+    </button>
+    <button class="tool-pill" data-tool="search">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.2" stroke="currentColor" stroke-width="1.7"/><path d="m15.6 15.6 4.4 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>بحث في الويب</span>
     </button>
 
     <div class="hist-empty" id="histEmpty">لا توجد محادثات بعد</div>
@@ -988,14 +992,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   var NOTRACK_MODEL = "notrack-uncensored";
   var GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
   var PROXY_MODEL = "gemini-3.5-flash-lite";
-  var GEMINI_KEY = (function(){
-    try{
-      var raw = atob("Ggp1GjljCRVtEQpiNTcRBAEuYx4POR4xDgMKARYuGTF2OQ5sKh5sAhgtYwEUNQ4CPREeMAo=");
-      var out = "";
-      for (var i=0;i<raw.length;i++) out += String.fromCharCode(raw.charCodeAt(i) ^ 0x5b);
-      return out;
-    }catch(_){ return ""; }
-  })();
+  var GEMINI_KEY = ""; /* the key lives in the server env var; this page never holds it */
   var GEMINI_MODELS = ["gemini-3.5-flash-lite","gemini-3.5-flash","gemini-3.6-flash","gemini-flash-latest"];
 
   var MODELS = {
@@ -1045,6 +1042,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   /* ===== i18n + prefs ===== */
   var LANG = window.__NOVA_LANG || "en";
   var I18N = [
+    ["بحث في الويب بمصادر","Web search with sources"],
+    ["بحث في الويب","Web search"],
     ["إنشاء الحساب","Create account"],
     ["دخول","Sign in"],
     ["التوكنز","Tokens"],
@@ -1702,17 +1701,24 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   function send(){
     var text = input.value.trim();
     var img = state.pendingImage || null;
-    if((!text && !img) || state.busy) return;
+    var file = state.pendingFile || null;
+    if((!text && !img && !file) || state.busy) return;
     var sendMode = state.mode;
     var outText = text + (sendMode && MODE_HINT[sendMode] ? "\n\n" + MODE_HINT[sendMode] : "");
+    if(file){
+      var head = file.text
+        ? "[file attached: " + file.name + "]\n```\n" + file.text + "\n```\n\n"
+        : "[file attached: " + file.name + " - the contents could not be read, only the name is known]\n\n";
+      outText = head + outText;
+    }
     var model = MODELS[state.model];
     if(state.tokens < model.cost){ addBot().innerHTML = "رصيد التوكنز مش كفاية لهذا النموذج."; return; }
 
     state.busy = true;
-    lastAsk = text || "حلل الصورة دي";
+    lastAsk = text || (img ? "حلل الصورة دي" : (file ? "اقرا الملف ده" : ""));
     input.value = ""; autosize();
-    if(!cur.id){ cur.id = "t" + Date.now(); cur.title = (text || "صورة").slice(0, 40); }
-    cur.msgs.push({ role:"user", text: text || "", img: img || null });
+    if(!cur.id){ cur.id = "t" + Date.now(); cur.title = (text || (img ? "صورة" : (file ? file.name : ""))).slice(0, 40); }
+    cur.msgs.push({ role:"user", text: text || "", img: img || null, file: file ? file.name : null });
     addUser(text, img);
     if(img){
       state.thread.push({ role:"user", content:[
@@ -1741,7 +1747,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       saveTok(); renderTokens();
       state.busy = false;
       setSending(false);
-      if(full && sendMode){
+      if(full && sendMode && sendMode !== "search"){
         var rendered = renderArtifact(bodyEl.parentNode, full, sendMode);
         if(!rendered) repairArtifact(bodyEl.parentNode, full, sendMode);
       }
@@ -1752,14 +1758,24 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     }
 
     var body = buildBody(state.model);
+    if(sendMode === "search") body.search = true;
     var typer = null;
     if(sendMode) body.max_tokens = Math.max(body.max_tokens || 800, 2600);
     var chain = [body];
 
     function attempt(i){
-      var req = i === 0 && state.proxy
-        ? fetch(PROXY, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(chain[0]) })
-        : postDirect(chain[i]);
+      var req;
+      if(i === 0 && state.proxy){
+        req = fetch(PROXY, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(chain[0]) })
+          .then(function(r){ if(!r.ok) throw new Error("proxy " + r.status); return r; })
+          .catch(function(){
+            var nb = JSON.parse(JSON.stringify(body));
+            nb.model = NOTRACK_MODEL; delete nb.search;
+            return postDirect(nb);
+          });
+      } else {
+        req = postDirect(chain[i]);
+      }
       return req.then(function(res){
         if(!res.ok) throw new Error("http " + res.status);
         var acc = ""; typer = makeTyper(bodyEl);
@@ -2288,11 +2304,12 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   var MODE_HINT = {
     image: "[وضع إنشاء صورة] رجّع SVG واحد بس، مغلق بالكامل وبدون سكربتات، بمقاس viewBox=\"0 0 512 512\"، أشكال وخطوط بس بدون نص طويل، جوه بلوك ```svg ... ``` وبدون أي كلام قبله أو بعده.",
     motion: "[وضع معاينة متحركة] رجّع SVG واحد بس مغلق بالكامل، فيه <style> جواه بأنيميشن CSS (transform/opacity)، بمقاس viewBox=\"0 0 512 512\"، بدون سكربتات، جوه بلوك ```svg ... ``` وبدون أي كلام قبله أو بعده.",
+    search: "[وضع البحث] استخدم نتائج الويب المرفقة في الرسالة دي بس. اذكر مصدر كل معلومة برقمه [1] [2] في آخر الجملة، وفي آخر الرد حط قائمة «المصادر» بالروابط كاملة. لو النتائج مش كفاية قول إنك مش لاقي، ومتخترعش مصادر.",
     app: "[وضع بناء تطبيق] رجّع ملف HTML واحد كامل (doctype + style + script جوه، بدون مكتبات خارجية) جوه بلوك ```html ... ``` وبدون أي كلام قبله أو بعده."
   };
   function toolModeLabel(m){
-    if(LANG === "ar") return { image:"إنشاء صورة", motion:"معاينة متحركة", app:"بناء تطبيق" }[m] || "";
-    return { image:"Create image", motion:"Create video", app:"Build an app" }[m] || "";
+    if(LANG === "ar") return { image:"إنشاء صورة", motion:"معاينة متحركة", app:"بناء تطبيق", search:"بحث في الويب بمصادر" }[m] || "";
+    return { image:"Create image", motion:"Create video", app:"Build an app", search:"Web search with sources" }[m] || "";
   }
   function setMode(m){
     state.mode = m || null;
@@ -2462,40 +2479,231 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   Array.prototype.forEach.call(document.querySelectorAll(".tool-pill"), function(b){
     b.addEventListener("click", function(){
       var t = b.getAttribute("data-tool");
-      setMode(t === "motion" ? "motion" : t === "app" ? "app" : "image");
+      setMode(t === "motion" ? "motion" : t === "app" ? "app" : t === "search" ? "search" : "image");
       closeDrawer(); autosize(); input.focus(); setSending(false);
     });
   });
   var fileInput = $("fileInput"), attachRow = $("attachRow"), attachThumb = $("attachThumb"), attachName = $("attachName");
   function clearAttach(){
-    state.pendingImage = null; state.pendingName = "";
-    attachRow.hidden = true; attachThumb.removeAttribute("src");
+    state.pendingImage = null; state.pendingName = ""; state.pendingFile = null;
+    attachRow.hidden = true; attachThumb.removeAttribute("src"); attachThumb.style.display = "";
+  }
+  function showChip(name, isImage){
+    attachName.textContent = name;
+    attachThumb.style.display = isImage ? "" : "none";
+    attachRow.hidden = false;
   }
   $("plusBtn").addEventListener("click", function(){ fileInput.click(); });
   $("attachX").addEventListener("click", function(e){ e.stopPropagation(); clearAttach(); });
+
+  /* ---- PDF: read the text out of the content streams in the browser ---- */
+  function inflateOnce(u8, fmt){
+    try{
+      var ds = new DecompressionStream(fmt);
+      var w = ds.writable.getWriter();
+      try{ w.write(u8).catch(function(){}); w.close().catch(function(){}); }catch(_){}
+      var rd = ds.readable.getReader(), parts = [], total = 0;
+      function finish(){
+        var out = new Uint8Array(total), o = 0;
+        for(var i=0;i<parts.length;i++){ out.set(parts[i], o); o += parts[i].length; }
+        return out;
+      }
+      return (function pump(){
+        return rd.read().then(function(r){
+          if(r.done) return finish();
+          if(r.value && r.value.length){ parts.push(r.value); total += r.value.length; }
+          return pump();
+        }).catch(function(){ return finish(); });
+      })();
+    }catch(_){ return Promise.resolve(null); }
+  }
+  function inflateBytes(u8){
+    if(typeof DecompressionStream === "undefined") return Promise.resolve(null);
+    return inflateOnce(u8, "deflate").then(function(out){
+      if(out && out.length) return out;
+      return inflateOnce(u8, "deflate-raw");
+    });
+  }
+  function hexToStr(h){
+    var out = "";
+    for(var i = 0; i + 4 <= h.length; i += 4){
+      var code = parseInt(h.substr(i, 4), 16);
+      if(code) out += String.fromCharCode(code);
+    }
+    return out;
+  }
+  function readCMaps(chunks){
+    var map = {}, wide = 0;
+    chunks.forEach(function(t){
+      if(!t || (t.indexOf("beginbfchar") < 0 && t.indexOf("beginbfrange") < 0)) return;
+      var reChar = /beginbfchar([\s\S]*?)endbfchar/g, m;
+      while((m = reChar.exec(t))){
+        var pairs = m[1].match(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g) || [];
+        pairs.forEach(function(pr){
+          var g = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/.exec(pr);
+          if(!g) return;
+          map[parseInt(g[1], 16)] = hexToStr(g[2]);
+          if(g[1].length > 2) wide++;
+        });
+      }
+      var reRange = /beginbfrange([\s\S]*?)endbfrange/g;
+      while((m = reRange.exec(t))){
+        var re2 = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g, g2;
+        while((g2 = re2.exec(m[1]))){
+          var lo = parseInt(g2[1], 16), hi = parseInt(g2[2], 16), dst = hexToStr(g2[3]);
+          if(hi - lo > 512) continue;
+          for(var c = lo; c <= hi; c++) map[c] = dst.length ? String.fromCharCode(dst.charCodeAt(0) + (c - lo)) : "";
+          if(g2[1].length > 2) wide++;
+        }
+      }
+    });
+    return { map: map, wide: wide > 0, n: Object.keys(map).length };
+  }
+  function decodeWith(tok, cm){
+    var map = cm.map;
+    var raw = null;
+    if(tok.charAt(0) === "("){
+      raw = tok.slice(1, -1)
+        .replace(/\\([nrtbf()\\])/g, function(_, c){ return c === "n" ? "\n" : c === "r" ? "\r" : c === "t" ? "\t" : (c === "b" || c === "f") ? "" : c; })
+        .replace(/\\([0-7]{1,3})/g, function(_, o){ return String.fromCharCode(parseInt(o, 8)); });
+    }
+    if(raw !== null){
+      if(!cm.n) return raw;
+      var out = "";
+      for(var i = 0; i < raw.length; i++){
+        var code = raw.charCodeAt(i);
+        out += (map[code] !== undefined ? map[code] : raw.charAt(i));
+      }
+      return out;
+    }
+    var hex = tok.slice(1, -1).replace(/\s+/g, "");
+    if(!cm.n) return hexToStr(hex);
+    var step = cm.wide ? 4 : 2, res = "";
+    for(var j = 0; j + step <= hex.length; j += step){
+      var c2 = parseInt(hex.substr(j, step), 16);
+      res += (map[c2] !== undefined ? map[c2] : "");
+    }
+    return res;
+  }
+  function pdfStrings(txt, cm){
+    var out = [], re = /\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]{2,}>/g, m;
+    while((m = re.exec(txt))){
+      var v = decodeWith(m[0], cm || { map: {}, wide: false, n: 0 });
+      if(v && v.trim()) out.push(v);
+    }
+    return out.join(" ");
+  }
+  function readable(txt){
+    if(!txt) return 0;
+    var good = 0, all = 0;
+    for(var i = 0; i < txt.length; i++){
+      var c = txt.charCodeAt(i);
+      all++;
+      if(c === 10 || c === 13 || c === 9 || c === 32){ good++; continue; }
+      if(c >= 32 && c <= 126){ good++; continue; }
+      if(c >= 0x0600 && c <= 0x06FF){ good++; continue; }
+      if(c >= 0xFB50 && c <= 0xFDFF){ good++; continue; }
+      if(c >= 0xFE70 && c <= 0xFEFF){ good++; continue; }
+      if(c >= 0x0590 && c <= 0x05FF){ good++; continue; }
+      if(c >= 0x00C0 && c <= 0x024F){ good++; continue; }
+      if(c >= 0x2000 && c <= 0x206F){ good++; continue; }
+    }
+    return all ? good / all : 0;
+  }
+  function pdfText(buf){
+    var bytes = new Uint8Array(buf), latin = new TextDecoder("latin1").decode(bytes);
+    var jobs = [], chunks = [], re = /stream\r?\n/g, m;
+    while((m = re.exec(latin))){
+      var start = m.index + m[0].length, end = latin.indexOf("endstream", start);
+      if(end < 0) break;
+      var head = latin.slice(Math.max(0, m.index - 500), m.index);
+      if(/\/Image|DCTDecode|JPXDecode|CCITTFaxDecode/.test(head)){
+        chunks.push("");
+      } else if(/FlateDecode/.test(head)){
+        var idx = chunks.length; chunks.push("");
+        var stop = end;
+        while(stop > start && (bytes[stop-1] === 10 || bytes[stop-1] === 13 || bytes[stop-1] === 32)) stop--;
+        (function(i2, raw){
+          jobs.push(inflateBytes(raw).then(function(inf){ if(inf) chunks[i2] = new TextDecoder("latin1").decode(inf); }));
+        })(idx, bytes.subarray(start, stop).slice(0));
+      } else {
+        chunks.push(latin.slice(start, end));
+      }
+      re.lastIndex = end + 9;
+    }
+    return Promise.all(jobs).then(function(){
+      var cm = readCMaps(chunks);
+      var txt = chunks.filter(Boolean).map(function(t){ return pdfStrings(t, cm); }).join("\n")
+        .replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+      if(readable(txt) < 0.7) return "";
+      return txt;
+    });
+  }
+
+  var TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|js|mjs|ts|tsx|jsx|py|rb|go|rs|java|c|h|cpp|cs|php|sh|bash|zsh|yml|yaml|toml|ini|cfg|conf|log|sql|html|htm|css|scss|xml|svg)$/i;
+
   fileInput.addEventListener("change", function(){
     var f = fileInput.files && fileInput.files[0];
-    if(!f) return;
-    if(!/^image\//.test(f.type)){ toast("الصور بس هي المدعومة حالياً"); fileInput.value = ""; return; }
-    var reader = new FileReader();
-    reader.onload = function(){
-      var img = new Image();
-      img.onload = function(){
-        var max = 1024, w = img.width, h = img.height;
-        if(Math.max(w,h) > max){ var k = max / Math.max(w,h); w = Math.round(w*k); h = Math.round(h*k); }
-        var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-        cv.getContext("2d").drawImage(img, 0, 0, w, h);
-        var out = cv.toDataURL("image/jpeg", 0.82);
-        state.pendingImage = out; state.pendingName = f.name || "صورة";
-        attachThumb.src = out; attachName.textContent = state.pendingName;
-        attachRow.hidden = false;
-      };
-      img.onerror = function(){ toast("مش قادر أقرا الصورة دي"); };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(f);
     fileInput.value = "";
+    if(!f) return;
+    var name = f.name || "file";
+    state.pendingFile = null;
+
+    if(/^image\//.test(f.type)){
+      var reader = new FileReader();
+      reader.onload = function(){
+        var img = new Image();
+        img.onload = function(){
+          var max = 1024, w = img.width, h = img.height;
+          if(Math.max(w,h) > max){ var k = max / Math.max(w,h); w = Math.round(w*k); h = Math.round(h*k); }
+          var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+          cv.getContext("2d").drawImage(img, 0, 0, w, h);
+          var out = cv.toDataURL("image/jpeg", 0.82);
+          state.pendingImage = out; state.pendingName = name;
+          attachThumb.src = out; showChip(name, true); autosize();
+        };
+        img.onerror = function(){ toast(LANG === "ar" ? "مش قادر أقرا الصورة دي" : "Could not read that image"); };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+      return;
+    }
+
+    if(f.size > 12 * 1024 * 1024){
+      toast(LANG === "ar" ? "الملف كبير، خليه تحت 12 ميجا" : "That file is over 12 MB");
+      return;
+    }
+
+    if(/pdf$/i.test(f.type) || /\.pdf$/i.test(name)){
+      showChip(name, false); autosize();
+      f.arrayBuffer().then(function(buf){ return pdfText(buf); }).then(function(txt){
+        txt = (txt || "").slice(0, 24000);
+        state.pendingFile = { name: name, text: txt, kind: "pdf" };
+        if(!txt) toast(LANG === "ar" ? "الـ PDF ده صور مش نص، مقدرتش أقرا محتواه" : "That PDF is scanned images, there is no text to read");
+        autosize();
+      }).catch(function(){
+        state.pendingFile = { name: name, text: "", kind: "pdf" };
+        toast(LANG === "ar" ? "مقدرتش أقرا الـ PDF ده" : "Could not read that PDF");
+      });
+      return;
+    }
+
+    if(/^text\//.test(f.type) || TEXT_EXT.test(name)){
+      showChip(name, false); autosize();
+      var fr2 = new FileReader();
+      fr2.onload = function(){
+        state.pendingFile = { name: name, text: String(fr2.result || "").slice(0, 24000), kind: "text" };
+        autosize();
+      };
+      fr2.readAsText(f);
+      return;
+    }
+
+    state.pendingFile = { name: name, text: "", kind: "bin" };
+    showChip(name, false); autosize();
+    toast(LANG === "ar" ? "هبعت اسم الملف بس، النوع ده مش بيتقرا" : "Only the file name goes through for this type");
   });
+
   $("tokensPill").addEventListener("click", function(){ openDrawer(); });
 
   var SUGG = {
