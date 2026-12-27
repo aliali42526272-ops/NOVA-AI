@@ -1254,6 +1254,7 @@ function openSheet(mode){
       { g:"proj", ic:"cols",  t:isAr() ? "قوالب البداية" : "Starter templates", run:function(){ openSheet("tpl"); } },
       { g:"proj", ic:"plus",  t:isAr() ? "خط المشروع" : "Project font", run:function(){ openSheet("font"); } },
       { g:"proj", ic:"eye",   t:isAr() ? "ألوان المشروع" : "Project colours", run:function(){ openSheet("color"); } },
+      { g:"proj", ic:"copy",  t:isAr() ? "نسخ رابط المشروع" : "Copy project link", run:function(){ closeSheet(); shareLink(); } },
       { g:"more", ic:"hourglass", t:t("soon"), run:function(){ openSheet("soon"); } },
       { g:"more", ic:"back",  t:t("back"), run:function(){ location.href = "./"; } }
     ];
@@ -1381,6 +1382,7 @@ function palCommands(){
     { g:"actions", ic:"branch", t:isAr()?"فرع من المشروع الحالي":"Fork this project", k:"⌘B", run:function(){ fork(); } },
     { g:"actions", ic:"down", t:isAr()?"تحميل المشروع كملف HTML":"Download project as one HTML file", k:"⌘S", run:function(){ download(); } },
     { g:"actions", ic:"copy", t:isAr()?"نسخ الملف المفتوح":"Copy the open file", k:"", run:function(){ copyFile(); } },
+    { g:"actions", ic:"copy", t:isAr()?"نسخ رابط المشروع":"Copy a link to this project", k:"", run:function(){ shareLink(); } },
     { g:"go", ic:"file", t:isAr()?"الملفات":"Files", k:"", run:function(){ setSpace("files"); } },
     { g:"go", ic:"eye", t:isAr()?"المعاينة":"Preview", k:"", run:function(){ setSpace("prev"); } },
     { g:"go", ic:"grid", t:isAr()?"المشاريع":"Projects", k:"", run:function(){ openSheet("projects"); } },
@@ -1653,6 +1655,31 @@ function askDelete(btn, p){
   btn.dataset.armed = "1"; btn.textContent = "×?"; btn.classList.add("armed");
   setTimeout(function(){ if(btn){ btn.dataset.armed = ""; btn.textContent = "×"; btn.classList.remove("armed"); } }, 2800);
 }
+function b64e(str){ try{ return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }catch(_){ return ""; } }
+function b64d(b){ try{ return decodeURIComponent(escape(atob(String(b).replace(/-/g,"+").replace(/_/g,"/")))); }catch(_){ return ""; } }
+function shareLink(){
+  var p = P(); if(!p) return;
+  var files = p.files || {}, keys = Object.keys(files);
+  if(!keys.length){ toast(isAr() ? "مفيش ملفات تشاركها لسه" : "Nothing to share yet"); return; }
+  var url = location.origin + location.pathname + "#p=" + b64e(JSON.stringify({ n:p.name, t:p.title || "", f:files }));
+  if(url.length > 14000){ toast(isAr() ? "المشروع كبير على رابط — نزّله ملفات" : "Too big for a link — download it instead"); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){ toast(isAr() ? "الرابط اتنسخ" : "Link copied"); }, function(){ fallbackCopy(url); });
+  } else fallbackCopy(url);
+}
+function importFromHash(){
+  var m = null;
+  try{ m = /#p=([A-Za-z0-9_-]+)/.exec(location.hash || ""); }catch(_){ return; }
+  if(!m) return;
+  var data = null;
+  try{ data = JSON.parse(b64d(m[1])); }catch(_){ return; }
+  if(!data || !data.f || typeof data.f !== "object") return;
+  var p = newProject(String(data.n || "مشروع") + (isAr() ? " · مشترك" : " · shared"));
+  p.files = data.f; p.title = String(data.t || ""); p.built = Object.keys(data.f).length > 0;
+  store.projects.push(p); store.active = p.id; curFile = ""; saveStore();
+  try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){}
+  toast(isAr() ? "المشروع المشترك اتفتح" : "Shared project opened");
+}
 function fork(){
   var p = P(), c = JSON.parse(JSON.stringify(p));
   c.id = uid(); c.at = Date.now();
@@ -1763,7 +1790,7 @@ function insertMention(k){
 
 /* ---- wiring ---- */
 function init(){
-  loadStore(); applyLayout(); paintLabels(); renderAll();
+  loadStore(); importFromHash(); applyLayout(); paintLabels(); renderAll();
   var dp = $("depth");
   dp.value = store.depth || "auto";
   dp.addEventListener("change", function(){ store.depth = dp.value; saveStore(); paintCost(); });
