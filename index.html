@@ -1477,6 +1477,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   }
   function fmt(text){
     var out = esc(text);
+    /* upstream sometimes leaks a bare English "Done" inside an Arabic word; it is not content */
+    out = out.replace(/([\u0600-\u06FF])Done(?=[\u0600-\u06FF])/g, "$1");
     var blocks = [];
     out = out.replace(/```([a-zA-Z0-9+#-]*)\n([\s\S]*?)```/g, function(_,lang,code){
       var body = code.replace(/\n$/,"");
@@ -2227,10 +2229,18 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     });
   }
 
+  function replyOnly(str){
+    return String(str || "")
+      .replace(/^\s*NOVA\s*\n/i, "")
+      .replace(/\n\s*(?:#{1,6}\s*)?(?:الرد المتوقع|Expected (?:reply|next))[\s\S]*$/i, "")
+      .replace(/\n\s*\d*\s*(?:token|tokens|توكن|توكنز)\s*$/i, "")
+      .trim();
+  }
+
   function shareAsImage(text, done){
     var say = function(m){ if(done) done(m); };
     try{
-      var raw = String(text || "").replace(/\n\s*#{1,6}\s*(?:الرد المتوقع|Expected (?:reply|next))[\s\S]*$/i, "").trim();
+      var raw = replyOnly(text);
       if(!raw) raw = " ";
       var W = 1080, PAD = 64, FS = 34, LH = 54, HEAD = 96;
       var cv = document.createElement("canvas"), ctx = cv.getContext("2d");
@@ -2288,7 +2298,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       '</div>';
     slot.querySelector('[data-a="copy"]').addEventListener("click", function(){
       var done = function(){ toast("اتنسخ الرد"); };
-      var draft = String(text).replace(/\n\s*#{1,6}\s*(?:الرد المتوقع|Expected (?:reply|next))[\s\S]*$/i, "").trim();
+      var draft = replyOnly(text);
       if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(draft).then(done, function(){ toast("مش قادر أنسخ هنا"); }); }
       else { toast("النسخ مش متاح في المتصفح ده"); }
     });
