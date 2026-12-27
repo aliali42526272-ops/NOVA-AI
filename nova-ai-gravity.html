@@ -2417,7 +2417,7 @@ else init();
     var box = el('div','ilb-box');
     var x = el('button','ilb-x','✕'); x.type='button'; x.setAttribute('aria-label', isRtl()?'إغلاق':'Close');
     var body = el('div'); body.id='ilbBody';
-    var bar = el('div','ilb-bar');
+    var bar = el('div','ilb-bar'); bar.id='ilbBar'; bar.style.visibility='hidden';
     var p = el('span','ilb-p'); p.id='ilbPrompt';
     var dl = el('a','ilb-b', isRtl()?'تحميل':'Download'); dl.id='ilbDl'; dl.download='nova-image.jpg';
     var open = el('a','ilb-b', isRtl()?'فتح بالحجم الكامل':'Open full size'); open.id='ilbOpen'; open.target='_blank'; open.rel='noopener';
@@ -2432,7 +2432,7 @@ else init();
   function close(){ if(BOX) BOX.hidden = true; }
   function url(prompt){
     var seed = Math.floor(Math.random()*1000000);
-    return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=1024&height=1024&nologo=true&seed=' + seed;
+    return 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=768&height=768&seed=' + seed;
   }
   function generate(prompt){
     var b = panel();
@@ -2452,13 +2452,24 @@ else init();
       body.innerHTML = '';
       im.alt = prompt; im.referrerPolicy = 'no-referrer';
       body.appendChild(im);
-      b.querySelector('#ilbDl').href = src;
-      b.querySelector('#ilbOpen').href = src;
+      var barEl = b.querySelector('#ilbBar'); if(barEl) barEl.style.visibility = 'visible';
+      var dlEl = b.querySelector('#ilbDl'), opEl = b.querySelector('#ilbOpen');
+      dlEl.href = src; opEl.href = src;
+      dlEl.removeAttribute('download');
+      dlEl.addEventListener('click', function(ev){
+        ev.preventDefault();
+        fetch(src, { mode:'cors' }).then(function(r){ return r.blob(); }).then(function(bl){
+          var u = URL.createObjectURL(bl), a = document.createElement('a');
+          a.href = u; a.download = 'nova-image-' + Date.now() + '.jpg';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(u); }, 8000);
+        }).catch(function(){ window.open(src, '_blank', 'noopener'); });
+      }, { once:false });
       var cost = price();
       if(window.NOVA_APP && window.NOVA_APP.spend){
         if(!window.NOVA_APP.spend(cost)){ window.NOVA_APP.toast && window.NOVA_APP.toast(isRtl()?'الرصيد مش كافي':'Not enough tokens'); }
       }
-      var note = el('div', null, isRtl() ? ('خصم ' + cost + ' توكن · الرصيد ' + (balance()==null?'':balance())) : ('Charged ' + cost + ' tokens · balance ' + (balance()==null?'':balance())));
+      var note = el('div', null, isRtl() ? ('خصم ' + cost + ' توكن · الرصيد ' + (balance()==null?'':balance()) + ' · خدمة مجانية ٧٦٨ بكسل، وفيها علامة صغيرة') : ('Charged ' + cost + ' tokens · balance ' + (balance()==null?'':balance()) + ' · free service, 768px, small logo'));
       note.style.cssText = 'font-size:11px;color:#7C7C7C;margin-top:2px';
       body.appendChild(note);
     };
