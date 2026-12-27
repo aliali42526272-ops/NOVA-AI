@@ -64,7 +64,20 @@ function scrubLine(line) {
 }
 
 function scrub(s) {
-  return String(s)
+  const t = String(s);
+  const trim = t.trim();
+  // a non-streaming reply arrives as one JSON object, not SSE: clean it whole,
+  // otherwise provider metadata (extra_content.google...) would pass untouched
+  if (trim.charAt(0) === "{" && trim.charAt(trim.length - 1) === "}") {
+    try {
+      const o = JSON.parse(trim);
+      clean(o);
+      if (o.model !== undefined) o.model = NEUTRAL_ID;
+      if (o.id !== undefined) o.id = NEUTRAL_ID;
+      return JSON.stringify(o);
+    } catch (_) {}
+  }
+  return t
     .split("\n")
     .map((l) => (l ? scrubLine(l) : l))
     .join("\n");
