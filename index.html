@@ -1036,6 +1036,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       <div class="ss-card">
         <button class="ss-row" id="prefEnter"><span>إرسال بـ Enter</span><span class="ss-switch" id="swEnter"><i></i></span></button>
         <button class="ss-row" id="prefCost"><span>إظهار تكلفة التوكنز</span><span class="ss-switch" id="swCost"><i></i></span></button>
+        <button class="ss-row" id="prefNotif"><span>تنبيهات NOVA</span><span class="ss-switch" id="swNotif"><i></i></span></button>
         <button class="ss-row" id="prefSound"><span>صوت الكتابة</span><span class="ss-switch" id="swSound"><i></i></span></button>
       </div>
     </div>
@@ -2883,6 +2884,103 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       closeDrawer(); autosize(); input.focus(); setSending(false);
     });
   });
+  /* ===== NOVA notifications: real OS notifications while the app is alive, honest about push ===== */
+  var NOTIF_KEY = "nova_notif_v1";
+  var notifState = { on: false, lastDay: "", idx: 0 };
+  try{ var _n = JSON.parse(localStorage.getItem(NOTIF_KEY) || "null"); if(_n){ notifState.on = !!_n.on; notifState.lastDay = _n.lastDay || ""; notifState.idx = _n.idx || 0; } }catch(_){}
+  function saveNotif(){ try{ localStorage.setItem(NOTIF_KEY, JSON.stringify(notifState)); }catch(_){} }
+  var NOTIF_LINES = [
+    { ar: "إنت فين؟ بقالك كتير ما فتحتنيش.", en: "Where have you been? You have not opened me in a while." },
+    { ar: "وحشتني. تعالى نكمل اللي بدأناه.", en: "I missed you. Let us pick up where we left off." },
+    { ar: "فيه حاجة ناقصة من امبارح… تحب نخلصها؟", en: "Something from yesterday is still open. Shall we finish it?" },
+    { ar: "أنا هنا لو احتاجتني. سؤال واحد وأنا معاك.", en: "I am here if you need me. One question and I am with you." },
+    { ar: "لسه فاكر آخر حاجة كلمتني فيها.", en: "I still remember the last thing you asked me." }
+  ];
+  function notifLang(){ return (document.documentElement.lang || LANG) === "en" ? "en" : "ar"; }
+  function notifQuiet(d){
+    var h = d.getHours();
+    return (h >= 22 || h < 9);
+  }
+  function notifDayKey(d){ return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function notifSupported(){ return ("Notification" in window); }
+  function notifCanFire(now){
+    if(!notifState.on) return false;
+    if(!notifSupported() || Notification.permission !== "granted") return false;
+    if(notifQuiet(now)) return false;
+    if(notifState.lastDay === notifDayKey(now)) return false;
+    return true;
+  }
+  function notifNextLine(){
+    var ln = NOTIF_LINES[notifState.idx % NOTIF_LINES.length];
+    notifState.idx = (notifState.idx + 1) % NOTIF_LINES.length;
+    saveNotif();
+    return ln[notifLang()];
+  }
+  function notifPaint(){
+    var sw = $("swNotif");
+    if(sw) sw.classList.toggle("on", !!notifState.on);
+  }
+  function notifFire(now){
+    now = now || new Date();
+    if(!notifCanFire(now)) return false;
+    var body = notifNextLine();
+    notifState.lastDay = notifDayKey(now);
+    saveNotif();
+    var title = "NOVA AI";
+    var opts = { body: body, icon: "/icon-192.png", badge: "/icon-192.png", tag: "nova-nudge", lang: notifLang() === "en" ? "en" : "ar", dir: notifLang() === "en" ? "ltr" : "rtl" };
+    try{
+      if(navigator.serviceWorker && navigator.serviceWorker.getRegistration){
+        navigator.serviceWorker.getRegistration().then(function(reg){
+          if(reg && reg.showNotification){ reg.showNotification(title, opts); }
+          else { new Notification(title, opts); }
+        }).catch(function(){ try{ new Notification(title, opts); }catch(_){} });
+        return true;
+      }
+      new Notification(title, opts);
+      return true;
+    }catch(e){ return false; }
+  }
+  function notifToggle(){
+    if(notifState.on){ notifState.on = false; saveNotif(); notifPaint(); toast(notifLang() === "en" ? "Notifications off." : "التنبيهات اتقفلت خلاص."); return; }
+    if(!notifSupported()){
+      toast(notifLang() === "en" ? "This browser has no notifications. Try Chrome or Safari." : "المتصفح ده مش بيدعم التنبيهات. جرّب كروم أو سفاري.");
+      return;
+    }
+    var ask;
+    try{ ask = Notification.requestPermission(); }catch(e){ ask = null; }
+    var done = function(perm){
+      if(perm === "granted"){
+        notifState.on = true; saveNotif(); notifPaint();
+        toast(notifLang() === "en" ? "On. One nudge a day, quiet at night." : "تمام. تنبيه واحد في اليوم، وهادية بالليل.");
+      } else {
+        notifState.on = false; saveNotif(); notifPaint();
+        toast(notifLang() === "en" ? "The browser blocked notifications. Allow them from the site settings." : "المتصفح رفض التنبيهات. اسمح بيها من إعدادات الموقع.");
+      }
+    };
+    if(ask && ask.then){ ask.then(done).catch(function(){ done("denied"); }); }
+    else { done(Notification.permission); }
+  }
+  function notifTick(){
+    try{ notifFire(new Date()); }catch(_){}
+  }
+  (function(){
+    var row = $("prefNotif");
+    if(row) row.addEventListener("click", notifToggle);
+    notifPaint();
+    try{ setInterval(notifTick, 60000); }catch(_){}
+    try{
+      document.addEventListener("visibilitychange", function(){ if(!document.hidden) notifTick(); });
+    }catch(_){}
+  })();
+  window.__novaNotif = {
+    state: function(){ return { on: notifState.on, lastDay: notifState.lastDay, idx: notifState.idx, perm: (notifSupported() ? Notification.permission : "unsupported") }; },
+    canFire: function(d){ return notifCanFire(d || new Date()); },
+    fire: function(d){ return notifFire(d || new Date()); },
+    next: function(){ var ln = NOTIF_LINES[notifState.idx % NOTIF_LINES.length]; return ln[notifLang()]; },
+    toggle: notifToggle,
+    lines: NOTIF_LINES.length
+  };
+
   var fileInput = $("fileInput"), attachRow = $("attachRow"), attachThumb = $("attachThumb"), attachName = $("attachName");
   function clearAttach(){
     state.pendingImage = null; state.pendingName = ""; state.pendingFile = null;
