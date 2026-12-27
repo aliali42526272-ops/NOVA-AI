@@ -165,7 +165,7 @@ body:not(.inws) .tabs{display:none}
 .pal.on{display:flex}
 .palbox{width:100%;max-width:560px;background:#0C0C0C;border:1px solid #2A2A2A;border-radius:13px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.8)}
 .palbox input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;outline:none;padding:13px 14px;font-size:13.5px}
-.pallist{max-height:min(56vh,430px);overflow:auto;padding:6px 6px 10px;overscroll-behavior:contain}
+.pallist{max-height:calc(86vh - 140px);overflow:auto;padding:6px 6px 10px;overscroll-behavior:contain}
 .palitem{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;border:1px solid transparent;font-size:13px;color:#DADADA;cursor:pointer}
 .palitem>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .palitem .pi{width:15px;height:15px;flex:0 0 15px;color:#6E6E6E}
@@ -218,7 +218,7 @@ body:not(.inws) .tabs{display:none}
 body[data-layout="2"] .ws{grid-template-columns:352px minmax(0,1fr)}
 body[data-layout="2"] #pPlan{display:none}
 @media (max-width:900px){body[data-layout="2"] .ws{grid-template-columns:1fr}}
-@media (max-width:560px){#hint{display:none}#toolsBtn,#themeBtn{display:none}#pPrev .pt{display:none}#pPrev .ph{gap:4px;padding:0 7px}#pPrev .pbtn{width:22px;font-size:11px}.seg button{padding:0 7px;font-size:10.5px}.bname,.bar{display:none}#palBtn{display:none}.ghead{gap:6px;padding:0 8px}.sel{max-width:92px}}
+@media (max-width:560px){#hint{display:none}#wBtn,#shotBtn{display:none}#toolsBtn,#themeBtn{display:none}#pPrev .pt{display:none}#pPrev .ph{gap:4px;padding:0 7px}#pPrev .pbtn{width:22px;font-size:11px}.seg button{padding:0 7px;font-size:10.5px}.bname,.bar{display:none}#palBtn{display:none}.ghead{gap:6px;padding:0 8px}.sel{max-width:92px}}
 @media (min-width:901px){body[data-view]{--x:0}}
 </style>
 </head>
