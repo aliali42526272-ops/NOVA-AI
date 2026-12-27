@@ -300,6 +300,12 @@ html[data-theme="light"] .pack-row.sel{background:#FFFFFF;border-color:#0A0A0A;b
 
 /* ---------- message actions ---------- */
 .msg-actions{display:flex;align-items:center;gap:2px;margin-top:6px;flex-wrap:wrap;justify-content:flex-start}
+.followups{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+html[dir="rtl"] .followups{direction:rtl}
+.fu{min-height:32px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:#d8d8d8;font-size:12.5px;line-height:1;white-space:nowrap}
+.fu:hover{border-color:#3a3a3a;color:#fff}
+.fu:active{background:#1a1a1a}
+html[data-theme="light"] .fu{color:#2a2a30;background:#f2f2f2;border-color:#e2e2e2}
 html[dir="rtl"] .msg-actions{direction:rtl}
 html[dir="rtl"] .cost-note{margin-inline-start:0;margin-inline-end:4px}
 html[dir="rtl"] .msg.bot{align-self:flex-start}
@@ -2295,6 +2301,11 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       '<button class="act" data-a="up" aria-label="رد مفيد"><svg viewBox="0 0 24 24" fill="none"><path d="M7 20V10l4-6 1 1v5h5.5a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 16.5 20H7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>' +
       '<button class="act" data-a="down" aria-label="رد غير مفيد"><svg viewBox="0 0 24 24" fill="none"><path d="M17 4v10l-4 6-1-1v-5H6.5a2 2 0 0 1-2-2.3l1-6A2 2 0 0 1 7.5 4H17Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>' +
       '<span class="cost-note">' + (LANG === "ar" ? arNum(cost) + (String(cost) === "1" ? " توكن" : " توكنز") : cost + (String(cost) === "1" ? " token" : " tokens")) + '</span>' +
+      '</div>' +
+      '<div class="followups">' +
+      '<button class="fu" data-f="more">' + (LANG === "ar" ? "كمّل" : "More") + '</button>' +
+      '<button class="fu" data-f="simpler">' + (LANG === "ar" ? "أبسط" : "Simpler") + '</button>' +
+      '<button class="fu" data-f="deeper">' + (LANG === "ar" ? "أعمق" : "Deeper") + '</button>' +
       '</div>';
     slot.querySelector('[data-a="copy"]').addEventListener("click", function(){
       var done = function(){ toast("اتنسخ الرد"); };
@@ -2319,6 +2330,21 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
         other.classList.remove("on");
         b.classList.toggle("on");
         toast(b.classList.contains("on") ? (k === "up" ? "شكراً، ده يساعدنا" : "تمام، هنحسن الردود") : "اتشال التقييم");
+      });
+    });
+    var FU = {
+      more:    { ar: "كمّل من حيث وقفت، بنفس الأسلوب.",              en: "Continue from where you stopped, same style." },
+      simpler: { ar: "اشرح نفس الفكرة أبسط وأقصر، من غير تفاصيل زايدة.", en: "Explain the same idea more simply and shorter." },
+      deeper:  { ar: "زوّد تفاصيل أعمق عن نفس الفكرة، مع مثال عملي.",   en: "Go deeper on the same idea, with a concrete example." }
+    };
+    Array.prototype.forEach.call(slot.querySelectorAll(".fu"), function(b){
+      b.addEventListener("click", function(){
+        if(state.busy){ toast(LANG === "ar" ? "استنى الرد يخلص الأول" : "Wait for the reply to finish"); return; }
+        var f = FU[b.getAttribute("data-f")];
+        if(!f) return;
+        input.value = (LANG === "ar" ? f.ar : f.en);
+        autosize();
+        send();
       });
     });
   }
