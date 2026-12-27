@@ -160,12 +160,13 @@ body.noanim .metal,body.noanim .metal::after{transition:none}
   font-size:12px;color:#d8d8d8;white-space:nowrap;
 }
 .tokens-pill .dot{width:6px;height:6px;border-radius:50%;background:#ffffff}
+html[dir="ltr"] .tokens-pill{direction:ltr}
 .tokens-pill b{font-weight:600;color:#fff}
 
 /* ---------- stage ---------- */
 .stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
-.watermark{position:absolute;inset:0;display:grid;place-items:start center;padding-top:15%;pointer-events:none;opacity:.09;color:#fff}
-.watermark svg{width:104px;height:104px}
+.watermark{position:absolute;inset:0;display:grid;place-items:start center;padding-top:5%;pointer-events:none;opacity:.09;color:#fff}
+.watermark svg{width:96px;height:96px}
 .stage.has-chat .watermark{display:none}
 
 /* ---------- messages ---------- */
@@ -338,6 +339,7 @@ html[dir="rtl"] .followups{direction:rtl}
 .fu:active{background:#1a1a1a}
 html[data-theme="light"] .fu{color:#2a2a30;background:#f2f2f2;border-color:#e2e2e2}
 html[dir="rtl"] .msg-actions{direction:rtl}
+html[dir="ltr"] .send svg{transform:scaleX(-1)}
 html[dir="rtl"] .cost-note{margin-inline-start:0;margin-inline-end:4px}
 html[dir="rtl"] .msg.bot{align-self:flex-start}
 html[dir="rtl"] .msg.bot .who{flex-direction:row}
@@ -411,7 +413,7 @@ body.noanim .drawer,body.noanim .sheet,body.noanim .scrim{transition:none!import
 .drawer > .drawer-scroll{flex:1 1 auto;margin-bottom:0}
 .drawer > *:last-child{margin-bottom:0}
 .drawer-wrap.on .drawer{transform:translateX(0)}
-.drawer-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:flex;flex-direction:column}
+.drawer-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:flex;flex-direction:column;padding-bottom:8px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
 .drawer-scroll > *{flex:none;margin-bottom:6px}
 .drawer-scroll > *:last-child{margin-bottom:0}
 .drawer-scroll::-webkit-scrollbar{display:none}
