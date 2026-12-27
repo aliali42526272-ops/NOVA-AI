@@ -1,6 +1,7 @@
 /* NOVA shell cache: network first for the page so a new build always wins, cache only as the offline fallback. */
-const CACHE = "nova-shell-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
+const CACHE = "nova-shell-v2";
+const SHELL = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const PAGE_KEY = new URL("./", self.location).href;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -19,17 +20,17 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.indexOf("/api/") === 0) return; /* the chat route is never cached */
-  const isPage = req.mode === "navigate" || url.pathname === "/" || url.pathname.endsWith("/index.html");
+  if (url.pathname.indexOf("/api/") > -1) return; /* the chat route is never cached */
+  const isPage = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
   if (isPage) {
     e.respondWith(
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put("/", copy)).catch(() => {});
+          caches.open(CACHE).then((c) => c.put(PAGE_KEY, copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match("/"))
+        .catch(() => caches.match(PAGE_KEY))
     );
     return;
   }
