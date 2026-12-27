@@ -14,3 +14,7 @@ Single-file build: `index.html` is the whole site. No build step, no dependencie
 `api/chat.js` is one stateless Vercel function. It reads the model key from the `GEMINI_KEY` environment variable (never from the page) and runs the web search: it queries the news feeds, reads the top pages, and hands the model numbered sources to cite. Nothing is stored; every request carries its own thread.
 
 `vercel.json` gives that function up to 60 seconds so a search has time to read pages.
+
+## Keys
+
+No key, token or secret may live in `index.html` or in any other file served to the browser. The page talks only to `/api/chat`, and that function reads its key from the environment. If the route is down the page says so; it never falls back to a key shipped in the page.
