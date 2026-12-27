@@ -378,6 +378,31 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method === "GET") {
+    const q = req.query || {};
+    if (q.models === "1" || q.models === "true") {
+      const ft = freeaiKey(req);
+      if (!ft) { res.status(200).json({ ok: false, error: "no_token", models: [] }); return; }
+      const c0 = new AbortController();
+      const t0 = setTimeout(() => c0.abort(), 15000);
+      try {
+        const r0 = await fetch(FREEAI_BASE + "/models", { headers: { Authorization: "Bearer " + ft }, signal: c0.signal });
+        clearTimeout(t0);
+        if (!r0.ok) { res.status(200).json({ ok: false, error: "upstream_" + r0.status, models: [] }); return; }
+        const j0 = await r0.json();
+        const list = Array.isArray(j0 && j0.data) ? j0.data : Array.isArray(j0) ? j0 : [];
+        const models = list.map((m) => ({
+          id: String(m.id || ""),
+          name: String(m.name || m.id || ""),
+          note: String(m.description || "").slice(0, 160),
+          ctx: Number(m.context_length) || 0
+        })).filter((m) => m.id);
+        res.status(200).json({ ok: true, models: models });
+      } catch (e) {
+        clearTimeout(t0);
+        res.status(200).json({ ok: false, error: "unreachable", models: [] });
+      }
+      return;
+    }
     const has = key().length > 10 || freeaiKey(req).length > 10;
     res.status(200).json({
       ok: has,
