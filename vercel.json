@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/gravity", "destination": "/gravity.html" }
+    { "source": "/nova-ai-gravity", "destination": "/nova-ai-gravity.html" }
   ],
   "functions": {
     "api/chat.js": {
