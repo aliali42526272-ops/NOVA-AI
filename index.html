@@ -2603,7 +2603,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   }
   /* Content-stream walk: keeps word gaps, reverses /ReversedChars runs, and
      prefers ActualText (the PDF's own Unicode) so Arabic comes out readable. */
-  function streamText(stream, cm){
+  function pdfStreamText(stream, cm){
     var OP = /<([0-9A-Fa-f]+)>\s*Tj|\[([\s\S]*?)\]\s*TJ|(-?[\d.]+)\s+(-?[\d.]+)\s+(Td|TD)|(T\*)|(\/ReversedChars\s+BMC)|(\/Span\s*<<\s*\/ActualText\s*<([0-9A-Fa-f]+)>)|(\/ActualText\s*<([0-9A-Fa-f]+)>)|(EMC)|(BDC|BMC)/g;
     var parts = [], inRev = false, revBuf = [], pendingGap = false, depth = 0, revDepth = -1, skipShow = false, m;
     function hexChars(h){
@@ -2740,7 +2740,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
         if(/beginbfchar|beginbfrange|\/FontFile|CIDFont/.test(t)) return "";
         if(!/(\bBT\b|Tj|TJ)/.test(t)) return "";
         var walked = "";
-        try{ walked = streamText(t, cm); }catch(_){ walked = ""; }
+        try{ walked = pdfStreamText(t, cm); }catch(_){ walked = ""; }
         if(!walked || walked.length < 4) walked = pdfStrings(t, cm);
         return walked;
       }).join("\n")
