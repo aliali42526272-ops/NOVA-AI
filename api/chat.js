@@ -292,6 +292,8 @@ async function searchContext(query, started) {
 const ALLOW_HOSTS = new Set(["nova-ai-wine-tau.vercel.app", "localhost", "127.0.0.1", "aliali42526272-ops.github.io"]); /* preview host: remove with the preview */
 // the GitHub Pages preview he asked for; remove this line to close it again
 const PREVIEW_ORIGIN = "https://aliali42526272-ops.github.io";
+const CLIENT_HEADER = "x-nova-client";
+const CLIENT_TOKEN = "nova-web-1";
 const WINDOW_MS = 10 * 60 * 1000;
 const PER_CLIENT = 40;
 const GLOBAL_CAP = 400;
@@ -367,6 +369,12 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  // the page identifies itself with a header no plain copier sends
+  if (String(req.headers[CLIENT_HEADER] || "").trim() !== CLIENT_TOKEN) {
+    res.status(403).json({ ok: false, error: "client" });
+    return;
+  }
+
   const ip = clientIp(req);
   const gate = allow(ip);
   if (!gate.ok) {
@@ -395,7 +403,9 @@ module.exports = async function handler(req, res) {
   delete body.search;
 
   body.model = REAL[String(body.model || "")] || DEFAULT_REAL;
-  if (!body.max_tokens || body.max_tokens > 8192) body.max_tokens = Math.min(body.max_tokens || 4096, 8192);
+  const MAX_OUT = 2048; // server owns the output ceiling; the client cannot raise it
+  const wantTok = Number(body.max_tokens) || 0;
+  body.max_tokens = Math.max(64, Math.min(wantTok || MAX_OUT, MAX_OUT));
 
   if (wantsSearch) {
     const lastUser = [...body.messages].reverse().find((m) => m.role === "user");
