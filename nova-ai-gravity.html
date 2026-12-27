@@ -377,6 +377,37 @@ body{font-size:13.5px;letter-spacing:-.004em;-webkit-font-smoothing:antialiased;
   .bname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hbtn,.sel{flex:0 0 auto}
 }
+
+/* =====================================================================
+   STRUCTURE PASS — one stage, a rail that yields, panels on demand
+   ===================================================================== */
+.ws{display:flex;gap:0;padding:0;position:relative;min-height:0}
+#pChat{flex:0 0 372px;min-width:0;border-inline-end:1px solid var(--line)}
+#pPrev{flex:1 1 auto;min-width:0;border-inline-end:0}
+body.railoff #pChat{flex:0 0 46px}
+body.railoff #pChat .pbody,body.railoff #pChat .compose,body.railoff #pChat .ph .pt,body.railoff #pChat .ph .gsp{display:none}
+body.railoff #pChat .ph{justify-content:center;padding:0}
+body.railoff #pChat #newBtn{display:none}
+body.railoff #pChat #railBtn{transform:scaleX(-1)}
+#railBtn{transition:transform .18s}
+/* plan + tasks become an overlay over the stage, never a permanent column */
+#pPlan{position:fixed;inset-block:56px 0;inset-inline-start:0;width:min(430px,94vw);z-index:26;display:none;
+  background:#000;border-inline-end:1px solid var(--line);box-shadow:0 0 80px rgba(0,0,0,.85)}
+body.planopen #pPlan{display:flex}
+body.planopen #planBtn{background:#fff;color:#000;border-color:#fff}
+/* the stage owns the screen: its header carries the mode switch */
+#pPrev .ph{position:relative;z-index:2}
+@media (max-width:900px){
+  .ws{display:block}
+  #pChat{flex:none;width:auto;border-inline-end:0}
+  body.railoff #pChat{flex:none}
+  body.railoff #pChat .pbody,body.railoff #pChat .compose{display:flex}
+  body.railoff #pChat .pbody{display:block}
+  body.railoff #pChat .ph .pt,body.railoff #pChat .ph .gsp{display:block}
+  body.railoff #pChat #newBtn{display:inline-flex}
+  #railBtn{display:none}
+  #pPlan{inset-block:52px 52px;width:100%;border-inline-end:0}
+}
 </style>
 </head>
 <body data-view="chat">
@@ -394,6 +425,7 @@ body{font-size:13.5px;letter-spacing:-.004em;-webkit-font-smoothing:antialiased;
       <option value="deep">عميق · 10</option>
     </select>
     <span class="hbtn ghost tok" id="tokChip" title="رصيد التوكنز">٠</span>
+    <button class="hbtn" id="planBtn" title="الخطة والمهام" aria-label="الخطة والمهام">▤</button>
     <button class="hbtn" id="palBtn" aria-label="لوحة الأوامر"><span>⌘</span><span class="lbl">أوامر</span></button>
     <button class="hbtn" id="langBtn" aria-label="تغيير اللغة">EN</button>
     <button class="hbtn" id="menuBtn" aria-label="القائمة"><span>☰</span><span class="lbl">المشاريع</span></button>
@@ -428,6 +460,7 @@ body{font-size:13.5px;letter-spacing:-.004em;-webkit-font-smoothing:antialiased;
     <!-- conversation -->
     <section class="pane" id="pChat">
       <div class="ph"><span class="pt">المحادثة</span><div class="gsp"></div>
+        <button class="pbtn" id="railBtn" title="اطوِ المحادثة" aria-label="اطوِ المحادثة">⇥</button>
         <button class="pbtn" id="newBtn" title="مشروع جديد">＋</button>
       </div>
       <div class="pbody" id="chatBody">
@@ -1664,6 +1697,34 @@ function go(){
 }
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
+})();
+</script>
+
+<script>
+(function(){
+  var body = document.body;
+  function $(id){ return document.getElementById(id); }
+  var rb = $("railBtn");
+  if (rb) rb.addEventListener("click", function(){ body.classList.toggle("railoff"); });
+  var pb = $("planBtn");
+  if (pb) pb.addEventListener("click", function(){ body.classList.toggle("planopen"); });
+  var pp = document.querySelector("#pPlan .ph");
+  if (pp) {
+    var x = document.createElement("button");
+    x.className = "pbtn"; x.textContent = "×"; x.title = "إغلاق"; x.setAttribute("aria-label","إغلاق");
+    x.addEventListener("click", function(){ body.classList.remove("planopen"); });
+    pp.appendChild(x);
+  }
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape") body.classList.remove("planopen");
+  });
+  document.addEventListener("click", function(e){
+    if (!body.classList.contains("planopen")) return;
+    var pane = $("pPlan"), btn = $("planBtn");
+    if (pane && pane.contains(e.target)) return;
+    if (btn && btn.contains(e.target)) return;
+    body.classList.remove("planopen");
+  }, true);
 })();
 </script>
 </body>
