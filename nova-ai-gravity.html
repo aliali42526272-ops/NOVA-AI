@@ -725,7 +725,14 @@ function loadModels(){
       });
       var pick = chosenModel();
       if(pick){ for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value === pick){ sel.selectedIndex = i; break; } } }
-      if(!chosenModel() && sel.options.length){ try{ localStorage.setItem(MODEL_STORE, sel.value); }catch(_){} }
+      if(!chosenModel() && sel.options.length){
+        // prefer a model that writes files in one pass; the auto/* ones are
+        // reasoning models that can spend the whole budget before answering
+        var pref = -1;
+        for(var pi=0; pi<sel.options.length; pi++){ if(/glyph-cluster/.test(sel.options[pi].value)){ pref = pi; break; } }
+        if(pref >= 0) sel.selectedIndex = pref;
+        try{ localStorage.setItem(MODEL_STORE, sel.value); }catch(_){}
+      }
       sel.hidden = false;
       sel.onchange = function(){ try{ localStorage.setItem(MODEL_STORE, sel.value); }catch(_){} };
     })
@@ -1189,7 +1196,7 @@ function run(text){
   var useProvider = !!(fmodel && fmodel.indexOf("__connect") !== 0);
   var body = { model:useProvider ? fmodel : MODEL, messages:apiMessages(p, text), stream:true, temperature:d === "deep" ? 0.5 : 0.55, max_tokens:d === "deep" ? 3600 : 2600 };
   ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  var to = setTimeout(function(){ try{ if(ctl) ctl.abort(); }catch(_){} }, 90000);
+  var to = setTimeout(function(){ try{ if(ctl) ctl.abort(); }catch(_){} }, 150000);
 
   var hdrs = { "Content-Type":"application/json", "X-Nova-Client":"nova-web-1" };
   if(useProvider) hdrs["x-freeai-token"] = ftok;
