@@ -2862,8 +2862,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   /* Content-stream walk: keeps word gaps, reverses /ReversedChars runs, and
      prefers ActualText (the PDF's own Unicode) so Arabic comes out readable. */
   function pdfStreamText(stream, cm){
-    var OP = /<([0-9A-Fa-f]+)>\s*Tj|\[([\s\S]*?)\]\s*TJ|(-?[\d.]+)\s+(-?[\d.]+)\s+(Td|TD)|(T\*)|(\/ReversedChars\s+BMC)|(\/Span\s*<<\s*\/ActualText\s*<([0-9A-Fa-f]+)>)|(\/ActualText\s*<([0-9A-Fa-f]+)>)|(EMC)|(BDC|BMC)/g;
-    var parts = [], inRev = false, revBuf = [], pendingGap = false, pendingBreak = false, depth = 0, revDepth = -1, skipShow = false, m;
+    var OP = /<([0-9A-Fa-f]+)>\s*Tj|\[([\s\S]*?)\]\s*TJ|(-?[\d.]+)\s+(-?[\d.]+)\s+(Td|TD)|(T\*)|(\/ReversedChars\s+BMC)|(\/Span\s*<<\s*\/ActualText\s*<([0-9A-Fa-f]+)>)|(\/ActualText\s*<([0-9A-Fa-f]+)>)|(EMC)|(BDC|BMC)|(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+Tm/g;
+    var parts = [], inRev = false, revBuf = [], pendingGap = false, pendingBreak = false, depth = 0, revDepth = -1, skipShow = false, lineY = null, m;
     function hexChars(h){
       if(h.slice(0,4).toUpperCase() === "FEFF") h = h.slice(4);
       var out = "";
@@ -2885,15 +2885,15 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
           var piece = revBuf[q];
           rev += piece.logical ? piece.t : String(piece.t).split("").reverse().join("");
         }
-        parts.push({ t: rev, gap: pendingGap, brk: pendingBreak, rtl: true });
+        parts.push({ t: rev, gap: pendingGap, brk: pendingBreak, rtl: true, y: revBuf[0].y });
         revBuf = []; pendingGap = false; pendingBreak = false;
       }
     }
     function push(txt, logical){
       if(!txt) return;
-      if(inRev){ revBuf.push({ t: txt, logical: !!logical }); return; }
+      if(inRev){ revBuf.push({ t: txt, logical: !!logical, y: lineY }); return; }
       flushRev();
-      parts.push({ t: txt, gap: pendingGap, brk: pendingBreak });
+      parts.push({ t: txt, gap: pendingGap, brk: pendingBreak, y: lineY });
       pendingGap = false; pendingBreak = false;
     }
     while((m = OP.exec(stream))){
@@ -2929,29 +2929,51 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       }
       if(op === "BDC" || op === "BMC"){ depth++; continue; }
       if(op === "T*"){ pendingGap = true; continue; }
+      if(/Tm$/.test(op)){
+        var ny = parseFloat(m[19]);
+        if(!isNaN(ny)){
+          if(lineY !== null && Math.abs(ny - lineY) > 3){ pendingBreak = true; }
+          lineY = ny;
+        }
+        continue;
+      }
       if(/Td$/.test(op) || /TD$/.test(op)){
         if(Math.abs(parseFloat(m[3])) > 6) pendingGap = true;
-        if(Math.abs(parseFloat(m[4])) > 6) pendingBreak = true;
+        var dy = parseFloat(m[4]);
+        if(Math.abs(dy) > 3){ pendingBreak = true; if(lineY !== null) lineY += dy; }
         continue;
       }
     }
     flushRev();
-    /* RTL words arrive last-word-first: reverse each run of them */
-    var out = [], i2 = 0;
-    while(i2 < parts.length){
-      if(!parts[i2].rtl){ out.push(parts[i2]); i2++; continue; }
-      var run = [];
-      while(i2 < parts.length && (parts[i2].rtl || !String(parts[i2].t).trim())){
-        if(parts[i2].rtl && run.length && parts[i2].brk) break;
-        if(parts[i2].rtl) run.push(parts[i2]);
-        i2++;
+    /* group parts into lines on brk, order lines top to bottom, then reverse RTL runs inside a line */
+    /* a line break only between Latin runs: inside an RTL run the same y logic would split a line that is fine */
+    var linesArr = [], curLine = [];
+    for(var i1 = 0; i1 < parts.length; i1++){
+      var prevP = curLine.length ? curLine[curLine.length - 1] : null;
+      if(parts[i1].brk && prevP && !(parts[i1].rtl && prevP.rtl)){ linesArr.push(curLine); curLine = []; }
+      curLine.push(parts[i1]);
+    }
+    if(curLine.length) linesArr.push(curLine);
+    var withY = linesArr.map(function(ln, idx){ return { ln: ln, y: null, i: idx }; });
+    var out = [];
+    for(var lx = 0; lx < withY.length; lx++){
+      var seg = withY[lx].ln, res = [], i2 = 0;
+      while(i2 < seg.length){
+        if(!seg[i2].rtl){ res.push(seg[i2]); i2++; continue; }
+        var run = [];
+        while(i2 < seg.length && (seg[i2].rtl || !String(seg[i2].t).trim())){
+          if(seg[i2].rtl) run.push(seg[i2]);
+          i2++;
+        }
+        for(var q = run.length - 1; q >= 0; q--) res.push(run[q]);
       }
-      for(var q = run.length - 1; q >= 0; q--) out.push(run[q]);
+      if(lx) out.push({ t: "\n", gap: false, brk: false });
+      for(var r3 = 0; r3 < res.length; r3++) out.push(res[r3]);
     }
     var text = "";
     for(var j = 0; j < out.length; j++){
       var pt = out[j];
-      if(pt.gap && text && text.charAt(text.length - 1) !== " "){
+      if(pt.gap && text && text.charAt(text.length - 1) !== " " && text.charAt(text.length - 1) !== "\n"){
         var prevCh = text.charAt(text.length - 1), nextCh = String(pt.t).charAt(0);
         var ar = /[\u0600-\u06FF]/;
         if(ar.test(prevCh) || ar.test(nextCh)) text += " ";
