@@ -378,6 +378,15 @@ body{font-size:13.5px;letter-spacing:-.004em;-webkit-font-smoothing:antialiased;
   .hbtn,.sel{flex:0 0 auto}
 }
 
+/* --- phone files view: the list is a strip on top, the code gets the full width --- */
+@media (max-width:560px){
+  .split{flex-direction:column}
+  .tree{flex:0 0 auto;max-height:104px;display:flex;flex-wrap:nowrap;gap:4px;padding:6px;
+    border-inline-end:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+  .tree .fitem{flex:0 0 auto;max-width:152px;padding:4px 8px}
+  .split .codeview{flex:1 1 auto;min-height:0}
+}
+
 /* --- narrow phone: the mark carries the brand, every control keeps its room --- */
 @media (max-width:420px){
   .bname,.btag{display:none}
