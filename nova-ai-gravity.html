@@ -427,6 +427,17 @@ body:not(.railoff) .cmdbar{display:none}
 /* the command bar never covers the work */
 body.railoff #pPrev .space{padding-bottom:44px}
 .brand{padding-inline-start:5px}
+
+/* ---- quiet promo strip: inside the canvas, never over the composer ---- */
+.promo{position:absolute;inset-inline:0;bottom:0;z-index:6;display:none;align-items:center;gap:10px;
+  padding:9px 12px;background:#0A0A0A;border-top:1px solid var(--line2);font-size:12px;color:#C9C9C9}
+body.railoff .promo{bottom:44px}
+.promo.on{display:flex}
+.promo .pr-tag{font-size:9px;letter-spacing:.18em;color:#6E6E6E;border:1px solid #262626;padding:1px 6px;flex:0 0 auto}
+.promo .pr-txt{flex:1;min-width:0;line-height:1.6}
+.promo .pr-x{flex:0 0 auto;color:#6E6E6E;font-size:15px;line-height:1;padding:0 2px}
+.promo .pr-x:hover{color:#fff}
+@media (max-width:900px){.promo{font-size:11.5px;padding:8px 10px}}
 </style>
 </head>
 <body data-view="chat">
@@ -1771,6 +1782,58 @@ else init();
     if (btn && btn.contains(e.target)) return;
     body.classList.remove("planopen");
   }, true);
+})();
+</script>
+
+<script>
+(function(){
+  if (sessionStorage.getItem("nova.promo.off") === "1") return;
+  var stage = document.getElementById("pPrev");
+  if (!stage) return;
+  var AR = function(){ return (document.documentElement.lang || "ar").slice(0,2) === "ar"; };
+  var MSG = [
+    { tag:"NOVA",  ar:"نوفا بيرد على أي سؤال ويكتب كود، من غير ما تفتح برنامج تاني.", en:"NOVA answers any question and writes code, without opening another app." },
+    { tag:"GRAVITY", ar:"جرافيتي يبني المشروع كامل: خطة، ملفات، ومعاينة شغالة قدامك.", en:"Gravity builds the whole project: a plan, the files, and a running preview." }
+  ];
+  var el = document.createElement("div");
+  el.className = "promo";
+  el.innerHTML = '<span class="pr-tag"></span><span class="pr-txt"></span><button class="pr-x" aria-label="\u0625\u063a\u0644\u0627\u0642">\u00d7</button>';
+  stage.appendChild(el);
+  var idx = 0, hideTimer = null, rot = null, boot = null;
+
+  function busy(){
+    var b = document.getElementById("runBtn");
+    if (b && b.disabled) return true;
+    var a = document.activeElement;
+    if (a && (a.id === "prompt" || a.tagName === "TEXTAREA" || a.tagName === "INPUT")) return true;
+    return false;
+  }
+  function ready(){
+    if (document.visibilityState !== "visible") return false;
+    if (busy()) return false;
+    if (!document.querySelectorAll("#msgs .row").length) return false;
+    return true;
+  }
+  function show(i){
+    if (!ready()) return;
+    idx = i % MSG.length;
+    var m = MSG[idx];
+    el.querySelector(".pr-tag").textContent = m.tag;
+    el.querySelector(".pr-txt").textContent = AR() ? m.ar : m.en;
+    el.classList.add("on");
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function(){ el.classList.remove("on"); }, 14000);
+  }
+  el.querySelector(".pr-x").addEventListener("click", function(){
+    el.classList.remove("on");
+    sessionStorage.setItem("nova.promo.off", "1");
+    if (rot) clearInterval(rot);
+    if (boot) clearInterval(boot);
+  });
+  rot = setInterval(function(){ show(idx + 1); }, 5 * 60 * 1000);
+  boot = setInterval(function(){
+    if (ready()) { clearInterval(boot); boot = null; show(0); }
+  }, 10000);
 })();
 </script>
 </body>
