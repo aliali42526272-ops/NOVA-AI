@@ -467,9 +467,13 @@ module.exports = async function handler(req, res) {
     }
     body.model = REAL[requestedModel] || DEFAULT_REAL;
   }
-  const MAX_OUT = 2048; // server owns the output ceiling; the client cannot raise it
+  // Gemini answers in one pass; the FreeAI models spend most of their budget on
+  // hidden reasoning before they write a single file, so they need a taller
+  // ceiling or they return an empty message.
+  const MAX_OUT = useFreeAI ? 16000 : 2048; // server owns the output ceiling; the client cannot raise it
   const wantTok = Number(body.max_tokens) || 0;
-  body.max_tokens = Math.max(64, Math.min(wantTok || MAX_OUT, MAX_OUT));
+  const floor = useFreeAI ? 8000 : 64;
+  body.max_tokens = Math.max(floor, Math.min(Math.max(wantTok, floor), MAX_OUT));
 
   if (wantsSearch) {
     const lastUser = [...body.messages].reverse().find((m) => m.role === "user");
