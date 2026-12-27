@@ -369,6 +369,14 @@ body{font-size:13.5px;letter-spacing:-.004em;-webkit-font-smoothing:antialiased;
   .hbtn{padding:0 8px}
   .sel{max-width:88px}
 }
+
+/* --- pass 2c: on a narrow phone the wordmark yields, the controls never clip --- */
+@media (max-width:560px){
+  .ghead .gsp{display:none}
+  .brand{min-width:0;flex:1 1 auto;overflow:hidden}
+  .bname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hbtn,.sel{flex:0 0 auto}
+}
 </style>
 </head>
 <body data-view="chat">
