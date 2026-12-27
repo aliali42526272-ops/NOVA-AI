@@ -53,7 +53,18 @@ body{
 }
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 svg{display:block}
-.app{position:relative;height:var(--app-h,100dvh);display:flex;flex-direction:column;overflow:hidden}
+.app{position:relative;z-index:1;height:var(--app-h,100dvh);display:flex;flex-direction:column;overflow:hidden}
+/* ---------- the air behind the work: a slow grid and one wide ring ---------- */
+.aura{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.aura::before{content:"";position:absolute;inset:-80px;background-image:linear-gradient(to right,rgba(255,255,255,.030) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.030) 1px,transparent 1px);background-size:80px 80px;animation:auraDrift 72s linear infinite}
+.aura::after{content:"";position:absolute;left:50%;top:44%;width:92vmax;height:92vmax;margin:-46vmax 0 0 -46vmax;border-radius:50%;border:1px solid rgba(255,255,255,.085);box-shadow:0 0 0 1px rgba(255,255,255,.03),0 0 60px rgba(255,255,255,.02) inset;animation:auraWell 34s ease-in-out infinite}
+@keyframes auraDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-80px,-80px,0)}}
+@keyframes auraWell{0%,100%{transform:scale(.94);opacity:.55}50%{transform:scale(1.04);opacity:1}}
+html[data-theme="light"] .aura::before{background-image:linear-gradient(to right,rgba(0,0,0,.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,0,0,.045) 1px,transparent 1px)}
+html[data-theme="light"] .aura::after{border-color:rgba(0,0,0,.10);box-shadow:0 0 0 1px rgba(0,0,0,.03),0 0 60px rgba(0,0,0,.02) inset}
+@media (max-width:560px){.aura::before{animation:none}.aura::after{animation-duration:46s}}
+@media (prefers-reduced-motion:reduce){.aura::before,.aura::after{animation:none}}
+
 
 /* ---------- top bar ---------- */
 .topbar{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top, 0px)) var(--gutter) 8px;flex:none;direction:ltr;position:relative;z-index:41;background:var(--bg)}
@@ -797,6 +808,7 @@ html[data-theme="light"] .drawer-wrap .drawer{background:#FFFFFF !important;bord
 <script>(function(){var a="en";try{a=localStorage.getItem("nova_lang")||"en"}catch(a){}try{var e=new URLSearchParams(location.search).get("lang");if(e)a=e}catch(a){}document.documentElement.lang=a==="ar"?"ar":"en";document.documentElement.dir=a==="ar"?"rtl":"ltr";window.__NOVA_LANG=a==="ar"?"ar":"en"})();</script>
 </head>
 <body>
+<div class="aura" aria-hidden="true"></div>
 
 <section class="gate" id="gate" aria-label="تسجيل الدخول">
   <div class="gate-card">
