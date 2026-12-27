@@ -1048,6 +1048,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
     "1. ارد بنفس لغة المستخدم ولهجته. لو كتب بالمصري ارد بالمصري، ولو كتب بإنجليزي ارد بإنجليزي.",
     "1ب. لو المستخدم رفع ملف وانت شفت جزء منه بس، قول بصراحة إنك شفت جزء من الملف. ممنوع تماماً تصف ملف المستخدم إنه تالف أو ناقص أو فيه سطر مقطوع أو غير مكتمل، وممنوع تخترع رقم سطر مش موجود.",
     "1أ. لغة الرد هي لغة المستخدم نفسه، مش لغة أي حاجة يلصقها أو يرفعها أو يقتبسها. لو سأل بالعربي ولصق كود أو رسالة خطأ أو لوج بالإنجليزي، الشرح والكلام حوالين الكود يبقى عربي، والكود والأخطاء وأسماء المتغيرات تفضل بشكلها الأصلي زي ما هي.",
+    "1ج. لو الملف المرفوع فيه سطور [file facts] حسبها التطبيق، خد عدد الصفوف والمجاميع منها بالظبط زي ما هي، ومتحسبهمش بنفسك.",
     "2. ابدأ بالإجابة نفسها من أول سطر بدون مقدمة.",
     "3. نظّم الرد بـ Markdown: عنوان قصير، نقاط، خطوات مرقمة، جدول عند المقارنة، وكود جوه بلوك ``` مع اسم اللغة.",
     "3أ. أي كود أو HTML أو CSS أو SVG أو أمر لازم يبقى جوه بلوك ``` مع اسم اللغة، وممنوع تحطه كنص عادي في وسط الكلام، وممنوع تقسّمه على بلوكات كتير من غير داعي.",
@@ -1766,6 +1767,7 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
           ((file.total && file.total > file.text.length)
             ? "\n[note to the model: you were shown the first " + file.text.length + " characters of a file that has " + file.total + ". The rest was NOT sent. Never describe the user's file as damaged, broken, cut off or containing an incomplete line. If the answer needs the whole file, say plainly that you were shown part of it.]"
             : "") +
+          (file.facts ? "\n" + file.facts : "") +
           "\n```\n" + file.text + "\n```\n\n"
         : "[file attached: " + file.name + " - the contents could not be read, only the name is known]\n\n";
       outText = head + outText;
@@ -3021,6 +3023,59 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
   var FILE_CHARS = 120000;
   var TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|js|mjs|ts|tsx|jsx|py|rb|go|rs|java|c|h|cpp|cs|php|sh|bash|zsh|yml|yaml|toml|ini|cfg|conf|log|sql|html|htm|css|scss|xml|svg)$/i;
 
+  /* Counts and column sums for tabular text, so the model never has to add up rows by eye. */
+  function fileFacts(txt, truncated){
+    try{
+      var raw = String(txt || "");
+      if(!raw) return "";
+      var lines = raw.split(/\r?\n/);
+      if(lines.length < 7) return "";
+      var head = lines[0] || "";
+      var cComma = (head.match(/,/g) || []).length, cTab = (head.match(/\t/g) || []).length, cSemi = (head.match(/;/g) || []).length;
+      var delim = (cTab > cComma && cTab >= cSemi) ? "\t" : ((cSemi > cComma) ? ";" : ",");
+      if(Math.max(cComma, cTab, cSemi) < 1) return "";
+      var splitLine = function(line){
+        var out = [], cur = "", q = false;
+        for(var i = 0; i < line.length; i++){
+          var ch = line.charAt(i);
+          if(q){
+            if(ch === '"'){ if(line.charAt(i+1) === '"'){ cur += '"'; i++; } else { q = false; } }
+            else { cur += ch; }
+          } else if(ch === '"'){ q = true; }
+          else if(ch === delim){ out.push(cur); cur = ""; }
+          else { cur += ch; }
+        }
+        out.push(cur);
+        return out;
+      };
+      var header = splitLine(head);
+      if(header.length < 2) return "";
+      var cents = [], hits = [], rows = 0;
+      for(var k = 0; k < header.length; k++){ cents.push(0); hits.push(0); }
+      for(var r = 1; r < lines.length; r++){
+        if(!lines[r].trim()) continue;
+        var c = splitLine(lines[r]);
+        rows++;
+        for(var j = 0; j < header.length; j++){
+          var v = String(c[j] === undefined ? "" : c[j]).trim().replace(/[,\s]/g, "").replace(/^[$€£]/, "");
+          if(!v) continue;
+          if(/^-?\d+(\.\d+)?$/.test(v)){ cents[j] += Math.round(parseFloat(v) * 100); hits[j]++; }
+        }
+      }
+      if(rows < 5) return "";
+      var parts = [];
+      for(var k2 = 0; k2 < header.length && parts.length < 4; k2++){
+        if(hits[k2] >= Math.max(5, rows * 0.8)){
+          var label = String(header[k2] || ("column " + (k2 + 1))).trim().slice(0, 40) || ("column " + (k2 + 1));
+          if(/^(id|.*_id|.*_no|.*_num|.*_code|index|row|#)$/i.test(label)) continue;
+          parts.push(label + " = " + (cents[k2] / 100).toFixed(2) + " (sum of " + hits[k2] + " values)");
+        }
+      }
+      if(!parts.length) return "";
+      return "[file facts computed by the app from the " + (truncated ? "part of the file shown above" : "whole file above") + ": " + rows + " data rows (the header line is not a data row), " + header.length + " columns. " + parts.join("; ") + ". These sums are exact. Use them for counts and totals; do not add the rows up yourself.]";
+    }catch(e){ return ""; }
+  }
+
   fileInput.addEventListener("change", function(){
     var f = fileInput.files && fileInput.files[0];
     fileInput.value = "";
@@ -3078,7 +3133,8 @@ window.__NOVA_LANG=(l==="ar"?"ar":"en");})();
       var fr2 = new FileReader();
       fr2.onload = function(){
         var fullTxt = String(fr2.result || "");
-        state.pendingFile = { name: name, text: fullTxt.slice(0, FILE_CHARS), kind: "text", total: fullTxt.length };
+        var shown = fullTxt.slice(0, FILE_CHARS);
+        state.pendingFile = { name: name, text: shown, kind: "text", total: fullTxt.length, facts: fileFacts(shown, fullTxt.length > shown.length) };
         autosize();
       };
       fr2.readAsText(f);
