@@ -596,6 +596,40 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
 .jump{display:none;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid #2A2A2A;border-radius:2px;background:transparent;color:#B9B9B9;font:inherit;font-size:11px;cursor:pointer}
 .jump:hover{background:#151515;color:#fff;border-color:#3A3A3A}
 
+/* =====================================================================
+   HOME PASS — "a quiet room with one door"
+   Large serif greeting, a single capsule at the foot, the model inside it.
+   ===================================================================== */
+.ghome{align-content:center}
+.gh-hero{gap:0}
+.gh-name,.gh-ar{display:none}
+.g2-hello{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Naskh Arabic","Times New Roman",serif;
+  font-size:clamp(26px,3.4vw,40px);line-height:1.25;letter-spacing:.01em;color:#F4F4F4;margin:18px 0 0;text-align:center}
+.g2-pill{display:inline-flex;align-items:center;gap:7px;margin-top:16px;padding:8px 16px;border-radius:999px;
+  background:#161616;border:1px solid #242424;color:#C9C9C9;font-size:12.5px}
+.g2-pill .g2-dot{opacity:.45}
+.g2-pill .g2-lbl{opacity:.6;font-size:11.5px}
+.gh-line{color:#8E8E8E;font-size:12.5px;margin-top:14px;max-width:44ch;text-align:center}
+/* one capsule, everything inside it */
+.gh-box{border-radius:26px;background:#141414;border:1px solid #262626;padding:12px 14px 10px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.gh-box:focus-within{border-color:#3A3A3A}
+.gh-box textarea{border:0;background:transparent;font-size:15px;line-height:1.6;padding:2px 2px 8px;resize:none}
+.gh-box textarea::placeholder{color:#6E6E6E}
+.gh-row{gap:8px;align-items:center}
+.gh-row .prim{width:38px;height:38px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;order:9}
+.gh-row .prim #homeBuildLbl,.gh-row .prim #homeCost{display:none}
+.gh-row .prim::after{content:"↑";font-size:17px;line-height:1;font-weight:500}
+.gh-row .gh-img{width:38px;height:38px;border-radius:50%;padding:0;justify-content:center;order:0}
+.gh-row .gh-img #imgBtnLbl,.gh-row .gh-img #imgCost{display:none}
+.gh-row .gh-img svg{width:17px;height:17px}
+.mchip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:999px;
+  border:1px solid #2A2A2A;background:#1B1B1B;color:#D6D6D6;font:inherit;font-size:11.5px;cursor:pointer;order:1}
+.mchip:hover{background:#222;color:#fff}
+.mchip .mmark{width:14px;height:14px;color:#E6E6E6}
+.gh-row #homeHint{margin-inline-start:auto;order:2;font-size:10.5px;opacity:.55}
+.gh-row .gh-kbd{order:3}
+@media (max-width:560px){.g2-hello{font-size:27px}.gh-box{border-radius:22px;padding:10px 11px 8px}}
+
 </style>
 </head>
 <body data-view="chat">
@@ -631,15 +665,16 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
   <section class="ghome" id="gHome">
     <div class="gh-hero">
       <span class="markwrap lg"><svg class="drawmark gh-mark" width="54" height="54" viewBox="0 0 512 512" aria-hidden="true"><g class="dm-ringg"><path class="dm-ring" pathLength="100" d="M256 56a200 200 0 1 1 0 400a200 200 0 1 1 0-400"/><path class="dm-glow" pathLength="100" d="M256 84a172 172 0 1 1 0 344a172 172 0 1 1 0-344"/><path class="dm-glint2" pathLength="100" d="M256 74a182 182 0 1 1 0 364a182 182 0 1 1 0-364" style="animation-delay:0s,-2.25s"/><path class="dm-glint" pathLength="100" d="M256 74a182 182 0 1 1 0 364a182 182 0 1 1 0-364"/></g><path class="dm-fill" d="M61.1 30.8L134.1 103.7L137 108.6L144.9 115.5L144.9 117.4L148.8 119.4L168.4 139L176.2 148.8L191.9 163.5L191.9 165.4L273.1 246.7L295.7 272.2L297.6 272.2L314.3 289.8L317.2 294.7L358.3 334.8L362.3 340.7L390.7 368.1L406.3 385.8L409.3 382.8L409.3 245.7L412.2 238.9L424.9 224.2L447.5 191.9L454.3 185L454.3 183L474.9 156.6L474.9 154.6L477.8 152.7L486.6 140L491.5 138L489.6 145.8L485.6 154.2L483.7 154.2L481.7 161.5L470.5 180.1L470.5 186.5L468 186.5L450.4 221.2L450.4 227.1L448.4 229.1L450.4 262.4L450.4 401.4L448.8 425.9L448.7 481.2L445.5 481.2L442.6 477.3L439.6 477.3L409.3 445.5L404.4 438.6L396.5 432.8L388.2 424.9L388.2 422L380.9 417.1L357.4 390.7L302.5 335.8L302.5 333.9L255.5 287.8L255.5 285.9L245.7 275.1L216.3 246.7L200.7 228.1L145.8 173.2L132.1 156.6L101.8 126.2L97.8 129.2L99.8 264.3L97.8 273.1L94.9 275.1L79.2 295.7L66.5 315.2L54.8 329L50.8 336.8L43 344.6L43 346.6L31.3 361.3L31.3 364.2L29.3 364.2L27.3 369.1L20.5 375L20.5 371.1L23.4 368.1L23.4 365.2L31.7 351.5L31.7 346.6L47.9 314.3L50.8 311.3L50.8 308.4L56.7 295.2L59 295.2L59 139L61.1 30.8ZM444 33.5L448.8 33.5L449.3 153.7L447.5 157.6L419.1 191.9L415.1 198.7L409.3 200.7L409.3 123.3L411.2 118.4L406.3 115.5L398.5 123.3L396.5 123.3L374 143.4L371.1 143.4L368.2 148.8L368.1 304.5L361.3 300.6L357.4 294.7L341.7 280L341.7 278L294.7 232L271.2 205.6L255.5 190.9L250.6 184L232 166.4L205.6 137L192.3 125.3L192.3 122.3L163.9 93.9L163.9 92L172.3 96.9L174.2 99.8L179.1 101.8L194.8 116L197.7 116L200.7 120.4L206.5 123.3L214.4 131.1L217.3 131.1L237.9 148.8L246.7 153.7L256.5 163.5L258.4 163.5L271.2 174.7L274.1 174.7L276.1 178.1L278 178.1L286.8 187L288.8 187L294.7 192.8L314.3 206.5L316.2 209.5L318.2 209.5L326 217.3L329 217.3L330.9 213.4L330.9 128.2L357.4 104.2L360.3 104.2L373 92L375 92L377.9 88.1L379.9 88.1L382.8 84.1L403.4 68.5L411.2 60.6L413.2 60.6L416.1 56.7L420 54.8L420 52.8L422 52.8L444 33.5ZM140.9 213.1L144.9 213.1L147.8 218.3L157.6 226.1L182.1 252.6L217.3 285.9L224.2 294.7L238.9 308.4L238.9 310.8L241.8 310.8L246.7 318.2L270.2 340.7L274.1 346.6L293.7 365.2L315.2 389.7L329.9 403.4L332.9 408.3L348.5 423L348.5 424.9L353.4 427.9L349 427.9L349 424.9L345.6 424.9L328 410.2L317.7 404.4L317.7 402.4L315.2 402.4L296.6 386.7L287.3 381.3L239.8 344.6L231 335.8L229.1 335.8L226.1 331.9L214.4 324.1L201.6 311.8L197.7 311.8L194.8 307.4L192.8 307.4L182.1 297.6L177.7 297.6L177.7 386.7L170.3 394.6L168.4 394.6L146.8 413.7L143.9 413.7L140.9 418.1L133.1 423L129.2 427.9L115.5 437.7L113.5 440.6L111.6 440.6L85.1 464.6L82.2 464.6L69.4 476.8L67.5 476.8L64.1 480.8L60.1 480.8L60.1 361.3L67.5 353.4L67.5 351.5L79.2 335.8L82.2 333.9L89 323.1L95.9 315.2L97.8 315.2L97.8 396.5L101.8 399.5L105.7 397.5L126.2 378.9L134.1 374L140.9 367.1L140.9 213.1Z"/></svg></span>
-      <div class="gh-name">NOVA AI <b>GRAVITY</b></div>
-      <div class="gh-ar">نوفا جرافيتي</div>
+      <div class="g2-hello" id="g2Hello">صباح الخير، علي</div>
+      <div class="g2-pill" id="g2Pill"><span id="g2Model">Beam</span><span class="g2-dot">·</span><span id="g2Tok" dir="ltr">0</span><span class="g2-lbl">توكن</span></div>
       <p class="gh-line" id="ghLine">اوصف مشروعك في سطر: هو يخطط، يكتب كل الملفات، ويعرضهالك شغالة — وتقدر تعدّل عليه بعد كده.</p>
     </div>
     <div class="gh-box">
-      <textarea id="homePrompt" rows="3" placeholder="مثال: آلة حاسبة بسيطة بملفات HTML وCSS وJS"></textarea>
+      <textarea id="homePrompt" rows="2" placeholder="اكتب مشروعك لـ NOVA…"></textarea>
       <div class="gh-row">
-        <button class="prim" id="homeBuild"><span id="homeBuildLbl">ابنِ المشروع</span><span id="homeCost" style="opacity:.6" dir="ltr">· 5</span></button>
+        <button class="prim" id="homeBuild" aria-label="ابنِ المشروع"><span id="homeBuildLbl">ابنِ المشروع</span><span id="homeCost" style="opacity:.6" dir="ltr">· 5</span></button>
         <button class="gh-img" id="imgBtn" type="button" title="توليد صورة من الوصف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg><span id="imgBtnLbl">صورة</span><span class="gh-imgc" id="imgCost" dir="ltr">· 40</span></button>
+        <button class="mchip" id="modelChip" type="button" aria-haspopup="listbox"><span class="mmark" id="mChipMark"></span><span class="mnm" id="mChipName">Beam</span></button>
         <span class="mini" id="homeHint">السعر جنب كل موديل في القائمة</span>
         <span class="gh-kbd">⌘K</span>
       </div>
@@ -2366,6 +2401,10 @@ else init();
     var i = info(o.value, o);
     $('mBtnMark').innerHTML = svgFor(i.k);
     $('mBtnName').textContent = i.n;
+    var cm = $('mChipMark'), cn = $('mChipName');
+    if(cm) cm.innerHTML = svgFor(i.k);
+    if(cn) cn.textContent = i.n;
+    var gp = $('g2Model'); if(gp) gp.textContent = i.n;
     b.hidden = false;
   }
   function paintList(){
@@ -2408,7 +2447,7 @@ else init();
   document.addEventListener('click', function(ev){
     var t = ev.target;
     if(!t || !t.closest) return;
-    if(t.closest('#modelBtn')){ ev.preventDefault(); ($('msheet').hidden ? openSheet() : closeSheet()); return; }
+    if(t.closest('#modelBtn') || t.closest('#modelChip')){ ev.preventDefault(); ($('msheet').hidden ? openSheet() : closeSheet()); return; }
     if(t.closest('#mclose') || t.closest('#mscrim')){ closeSheet(); return; }
     var row = t.closest('.mrow');
     if(row){ ev.preventDefault(); pick(row.getAttribute('data-v')); }
@@ -2543,6 +2582,25 @@ else init();
   setTimeout(add, 800);
   var lb=document.getElementById('langBtn');
   if(lb) lb.addEventListener('click', function(){ setTimeout(function(){ document.querySelectorAll('.jump').forEach(function(j){ j.remove(); }); add(); }, 160); });
+})();
+</script>
+
+<script>
+(function(){
+  function paint(){
+    var h=new Date().getHours(), rtl=document.documentElement.getAttribute('dir')==='rtl';
+    var g=document.getElementById('g2Hello');
+    if(g){
+      var ar = h<12 ? 'صباح الخير، علي' : (h<18 ? 'مساء الخير، علي' : 'مساء الخير، علي');
+      var en = h<12 ? 'Good morning, Ali' : (h<18 ? 'Good afternoon, Ali' : 'Good evening, Ali');
+      g.textContent = rtl ? ar : en;
+    }
+    var t=document.getElementById('g2Tok');
+    if(t){ var v=null; try{ v=window.NOVA_APP?window.NOVA_APP.tok():null; }catch(e){}
+      if(v!=null) t.textContent = String(v); }
+  }
+  paint(); setTimeout(paint,700); setTimeout(paint,2000);
+  var lb=document.getElementById('langBtn'); if(lb) lb.addEventListener('click', function(){ setTimeout(paint,180); });
 })();
 </script>
 
