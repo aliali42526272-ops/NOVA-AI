@@ -1,4 +1,3 @@
-<script>
 (function(){
   function go(){
     var ws=document.querySelector(".ws"), prev=document.getElementById("pPrev");
@@ -34,4 +33,3 @@
   if(document.readyState!=="loading") go(); else document.addEventListener("DOMContentLoaded",go);
   setTimeout(go,600);
 })();
-</script>
