@@ -735,6 +735,9 @@ body.inws .ws{display:block}
   width:64px;height:64px;border-radius:50%;border:0;background:#fff;color:#000;display:grid;place-items:center;cursor:pointer}
 .callend svg{width:26px;height:26px}
 
+/* the composer lines up with the conversation column */
+@media (min-width:901px){.compose{max-width:760px;margin:0 auto}}
+
 </style>
 </head>
 <body data-view="chat">
@@ -2745,13 +2748,17 @@ else init();
     pill.id="pvPill"; pill.type="button";
     pill.textContent=document.documentElement.dir==="rtl" ? "المعاينة" : "Preview";
     document.body.appendChild(pill);
-    pill.addEventListener("click", function(){ ws.classList.add("pvopen"); });
+    pill.addEventListener("click", function(){
+      try{ var seg=document.querySelector("#pPrev .ph button"); if(seg) seg.click(); }catch(_){}
+      ws.classList.add("pvopen");
+    });
     var fr=document.getElementById("pvFrame");
     function hasSrc(){ return !!(fr && fr.getAttribute("src")); }
     if(fr){ new MutationObserver(function(){ if(hasSrc()) ws.classList.add("pvopen"); })
       .observe(fr,{attributes:true,attributeFilter:["src"]}); }
     setInterval(function(){
-      pill.style.display = (document.body.classList.contains("inws") && hasSrc()) ? "flex" : "none";
+      var tree=document.querySelectorAll("#tree > *").length;
+      pill.style.display = (document.body.classList.contains("inws") && (hasSrc()||tree>0)) ? "flex" : "none";
       pill.textContent = document.documentElement.dir==="rtl" ? "المعاينة" : "Preview";
     }, 900);
   }
