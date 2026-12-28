@@ -43,7 +43,7 @@
   try{
     var s=document.createElement("style");
     s.id="nova-artifact-meta-fix";
-    s.textContent=".pjrow .pjmeta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%;flex:0 1 auto;min-width:0}";
+    s.textContent=".pjempty[hidden]{display:none!important}"+".pjrow .rname{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+".pjrow .pjmeta{font-size:11px;color:#6f6f6f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%;flex:0 1 auto;min-width:0}";
     document.head.appendChild(s);
   }catch(_){}
 })();
