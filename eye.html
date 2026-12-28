@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>NOVA AI — العين</title>
+<style>
+:root{--red:#e01b2b;--red2:#ff3b4e;--dim:#5c0a12;--silver:#acb1b8;--line:rgba(224,27,43,.28);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;color:#fff;overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;-webkit-font-smoothing:antialiased;
+  position:relative}
+/* ---- the machinery ---- */
+.code{position:fixed;inset:0;z-index:0;margin:0;padding:0 12px;font-family:var(--mono);font-size:11px;line-height:1.55;
+  color:var(--dim);opacity:.55;white-space:pre;overflow:hidden;pointer-events:none;
+  animation:drift 60s linear infinite}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.scan{position:fixed;inset:0;z-index:6;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.55) 2px 4px);
+  mix-blend-mode:multiply;opacity:.55}
+.sweep{position:fixed;left:0;right:0;height:120px;z-index:7;pointer-events:none;
+  background:linear-gradient(180deg,rgba(224,27,43,0),rgba(224,27,43,.10),rgba(224,27,43,0));
+  animation:sweep 7s linear infinite}
+@keyframes sweep{from{top:-140px}to{top:100%}}
+.slices{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0}
+.slices i{position:absolute;left:-6%;right:-6%;height:26px;background:rgba(224,27,43,.10);
+  border-top:1px solid rgba(224,27,43,.35);border-bottom:1px solid rgba(224,27,43,.35)}
+body.quake{animation:quake .62s cubic-bezier(.36,.07,.19,.97) both}
+body.quake .slices{opacity:1;animation:slice .62s steps(6) both}
+@keyframes quake{
+  0%{transform:translate(0,0) rotate(0)}
+  8%{transform:translate(-9px,4px) rotate(-.5deg)}
+  16%{transform:translate(11px,-6px) rotate(.6deg)}
+  26%{transform:translate(-14px,3px) rotate(-.8deg)}
+  38%{transform:translate(8px,7px) rotate(.4deg)}
+  52%{transform:translate(-6px,-4px) rotate(-.3deg)}
+  66%{transform:translate(4px,3px) rotate(.2deg)}
+  80%{transform:translate(-2px,-1px) rotate(-.1deg)}
+  100%{transform:translate(0,0) rotate(0)}}
+@keyframes slice{0%{transform:translateX(0)}20%{transform:translateX(-18px)}40%{transform:translateX(14px)}
+  60%{transform:translateX(-10px)}80%{transform:translateX(6px)}100%{transform:translateX(0)}}
+/* ---- the page ---- */
+.shell{position:relative;z-index:3;min-height:100vh;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(14px,4vw,40px)}
+.brand{font-size:11.5px;letter-spacing:.3em;color:var(--silver);direction:ltr;unicode-bidi:isolate}
+.tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--red2);
+  border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:rgba(224,27,43,.07)}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--red2);box-shadow:0 0 10px 2px rgba(255,59,78,.7);
+  animation:blip 1.6s ease-in-out infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.25}}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:8px clamp(14px,5vw,40px) 34px}
+#eye{width:min(560px,88vw);height:auto;display:block;filter:drop-shadow(0 0 22px rgba(224,27,43,.45))}
+.lockup{margin:6px 0 0;font-size:clamp(46px,13vw,104px);font-weight:800;line-height:1;letter-spacing:.02em;
+  color:#fff;text-shadow:0 0 28px rgba(224,27,43,.65),0 0 4px rgba(255,255,255,.5)}
+.sub{margin:12px auto 0;max-width:34ch;font-size:clamp(13px,2.6vw,16px);line-height:1.9;color:var(--silver)}
+.count{display:flex;gap:8px;justify-content:center;margin-top:22px;direction:ltr}
+.cell{min-width:64px;padding:9px 6px;border:1px solid var(--line);border-radius:10px;background:rgba(224,27,43,.05)}
+.cell b{display:block;font-family:var(--mono);font-size:clamp(18px,5vw,26px);color:#fff;line-height:1}
+.cell span{display:block;margin-top:5px;font-size:9.5px;letter-spacing:.18em;color:var(--red2);font-family:var(--mono)}
+.pass{width:min(620px,100%);margin-top:26px;border:1px solid var(--line);border-radius:16px;padding:16px;
+  background:linear-gradient(180deg,rgba(224,27,43,.07),rgba(0,0,0,.4));text-align:right}
+.passTop{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:11.5px;
+  color:var(--silver)}
+.passTop b{color:#fff;font-size:13px}
+.bar2{height:7px;border-radius:99px;background:rgba(255,255,255,.08);margin:10px 0 14px;overflow:hidden}
+.bar2 i{display:block;height:100%;width:62%;border-radius:99px;
+  background:linear-gradient(90deg,var(--red),var(--red2));box-shadow:0 0 16px rgba(255,59,78,.7)}
+.tiers{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tiers li{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--silver);
+  border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:9px 11px;background:rgba(255,255,255,.02)}
+.tiers li b{color:#fff;font-weight:600}
+.tiers li .lv{font-family:var(--mono);font-size:10.5px;color:var(--red2);min-width:44px}
+.tiers li .st{margin-inline-start:auto;font-family:var(--mono);font-size:10px;letter-spacing:.12em}
+.tiers li.on{border-color:var(--line);background:rgba(224,27,43,.08)}
+.tiers li.on .st{color:var(--red2)}
+.tiers li.off .st{color:#5a6066}
+.foot{padding:0 16px 22px;text-align:center;font-family:var(--mono);font-size:10.5px;color:#4d5259}
+@media (max-width:760px){
+  .cell{min-width:52px}
+  .pass{padding:13px}
+  .tiers li{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .code,.sweep,.tag i{animation:none}
+  body.quake{animation:none}
+}
+</style>
+</head>
+<body>
+<pre class="code" aria-hidden="true">import eye, time
+while True:
+    frame = eye.render(mode="ascii", ink="crimson")
+    for line in frame:
+        print(line)
+    time.sleep(1/12)
+# ---- NOVA / EVENT RUNTIME ----
+handshake .......... ok
+node   0x00e1  link established
+gaze   tracking .......... 1 target
+signal ................. 98%
+</pre>
+<div class="sweep" aria-hidden="true"></div>
+<div class="slices" aria-hidden="true"><i style="top:22%"></i><i style="top:48%"></i><i style="top:71%"></i></div>
+<div class="scan" aria-hidden="true"></div>
+
+<div class="shell">
+  <header class="bar">
+    <div class="brand">NOVA AI</div>
+    <div class="tag"><i></i><span>حدث مباشر</span></div>
+  </header>
+
+  <main>
+    <canvas id="eye" width="760" height="420" aria-label="عين"></canvas>
+    <h1 class="lockup" data-name>العين</h1>
+    <p class="sub">العين فتحت. كل من نظر إليها يُحسب. الحدث يغلق حين تنطفئ.</p>
+
+    <div class="count" id="count">
+      <div class="cell"><b id="d">--</b><span>يوم</span></div>
+      <div class="cell"><b id="h">--</b><span>ساعة</span></div>
+      <div class="cell"><b id="m">--</b><span>دقيقة</span></div>
+      <div class="cell"><b id="s">--</b><span>ثانية</span></div>
+    </div>
+
+    <section class="pass">
+      <div class="passTop"><span>المستوى <b>7</b> — <span data-name>العين</span></span><span>1,240 / 2,000</span></div>
+      <div class="bar2"><i></i></div>
+      <ul class="tiers">
+        <li class="on"><span class="lv">01</span><b>عين فضية</b><span class="st">مفتوح</span></li>
+        <li class="on"><span class="lv">05</span><b>٥٠٠ توكن</b><span class="st">مفتوح</span></li>
+        <li class="off"><span class="lv">10</span><b>واجهة «العين»</b><span class="st">مقفل</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="foot">NOVA AI · <span data-name>العين</span></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* ==== the event name lives here and nowhere else ==== */
+  var EVENT_NAME = "العين";
+  var EVENT_ENDS = "2027-01-08T21:00:00+02:00";
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-name]"), function(n){ n.textContent = EVENT_NAME; });
+  document.title = "NOVA AI — " + EVENT_NAME;
+
+  /* countdown */
+  var end = new Date(EVENT_ENDS).getTime();
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function tick(){
+    var left = Math.max(0, end - Date.now());
+    var d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 36e5),
+        m = Math.floor(left % 36e5 / 6e4), s = Math.floor(left % 6e4 / 1e3);
+    document.getElementById("d").textContent = pad(d);
+    document.getElementById("h").textContent = pad(h);
+    document.getElementById("m").textContent = pad(m);
+    document.getElementById("s").textContent = pad(s);
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* the eye, drawn in characters */
+  var cv = document.getElementById("eye"), ctx = cv.getContext("2d");
+  var CH = " .·:-=+*#%@";
+  var CW = 7, CHh = 12;
+  var cols = 0, rows = 0, dpr = Math.min(devicePixelRatio || 1, 1.5);
+  function size(){
+    var w = cv.clientWidth || 560, h = Math.round(w * 0.55);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.floor(w / CW); rows = Math.floor(h / CHh);
+    ctx.font = CHh + "px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+    ctx.textBaseline = "top";
+  }
+  size(); addEventListener("resize", size);
+
+  function blink(t){
+    var c = (t % 5200) / 5200;          /* blink once every 5.2s */
+    if(c < 0.86) return 1;
+    var k = (c - 0.86) / 0.14;          /* 0..1 across the blink */
+    return Math.max(0.05, Math.abs(1 - 2 * k) * 0.95 + 0.05);
+  }
+  function draw(t){
+    var w = cols * CW, h = rows * CHh;
+    ctx.clearRect(0, 0, w, h);
+    var cx = cols / 2, cy = rows / 2;
+    var rx = cols * 0.42, ry = rows * 0.40 * blink(t);
+    var iris = Math.min(rx, ry) * 0.52;
+    var pulse = 1 + 0.05 * Math.sin(t / 420);
+    for(var y = 0; y < rows; y++){
+      for(var x = 0; x < cols; x++){
+        var dx = (x - cx) / rx, dy = (y - cy) / ry;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        var v = 0;
+        /* almond lid */
+        if(d < 1.0) v = 0.28 + 0.30 * (1 - d);
+        /* sclera shading toward the rim */
+        if(d > 0.86 && d < 1.0) v = 0.75;
+        /* iris ring */
+        var ir = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) / (iris / 0.52);
+        if(d < 1.0 && ir < iris * pulse){
+          v = 0.55 + 0.45 * Math.sin(ir / 1.9 + t / 300);
+        }
+        /* pupil */
+        if(d < 1.0 && ir < iris * 0.34) v = 1;
+        /* lashes */
+        if(d > 0.98 && d < 1.16 && Math.sin(Math.atan2(dy, dx) * 22) > 0.55) v = 0.9;
+        /* static */
+        if(Math.random() < 0.02) v = Math.random() * 0.5;
+        if(v < 0.06) continue;
+        var ch = CH[Math.min(CH.length - 1, Math.round(v * (CH.length - 1)))];
+        var a = 0.20 + v * 0.80;
+        ctx.fillStyle = v > 0.9 ? "rgba(255,255,255," + a.toFixed(2) + ")"
+                    : "rgba(224,27,43," + a.toFixed(2) + ")";
+        ctx.fillText(ch, x * CW, y * CHh);
+      }
+    }
+  }
+
+  var reduce = false;
+  try { reduce = matchMedia("(prefers-reduced-motion:reduce)").matches; } catch(e){}
+  var last = 0;
+  function loop(ts){
+    if(ts - last > 66){ draw(ts); last = ts; }
+    requestAnimationFrame(loop);
+  }
+  if(reduce){ draw(1200); } else { requestAnimationFrame(loop); }
+
+  /* the judder: violent, then it settles so the page can be read */
+  if(!reduce){
+    (function quake(){
+      var wait = 4200 + Math.random() * 3200;
+      setTimeout(function(){
+        document.body.classList.add("quake");
+        setTimeout(function(){ document.body.classList.remove("quake"); }, 640);
+        quake();
+      }, wait);
+    })();
+  }
+})();
+</script>
+</body>
+</html>
