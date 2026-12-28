@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>NOVA AI — العين</title>
+<style>
+:root{--red:#e01b2b;--red2:#ff3b4e;--dim:#5c0a12;--silver:#acb1b8;--line:rgba(224,27,43,.28);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;color:#fff;overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;-webkit-font-smoothing:antialiased;
+  position:relative}
+/* ---- the machinery ---- */
+.code{position:fixed;inset:0;z-index:0;margin:0;padding:0 12px;font-family:var(--mono);font-size:11px;line-height:1.55;
+  color:var(--dim);opacity:.55;white-space:pre;overflow:hidden;pointer-events:none;
+  animation:drift 60s linear infinite}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.scan{position:fixed;inset:0;z-index:6;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.55) 2px 4px);
+  mix-blend-mode:multiply;opacity:.55}
+.sweep{position:fixed;left:0;right:0;height:120px;z-index:7;pointer-events:none;
+  background:linear-gradient(180deg,rgba(224,27,43,0),rgba(224,27,43,.10),rgba(224,27,43,0));
+  animation:sweep 7s linear infinite}
+@keyframes sweep{from{top:-140px}to{top:100%}}
+.slices{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0}
+.slices i{position:absolute;left:-6%;right:-6%;height:26px;background:rgba(224,27,43,.10);
+  border-top:1px solid rgba(224,27,43,.35);border-bottom:1px solid rgba(224,27,43,.35)}
+body.quake{animation:quake .62s cubic-bezier(.36,.07,.19,.97) both}
+body.quake .slices{opacity:1;animation:slice .62s steps(6) both}
+@keyframes quake{
+  0%{transform:translate(0,0) rotate(0)}
+  8%{transform:translate(-9px,4px) rotate(-.5deg)}
+  16%{transform:translate(11px,-6px) rotate(.6deg)}
+  26%{transform:translate(-14px,3px) rotate(-.8deg)}
+  38%{transform:translate(8px,7px) rotate(.4deg)}
+  52%{transform:translate(-6px,-4px) rotate(-.3deg)}
+  66%{transform:translate(4px,3px) rotate(.2deg)}
+  80%{transform:translate(-2px,-1px) rotate(-.1deg)}
+  100%{transform:translate(0,0) rotate(0)}}
+@keyframes slice{0%{transform:translateX(0)}20%{transform:translateX(-18px)}40%{transform:translateX(14px)}
+  60%{transform:translateX(-10px)}80%{transform:translateX(6px)}100%{transform:translateX(0)}}
+
+/* ---- the interference: the page is being transmitted badly ---- */
+#static{position:fixed;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;opacity:.055;
+  mix-blend-mode:screen;image-rendering:pixelated;transition:opacity .13s linear}
+body.drop #static{opacity:.55}
+body.drop .shell{animation:dropjitter .36s steps(3) both}
+body.drop .slices{opacity:1;animation:slice .36s steps(5) both}
+@keyframes dropjitter{
+  0%{transform:translate(0,0) skewX(0)}
+  14%{transform:translate(-7px,1px) skewX(-1.3deg)}
+  28%{transform:translate(8px,-1px) skewX(1.5deg)}
+  42%{transform:translate(-4px,0) skewX(-.7deg)}
+  56%{transform:translate(5px,1px) skewX(.9deg)}
+  72%{transform:translate(-2px,0) skewX(-.3deg)}
+  100%{transform:translate(0,0) skewX(0)}}
+
+/* ---- the full cut: the page dies, then comes back ---- */
+#cut{position:fixed;inset:0;z-index:9;display:none;background:#000;pointer-events:none;
+  align-content:center;justify-items:center;text-align:center}
+body.cut #cut{display:grid}
+body.cut #static{opacity:.7}
+#cut .dead{padding:24px;font-family:var(--mono)}
+#cut .dead b{display:block;font-size:clamp(15px,4.4vw,22px);letter-spacing:.32em;color:#fff;
+  direction:ltr;unicode-bidi:isolate}
+#cut .dead .ar{display:block;margin-top:14px;font-size:clamp(12px,3.4vw,15px);color:var(--red2);
+  font-family:system-ui,Tahoma,Arial,sans-serif}
+#cut .dead .err{display:block;margin-top:16px;font-size:10.5px;letter-spacing:.08em;color:#7a1a22;
+  direction:ltr;unicode-bidi:isolate}
+#cut .dead i{display:inline-block;width:9px;height:14px;margin-inline-start:8px;background:var(--red2);
+  vertical-align:-2px;animation:blip .9s steps(2) infinite}
+body.recover .shell{animation:dropjitter .42s steps(3) both}
+body.recover .slices{opacity:1;animation:slice .42s steps(5) both}
+
+/* ---- sound: quiet by default, started by his first tap, mute remembered ---- */
+#snd{position:fixed;left:14px;bottom:14px;z-index:10;display:inline-flex;align-items:center;gap:8px;
+  padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.6);
+  color:var(--silver);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;cursor:pointer;
+  backdrop-filter:blur(6px)}
+#snd:hover{color:#fff;border-color:rgba(224,27,43,.55)}
+#snd svg{width:13px;height:13px;flex:none}
+#snd .bar{display:flex;gap:2px;align-items:flex-end;height:11px}
+#snd .bar i{width:2px;background:var(--red2);height:3px;transition:height .18s ease}
+body.snd-on #snd .bar i:nth-child(1){height:5px;animation:eq .9s ease-in-out infinite}
+body.snd-on #snd .bar i:nth-child(2){height:9px;animation:eq 1.1s ease-in-out infinite .12s}
+body.snd-on #snd .bar i:nth-child(3){height:6px;animation:eq .8s ease-in-out infinite .24s}
+@keyframes eq{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+body.snd-muted #snd{color:#5a6066}
+body.snd-muted #snd .bar i{background:#5a6066;animation:none;height:2px}
+/* ---- the page ---- */
+.shell{position:relative;z-index:3;min-height:100vh;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(14px,4vw,40px)}
+.brand{font-size:11.5px;letter-spacing:.3em;color:var(--silver);direction:ltr;unicode-bidi:isolate}
+.tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--red2);
+  border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:rgba(224,27,43,.07)}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--red2);box-shadow:0 0 10px 2px rgba(255,59,78,.7);
+  animation:blip 1.6s ease-in-out infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.25}}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:4px clamp(14px,5vw,40px) 18px}
+#eye{width:100%;max-width:1120px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 0 26px rgba(224,27,43,.5)) drop-shadow(0 0 60px rgba(224,27,43,.22))}
+.lockup{margin:2px 0 0;font-size:clamp(26px,6.6vw,58px);font-weight:800;line-height:1;letter-spacing:.10em;
+  color:#fff;text-shadow:0 0 26px rgba(224,27,43,.55);direction:ltr;unicode-bidi:isolate}
+.lockupAr{margin-top:9px;font-size:clamp(16px,3.8vw,23px);font-weight:700;color:#fff;letter-spacing:.01em}
+.sub{margin:6px auto 0;max-width:34ch;font-size:clamp(12.5px,2.4vw,15px);line-height:1.75;color:var(--silver)}
+.count{display:flex;gap:8px;justify-content:center;margin-top:14px;direction:ltr}
+.cell{min-width:58px;padding:7px 6px;border:1px solid var(--line);border-radius:10px;background:rgba(224,27,43,.05)}
+.cell b{display:block;font-family:var(--mono);font-size:clamp(18px,5vw,26px);color:#fff;line-height:1}
+.cell span{display:block;margin-top:5px;font-size:9.5px;letter-spacing:.18em;color:var(--red2);font-family:var(--mono)}
+.pass{width:min(620px,100%);margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:13px;
+  background:linear-gradient(180deg,rgba(224,27,43,.07),rgba(0,0,0,.4));text-align:right}
+.passTop{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:11.5px;
+  color:var(--silver)}
+.passTop b{color:#fff;font-size:13px}
+.bar2{height:7px;border-radius:99px;background:rgba(255,255,255,.08);margin:9px 0 11px;overflow:hidden}
+.bar2 i{display:block;height:100%;width:62%;border-radius:99px;
+  background:linear-gradient(90deg,var(--red),var(--red2));box-shadow:0 0 16px rgba(255,59,78,.7)}
+.tiers{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tiers li{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--silver);
+  border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:7px 10px;background:rgba(255,255,255,.02)}
+.tiers li b{color:#fff;font-weight:600}
+.tiers li .lv{font-family:var(--mono);font-size:10.5px;color:var(--red2);min-width:44px}
+.tiers li .st{margin-inline-start:auto;font-family:var(--mono);font-size:10px;letter-spacing:.12em}
+.tiers li.on{border-color:var(--line);background:rgba(224,27,43,.08)}
+.tiers li.on .st{color:var(--red2)}
+.tiers li.off .st{color:#5a6066}
+.foot{padding:0 16px 22px;text-align:center;font-family:var(--mono);font-size:10.5px;color:#4d5259}
+@media (max-width:760px){
+  .cell{min-width:52px}
+  .pass{padding:13px}
+  .tiers li{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .code,.sweep,.tag i{animation:none}
+  body.quake{animation:none}
+}
+</style>
+</head>
+<body>
+<pre class="code" aria-hidden="true">import eye, time
+while True:
+    frame = eye.render(mode="ascii", ink="crimson")
+    for line in frame:
+        print(line)
+    time.sleep(1/12)
+# ---- NOVA / EVENT RUNTIME ----
+handshake .......... ok
+node   0x00e1  link established
+gaze   tracking .......... 1 target
+signal ................. 98%
+</pre>
+<canvas id="static" aria-hidden="true"></canvas>
+<button id="snd" type="button" aria-pressed="false" aria-label="الصوت"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="lbl">صوت</span><span class="bar" aria-hidden="true"><i></i><i></i><i></i></span></button>
+<div id="cut" aria-hidden="true"><div class="dead"><b>SIGNAL LOST</b><span class="ar">انقطع الاتصال — إعادة الاتصال<i></i></span><span class="err">ERR_CONNECTION_RESET · 0x00e1 · retry 1/3</span></div></div>
+<div class="sweep" aria-hidden="true"></div>
+<div class="slices" aria-hidden="true"><i style="top:22%"></i><i style="top:48%"></i><i style="top:71%"></i></div>
+<div class="scan" aria-hidden="true"></div>
+
+<div class="shell">
+  <header class="bar">
+    <div class="brand">NOVA AI</div>
+    <div class="tag"><i></i><span>حدث مباشر</span></div>
+  </header>
+
+  <main>
+    <canvas id="eye" aria-label="عين"></canvas>
+    <h1 class="lockup">MYSTERIOUS EYE</h1>
+    <div class="lockupAr" data-name>العين الغامضة</div>
+    <p class="sub">العين فتحت. كل من نظر إليها يُحسب. الحدث يغلق حين تنطفئ.</p>
+
+    <div class="count" id="count">
+      <div class="cell"><b id="d">--</b><span>يوم</span></div>
+      <div class="cell"><b id="h">--</b><span>ساعة</span></div>
+      <div class="cell"><b id="m">--</b><span>دقيقة</span></div>
+      <div class="cell"><b id="s">--</b><span>ثانية</span></div>
+    </div>
+
+    <section class="pass">
+      <div class="passTop"><span>المستوى <b>7</b> — <span data-name>العين</span></span><span>1,240 / 2,000</span></div>
+      <div class="bar2"><i></i></div>
+      <ul class="tiers">
+        <li class="on"><span class="lv">01</span><b>عين فضية</b><span class="st">مفتوح</span></li>
+        <li class="on"><span class="lv">05</span><b>٥٠٠ توكن</b><span class="st">مفتوح</span></li>
+        <li class="off"><span class="lv">10</span><b>واجهة «العين»</b><span class="st">مقفل</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="foot">NOVA AI · <span data-name>العين</span></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* ==== the event name lives here and nowhere else ==== */
+  var EVENT_NAME_AR = "العين الغامضة";
+  var EVENT_NAME_EN = "MYSTERIOUS EYE";
+  var EVENT_ENDS = "2027-01-08T21:00:00+02:00";
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-name]"), function(n){ n.textContent = EVENT_NAME_AR; });
+  document.title = "NOVA AI — " + EVENT_NAME_EN;
+
+  /* countdown */
+  var end = new Date(EVENT_ENDS).getTime();
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function tick(){
+    var left = Math.max(0, end - Date.now());
+    var d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 36e5),
+        m = Math.floor(left % 36e5 / 6e4), s = Math.floor(left % 6e4 / 1e3);
+    document.getElementById("d").textContent = pad(d);
+    document.getElementById("h").textContent = pad(h);
+    document.getElementById("m").textContent = pad(m);
+    document.getElementById("s").textContent = pad(s);
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* the eye: the hero, drawn in characters you can read as characters */
+  var cv = document.getElementById("eye"), ctx = cv.getContext("2d");
+  var RAMP = " .·:-=+*x#%@";
+  var CW = 7, CHh = 11, cols = 0, rows = 0, W = 0, H = 0;
+  var dpr = Math.min(devicePixelRatio || 1, 1.5);
+  function size(){
+    var w = cv.clientWidth || Math.min(innerWidth, 1120);
+    CW = w < 520 ? 9 : 8;
+    CHh = w < 520 ? 15 : 13;
+    var h = Math.round(Math.min(Math.max(w * 0.74, 300), 560));
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.floor(w / CW); rows = Math.floor(h / CHh);
+    W = cols * CW; H = rows * CHh;
+    ctx.font = (CHh - 1) + "px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+    ctx.textBaseline = "top"; ctx.textAlign = "left";
+  }
+  size(); addEventListener("resize", size);
+
+  /* the pupil follows: the pointer when there is one, a slow drift when there is not */
+  var tx = 0, ty = 0, gx = 0, gy = 0, seen = false;
+  addEventListener("pointermove", function(e){
+    seen = true;
+    tx = (e.clientX / Math.max(innerWidth, 1) - 0.5) * 2;
+    ty = (e.clientY / Math.max(innerHeight, 1) - 0.5) * 2;
+  }, {passive:true});
+
+  function blink(t){
+    var c = (t % 4600) / 4600;
+    if(c < 0.90) return 1;
+    var k = (c - 0.90) / 0.10;
+    return Math.max(0.045, 1 - Math.sin(k * Math.PI) * 0.955);
+  }
+
+  function draw(t){
+    ctx.clearRect(0, 0, W, H);
+    var cx = W / 2, cy = H / 2;
+    var halfW = Math.min(W * 0.47, H * 0.9);
+    var lidMax = halfW * (W < 520 ? 0.60 : 0.46) * blink(t);
+    if(!seen){ tx = Math.sin(t / 2100) * 0.9; ty = Math.cos(t / 3300) * 0.7; }
+    gx += (tx - gx) * 0.07; gy += (ty - gy) * 0.07;
+    var irisR = halfW * 0.40, pupilR = irisR * 0.38;
+    var offx = gx * halfW * 0.15, offy = gy * lidMax * 0.30;
+    for(var y = 0; y < rows; y++){
+      var cyp = (y + 0.5) * CHh, dy = cyp - cy;
+      for(var x = 0; x < cols; x++){
+        var cxp = (x + 0.5) * CW, dx = cxp - cx;
+        var u = dx / halfW;
+        if(Math.abs(u) > 1.07) continue;
+        var lidTop = lidMax * Math.pow(Math.max(0, 1 - u * u), 0.62);
+        var lid = dy >= 0 ? lidTop : lidTop * 0.88;
+        var inside = dy < lidTop && dy > -lidTop * 0.88;
+        var ex = dx - offx, ey = dy - offy;
+        var r = Math.sqrt(ex * ex + ey * ey);
+        var v = 0, white = false;
+        if(inside){
+          var edge = Math.abs(dy) / Math.max(lid, 1);
+          v = 0.03 + 0.13 * edge * edge;
+          if(Math.abs(Math.abs(dy) - lid) < CHh * 0.55){ v = 0.68; }
+          if(r < irisR){
+            var th = Math.atan2(ey, ex);
+            var spokes = 0.5 + 0.5 * Math.sin(th * 24 + t / 430);
+            v = 0.30 + 0.30 * spokes + 0.16 * (0.5 + 0.5 * Math.sin(r * 0.5 - t / 170));
+            if(r > irisR * 0.87){ v = 0.9; white = true; }
+            if(r > irisR * 0.34 && r < irisR * 0.45){ v = 0.72; }
+            if(r < pupilR){ v = 0.02; }
+            if(r < pupilR * 1.1 && r > pupilR * 0.9){ v = 0.96; white = true; }
+            var sx = ex + irisR * 0.33, sy = ey + irisR * 0.38;
+            if(Math.sqrt(sx * sx + sy * sy) < irisR * 0.15){ v = 1; white = true; }
+          }
+        } else {
+          if(Math.abs(dy) < lid + CHh * 2.2 && Math.abs(u) < 0.99 && Math.sin(u * 30) > 0.78){ v = 0.42; }
+          if(Math.abs(u) > 0.92 && Math.abs(u) < 1.07 && Math.abs(dy) < lidMax * 0.5){ v = 0.55; }
+        }
+        if(v < 0.05) continue;
+        var ch = RAMP[Math.min(RAMP.length - 1, Math.round(v * (RAMP.length - 1)))];
+        var a = 0.16 + v * 0.84;
+        ctx.fillStyle = white ? "rgba(255,255,255," + a.toFixed(2) + ")"
+                              : "rgba(224,27,43," + a.toFixed(2) + ")";
+        ctx.fillText(ch, x * CW, y * CHh);
+      }
+    }
+  }
+
+  var reduce = false;
+  try { reduce = matchMedia("(prefers-reduced-motion:reduce)").matches; } catch(e){}
+  var last = 0;
+  function loop(ts){
+    if(ts - last > 50){ draw(ts); last = ts; }
+    requestAnimationFrame(loop);
+  }
+  if(reduce){ draw(1200); } else { requestAnimationFrame(loop); }
+
+
+  /* ==== تشويش: static, tear bands, signal drops ==== */
+  (function(){
+    var st = document.getElementById("static"), sc = st.getContext("2d");
+    var NW = 200, NH = 112;
+    st.width = NW; st.height = NH;
+    var img = sc.createImageData(NW, NH), buf = new Uint32Array(img.data.buffer);
+    function noise(){
+      for(var i = 0; i < buf.length; i++){
+        var r = Math.random();
+        var v = r < 0.56 ? 0 : (r < 0.86 ? 55 + Math.random() * 60 : 150 + Math.random() * 105);
+        buf[i] = (255 << 24) | (v << 16) | (v << 8) | v;
+      }
+      var bands = 1 + (Math.random() * 3 | 0);
+      for(var b = 0; b < bands; b++){
+        var y0 = Math.random() * NH | 0, hgt = 1 + (Math.random() * 7 | 0);
+        var red = Math.random() < 0.45;
+        for(var y = y0; y < Math.min(NH, y0 + hgt); y++){
+          for(var x = 0; x < NW; x++){
+            var g = 90 + Math.random() * 165;
+            buf[y * NW + x] = red ? ((255 << 24) | (200 << 16) | (28 << 8) | 40)
+                                  : ((255 << 24) | (g << 16) | (g << 8) | g);
+          }
+        }
+      }
+      sc.putImageData(img, 0, 0);
+    }
+    var still = false;
+    try { still = matchMedia("(prefers-reduced-motion:reduce)").matches; } catch(e){}
+    if(!still){ setInterval(noise, 85); }
+    else { noise(); st.style.opacity = ".04"; }
+    function wave(){
+      if(still) return;
+      setTimeout(function(){
+        document.body.classList.add("drop");
+        setTimeout(function(){ document.body.classList.remove("drop"); }, 240 + Math.random() * 240);
+        wave();
+      }, 4600 + Math.random() * 5200);
+    }
+    wave();
+  })();
+
+
+  /* ==== the full cut: five seconds dead, then it snaps back ==== */
+  (function(){
+    var still = false;
+    try { still = matchMedia("(prefers-reduced-motion:reduce)").matches; } catch(e){}
+    if(still) return;
+    function typing(){
+      var a = document.activeElement;
+      return !!(a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable));
+    }
+    function outage(){
+      setTimeout(function(){
+        if(document.hidden || typing()){ outage(); return; }
+        document.body.classList.add("cut");
+        setTimeout(function(){
+          document.body.classList.remove("cut");
+          document.body.classList.add("recover");
+          setTimeout(function(){ document.body.classList.remove("recover"); }, 430);
+          outage();
+        }, 5000);
+      }, 30000 + Math.random() * 25000);
+    }
+    outage();
+  })();
+
+
+  /* ==== sound: heartbeat, whisper, static. Silent until he taps. ==== */
+  (function(){
+    var btn = document.getElementById("snd");
+    var lbl = btn ? btn.querySelector(".lbl") : null;
+    var MUTE_KEY = "nova_event_muted";
+    var muted = false;
+    try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch(e){}
+    var ctx = null, master = null, started = false, hbTimer = null, wsTimer = null;
+    var noiseBuf = null;
+
+    function paint(){
+      document.body.classList.toggle("snd-muted", muted);
+      if(btn) btn.setAttribute("aria-pressed", muted ? "false" : "true");
+      if(lbl) lbl.textContent = muted ? "كتم" : "صوت";
+      document.body.classList.toggle("snd-on", started && !muted);
+    }
+    paint();
+
+    function noiseBuffer(){
+      if(noiseBuf) return noiseBuf;
+      var n = Math.floor(ctx.sampleRate * 2), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+      for(var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      noiseBuf = b; return b;
+    }
+    function thump(at, gainV, freq){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(freq, at);
+      o.frequency.exponentialRampToValueAtTime(freq * 0.55, at + 0.14);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(gainV, at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.19);
+      o.connect(g).connect(master);
+      o.start(at); o.stop(at + 0.22);
+    }
+    function heartbeat(){
+      if(!ctx || muted || document.hidden) return;
+      var t = ctx.currentTime + 0.02;
+      thump(t, 0.5, 58); thump(t + 0.24, 0.28, 47);
+    }
+    function whisper(){
+      if(!ctx || muted || document.hidden) return;
+      var t = ctx.currentTime + 0.05, dur = 1.1 + Math.random() * 1.1;
+      var src = ctx.createBufferSource(); src.buffer = noiseBuffer(); src.loop = true;
+      var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 750 + Math.random() * 700; bp.Q.value = 1.4;
+      var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.05 + Math.random() * 0.04, t + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      var pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      if(pan){ pan.pan.value = Math.random() * 1.6 - 0.8; src.connect(bp).connect(g).connect(pan).connect(master); }
+      else { src.connect(bp).connect(g).connect(master); }
+      src.start(t); src.stop(t + dur + 0.1);
+    }
+    function build(){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.0001; master.connect(ctx.destination);
+      /* always-on static, very low */
+      var st = ctx.createBufferSource(); st.buffer = noiseBuffer(); st.loop = true;
+      var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2600;
+      var sg = ctx.createGain(); sg.gain.value = 0.022;
+      st.connect(hp).connect(sg).connect(master); st.start();
+      master.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 2.2);
+      hbTimer = setInterval(heartbeat, 1050);
+      wsTimer = setInterval(function(){
+        if(Math.random() < 0.42) whisper();
+      }, 5200);
+      started = true;
+      return true;
+    }
+    function startOnGesture(){
+      if(muted || started) return;
+      try { if(build()){ paint(); } } catch(e){}
+      removeEventListener("pointerdown", startOnGesture, true);
+      removeEventListener("keydown", startOnGesture, true);
+      removeEventListener("touchstart", startOnGesture, true);
+    }
+    addEventListener("pointerdown", startOnGesture, true);
+    addEventListener("keydown", startOnGesture, true);
+    addEventListener("touchstart", startOnGesture, true);
+
+    if(btn){
+      btn.addEventListener("click", function(){
+        muted = !muted;
+        try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch(e){}
+        if(muted){
+          if(master && ctx) master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+          if(ctx) setTimeout(function(){ try { ctx.suspend(); } catch(e){} }, 420);
+        } else {
+          if(!started){ try { build(); } catch(e){} }
+          if(ctx){ try { ctx.resume(); } catch(e){}
+            master.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 0.8); }
+        }
+        paint();
+      });
+    }
+    document.addEventListener("visibilitychange", function(){
+      if(!ctx) return;
+      if(document.hidden){ try { ctx.suspend(); } catch(e){} }
+      else if(!muted){ try { ctx.resume(); } catch(e){} }
+    });
+    /* measurable from outside: for the proof screenshots */
+    window.__novaSound = function(){
+      return { started: started, muted: muted, state: ctx ? ctx.state : "none",
+               sampleRate: ctx ? ctx.sampleRate : 0, master: master ? +master.gain.value.toFixed(3) : 0 };
+    };
+  })();
+
+  /* the judder: violent, then it settles so the page can be read */
+  if(!reduce){
+    (function quake(){
+      var wait = 4200 + Math.random() * 3200;
+      setTimeout(function(){
+        document.body.classList.add("quake");
+        setTimeout(function(){ document.body.classList.remove("quake"); }, 640);
+        quake();
+      }, wait);
+    })();
+  }
+})();
+</script>
+</body>
+</html>
