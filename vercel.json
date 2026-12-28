@@ -13,7 +13,7 @@
     },
     {
       "source": "/app",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ],
   "functions": {
