@@ -2052,7 +2052,7 @@ function toggleLang(){
       if(map[x.k]) x.t = map[x.k][isAr() ? 0 : 1];
     });
   });
-  paintLabels(); renderAll();
+  paintLabels(); renderAll(); renderHome();
 }
 function voice(){
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
