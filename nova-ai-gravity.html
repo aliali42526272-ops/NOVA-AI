@@ -572,6 +572,26 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
 .ilb-wait .sp{width:22px;height:22px;border:1px solid #333;border-top-color:#EDEDED;border-radius:50%;animation:ispin 1s linear infinite}
 @keyframes ispin{to{transform:rotate(360deg)}}
 
+/* =====================================================================
+   STRUCTURE PASS — "the artifact is the page"
+   No columns, no desk: the preview leads the page, the conversation
+   follows it in one scroll, and the composer stays where the hand is.
+   ===================================================================== */
+@media (min-width:901px){
+  .ws{display:block;overflow-y:auto;overscroll-behavior:contain;padding:0;gap:0;scroll-behavior:smooth}
+  #pChat,#pPrev{border:0;border-radius:0;background:#000}
+  #pPrev{height:72vh;min-height:360px;border-bottom:1px solid var(--line)}
+  #pChat{display:flex;flex-direction:column;border-inline-end:0}
+  #pChat .pbody{overflow:visible;max-height:none;flex:0 0 auto;padding:16px clamp(16px,4vw,64px)}
+  #pChat .ph{position:sticky;top:0;z-index:8;background:#000;border-bottom:1px solid var(--line)}
+  #pChat .compose{position:sticky;bottom:0;z-index:9;background:#000;box-shadow:0 -20px 44px rgba(0,0,0,.66);padding:10px clamp(16px,4vw,64px) 14px}
+  #pChat .msgs{max-width:860px;margin:0 auto;width:100%}
+  #pChat .cbox{max-width:860px;margin:0 auto;width:100%}
+  .jump{display:inline-flex}
+}
+.jump{display:none;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid #2A2A2A;border-radius:2px;background:transparent;color:#B9B9B9;font:inherit;font-size:11px;cursor:pointer}
+.jump:hover{background:#151515;color:#fff;border-color:#3A3A3A}
+
 </style>
 </head>
 <body data-view="chat">
@@ -2492,6 +2512,33 @@ else init();
     if(!v){ if(window.NOVA_APP && window.NOVA_APP.toast) window.NOVA_APP.toast(isRtl()?'اكتب وصف الصورة الأول':'Describe the image first'); if(ta) ta.focus(); return; }
     generate(v);
   }, true);
+})();
+</script>
+
+<script>
+/* the two ends of the page, one tap apart */
+(function(){
+  function go(sel){ var t=document.querySelector(sel); var w=document.querySelector('.ws'); if(!t||!w) return;
+    w.scrollTo({ top: t.offsetTop - (sel==='#pChat' ? 0 : 0), behavior:'smooth' }); }
+  function add(){
+    var ph=document.querySelector('#pPrev .ph'); var ch=document.querySelector('#pChat .ph');
+    if(ph && !ph.querySelector('.jump')){
+      var a=document.createElement('button'); a.className='jump'; a.type='button';
+      a.innerHTML='<span aria-hidden="true">↓</span><span class="jlbl">'+(document.documentElement.getAttribute('dir')==='rtl'?'المحادثة':'Conversation')+'</span>';
+      a.addEventListener('click', function(){ go('#pChat'); });
+      ph.appendChild(a);
+    }
+    if(ch && !ch.querySelector('.jump')){
+      var b=document.createElement('button'); b.className='jump'; b.type='button';
+      b.innerHTML='<span aria-hidden="true">↑</span><span class="jlbl">'+(document.documentElement.getAttribute('dir')==='rtl'?'المعاينة':'Preview')+'</span>';
+      b.addEventListener('click', function(){ go('#pPrev'); });
+      ch.appendChild(b);
+    }
+  }
+  if(document.readyState !== 'loading') add(); else document.addEventListener('DOMContentLoaded', add);
+  setTimeout(add, 800);
+  var lb=document.getElementById('langBtn');
+  if(lb) lb.addEventListener('click', function(){ setTimeout(function(){ document.querySelectorAll('.jump').forEach(function(j){ j.remove(); }); add(); }, 160); });
 })();
 </script>
 
