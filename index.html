@@ -230,32 +230,32 @@ h1{margin:clamp(15px,2.4vh,22px) auto 0;max-width:24ch;font-size:clamp(18px,4.1v
     <p class="lede">اكتب فكرتك بلغتك، ونوفا تطلع لك خطة وملفات ومعاينة شغالة.</p>
 
     <div class="cta">
-      <a class="btn primary" href="/app" id="startBtn">
+      <a class="btn primary" href="app.html" id="startBtn">
         ابدأ المحادثة
         <svg class="arw" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
       </a>
     </div>
 
-    <a class="resume" id="resume" hidden href="/app">
+    <a class="resume" id="resume" hidden href="app.html">
       <span class="k">آخر شغل ليك</span>
       <span class="v" id="resumeText"></span>
       <svg class="arw" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
     </a>
 
     <div class="prompts" id="prompts">
-      <a class="pcard" href="/app" data-q="اعمل لي قائمة مهام بسيطة أقدر أعلّم على اللي خلصته">
+      <a class="pcard" href="app.html" data-q="اعمل لي قائمة مهام بسيطة أقدر أعلّم على اللي خلصته">
         <span class="t">اعمل لي قائمة مهام بسيطة</span>
         <span class="go"><span>جرّبها</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         </span>
       </a>
-      <a class="pcard" href="/app" data-q="اشرح لي كود مش فاهمه كأني مش مبرمج">
+      <a class="pcard" href="app.html" data-q="اشرح لي كود مش فاهمه كأني مش مبرمج">
         <span class="t">اشرح لي كود مش فاهمه</span>
         <span class="go"><span>جرّبها</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         </span>
       </a>
-      <a class="pcard" href="/app" data-q="جهّز لي خطة مشروع صغير من الأول للآخر">
+      <a class="pcard" href="app.html" data-q="جهّز لي خطة مشروع صغير من الأول للآخر">
         <span class="t">جهّز لي خطة مشروع صغير</span>
         <span class="go"><span>جرّبها</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
@@ -423,13 +423,13 @@ h1{margin:clamp(15px,2.4vh,22px) auto 0;max-width:24ch;font-size:clamp(18px,4.1v
   var last = read(LAST);
   if(last && resume && resumeText){
     resumeText.textContent = last;
-    resume.href = "/app?q=" + encodeURIComponent(last);
+    resume.href = "app.html?q=" + encodeURIComponent(last);
     resume.hidden = false;
   }
   [].forEach.call(document.querySelectorAll(".pcard"), function(a){
     a.addEventListener("click", function(){
       var q = a.getAttribute("data-q") || "";
-      if(q){ write(LAST, q); a.href = "/app?q=" + encodeURIComponent(q); }
+      if(q){ write(LAST, q); a.href = "app.html?q=" + encodeURIComponent(q); }
     });
   });
 
