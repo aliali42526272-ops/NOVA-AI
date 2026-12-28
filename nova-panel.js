@@ -37,3 +37,13 @@
 // build trigger 2026-12-28
 
 // deploy proof 2026-12-28b
+
+/* artifacts rows: the project + time line must ellipsise instead of running past the edge */
+(function(){
+  try{
+    var s=document.createElement("style");
+    s.id="nova-artifact-meta-fix";
+    s.textContent=".pjrow .pjmeta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%;flex:0 1 auto;min-width:0}";
+    document.head.appendChild(s);
+  }catch(_){}
+})();
