@@ -170,7 +170,7 @@
         var sys = RTL()
           ? "انت نوفا في مكالمة صوتية. رد بجملة أو جملتين قصيرتين بالعامية المصرية، من غير قوايم ولا كود."
           : "You are NOVA on a voice call. Reply in one or two short spoken sentences. No lists, no code.";
-        var body = { model:"auto/chat:free", stream:true,
+        var body = { model:"cheaperinference/beam-contributor", stream:true,
           messages:[{role:"system",content:sys},{role:"user",content:text}] };
         fetch(API_BASE + "/api/chat", { method:"POST",
           headers:{ "Content-Type":"application/json", "X-Nova-Client":"nova-web-1" },
