@@ -1487,7 +1487,7 @@ function run(text){
     else if(st === 429) msg = isAr() ? "الخدمة مزحومة دلوقتي. جرّب بعد لحظة." : "The service is busy. Try again in a moment.";
     else if(st && st >= 500) msg = isAr() ? "في مشكلة في الخدمة. جرّب تاني." : "The service hit a problem. Try again.";
     else msg = isAr() ? "مش قادر أوصل للخدمة دلوقتي." : "Could not reach the service.";
-    p.msgs.push({ role:"agent", text:msg });
+    p.msgs.push({ role:"agent", text:msg, fail:true });
     var j = loadTok(); j.tokens += cost; saveTok(j); paintTok();
     renderChat(); renderTasks(); saveStore();
   });
@@ -1538,7 +1538,7 @@ function finish(p, full, cost){
   var list = parseFiles(parsed.filesRaw);
   if(!list.length){
     p.status = "idle";
-    p.msgs.push({ role:"agent", text: isAr() ? "الرد جه من غير ملفات. جرّب تطلب المشروع تاني بصيغة أوضح." : "The reply came back without files. Try describing the project again." });
+    p.msgs.push({ role:"agent", text: isAr() ? "الرد جه من غير ملفات. جرّب تطلب المشروع تاني بصيغة أوضح." : "The reply came back without files. Try describing the project again.", fail:true });
   } else {
     p.built = true; p.status = "done";
     p.versions.push({ at:Date.now(), files:JSON.parse(JSON.stringify(p.files)), plan:p.plan });
@@ -2019,7 +2019,7 @@ function quick(kind){
       var m = mm[i];
       if(!m || m.role === "me") continue;
       var tx = String(m.text || "");
-      if(/without files|بدون ملفات|error|فشل|مشكلة/i.test(tx)){ hit = m; break; }
+      if(m.fail || /without files|بدون ملفات|could not reach|try again|service|error|فشل|مشكلة|مش قادر|أوصل للخدمة|جرّب تاني|مزحومة/i.test(tx)){ hit = m; break; }
     }
     if(!hit){
       var el = $("prompt");
@@ -2028,6 +2028,12 @@ function quick(kind){
       try{ el.setSelectionRange(el.value.length, el.value.length); }catch(_){}
       return;
     }
+    if(!fileKeys(P()).length){ toast(t("nofiles")); return; }
+    var why = String(hit.text || "").slice(0, 220);
+    run(isAr()
+      ? "آخر رد فشل: «" + why + "». صلّح السبب ده في المشروع نفسه، وارجع بالملفات كاملة."
+      : "The last reply failed: \"" + why + "\". Fix that cause in the project and come back with the full files.");
+    return;
   }
   if(!fileKeys(P()).length){ toast(t("nofiles")); return; }
   var txt = kind === "explain"
@@ -2770,7 +2776,7 @@ else init();
 </script>
 
 
-<script src="./nova-panel.js?v=4" defer></script>
-<script src="./nova-voice.js?v=4" defer></script>
+<script src="./nova-panel.js?v=5" defer></script>
+<script src="./nova-voice.js?v=5" defer></script>
 </body>
 </html>
