@@ -664,6 +664,12 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
 .empty-chat::before{content:"✦"}
 @media (max-width:420px){#homeHint{display:none}}
 
+/* the sheet always fits the screen; the list is what scrolls */
+.pal .palbox{max-height:calc(100dvh - 28px);display:flex;flex-direction:column}
+.pal .pallist{flex:1 1 auto;min-height:0}
+/* the build button sits at the end of the capsule row, both directions */
+.gh-row #homeBuild{margin-inline-start:auto}
+
 </style>
 </head>
 <body data-view="chat">
@@ -1455,7 +1461,7 @@ function finish(p, full, cost){
     renderPreview();
   }
   document.body.classList.add("inws");
-  paintLabels(); renderAll();
+  paintLabels(); renderAll(); if(typeof renderHome === "function") renderHome();
 }
 
 /* ---- projects / work items sheet ---- */
