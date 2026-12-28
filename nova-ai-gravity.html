@@ -102,8 +102,8 @@ input,textarea,select{font:inherit;color:inherit}
 
 /* ---------- the mark: the N stands, then turns into a ring ---------- */
 .drawmark{display:block;color:currentColor;overflow:visible}
-.drawmark .dm-fill{fill:currentColor;transform-box:view-box;transform-origin:50% 50%;animation:mkN 9s cubic-bezier(.45,0,.25,1) infinite}
-.drawmark .dm-ring{fill:none;stroke:url(#nova-silver);stroke-width:46;stroke-linecap:butt;stroke-dasharray:100;stroke-dashoffset:100;transform-box:view-box;transform-origin:50% 50%;animation:mkRing 9s cubic-bezier(.45,0,.25,1) infinite}
+.drawmark .dm-fill{fill:currentColor;opacity:1}
+.drawmark .dm-ring{display:none}
 .drawmark .dm-glow{fill:none;stroke:var(--mk-glint,#fff);stroke-width:24;stroke-linecap:round;stroke-dasharray:12 100;opacity:0;filter:url(#mk-soft);transform-box:view-box;transform-origin:50% 50%;animation:mkSpin 4.5s linear infinite,mkGlintFade 9s cubic-bezier(.45,0,.25,1) infinite}
 .drawmark .dm-glint{fill:none;stroke:var(--mk-glint,#fff);stroke-width:14;stroke-linecap:round;stroke-dasharray:9 100;opacity:0;transform-box:view-box;transform-origin:50% 50%;animation:mkSpin 4.5s linear infinite,mkGlintFade 9s cubic-bezier(.45,0,.25,1) infinite}
 .drawmark .dm-glint2{fill:none;stroke:var(--mk-glint,#fff);stroke-width:8;stroke-linecap:round;stroke-dasharray:6 100;opacity:0;transform-box:view-box;transform-origin:50% 50%;animation:mkSpin 4.5s linear infinite,mkGlintFade2 9s cubic-bezier(.45,0,.25,1) infinite}
@@ -642,6 +642,27 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
   .gh-foot{margin-top:18px;text-align:center;width:100%}
   .gh-line{max-width:52ch}
 }
+
+/* ---- drawer, built to the reference: big wordmark, airy rows, one white pill ---- */
+.palbox .dword{font-size:27px;font-weight:600;letter-spacing:.26em;line-height:1;color:#fff}
+.palbox .dsub{display:block;margin-top:7px;font-size:9px;letter-spacing:.42em;color:#7a7a7a}
+.palbox .dnew{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:44px;margin:4px 0 6px;
+  border:0;border-radius:999px;background:#fff;color:#000;font:inherit;font-size:13.5px;font-weight:600;letter-spacing:.02em;cursor:pointer}
+.palbox .dnew:hover{background:#e9e9e9}
+.palbox .dnew span{font-size:15px;line-height:1}
+.palbox .menu-row.mrow{padding:13px 12px;font-size:14px;gap:12px}
+.palbox .palhead.mhead{margin:22px 0 4px}
+.palbox .dfoot{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.palbox .dav{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:#1c1c1c;color:#fff;font-size:13px;font-weight:600}
+.palbox .dnm{font-size:13px;color:#e8e8e8}
+.palbox .dtok{margin-inline-start:auto;font-size:11.5px;color:#7a7a7a}
+/* ---- empty states: a glyph in a circle, one line ---- */
+.pvempty::before,.empty-chat::before{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 14px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.14);background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.10),rgba(255,255,255,.02));
+  font-size:16px;line-height:1;color:rgba(255,255,255,.62)}
+.pvempty::before{content:"▦"}
+.empty-chat::before{content:"✦"}
+@media (max-width:420px){#homeHint{display:none}}
 
 </style>
 </head>
@@ -1496,7 +1517,12 @@ function openSheet(mode){
     drawProjects();
   }
   if(mode === "menu"){
-    title.textContent = "NOVA GRAVITY";
+    title.innerHTML = '<span class="dword">NOVA</span><span class="dsub">GRAVITY</span>';
+    var nb = document.createElement("button");
+    nb.type = "button"; nb.className = "dnew";
+    nb.innerHTML = "<span>+</span>" + (isAr() ? "محادثة جديدة" : "New chat");
+    nb.addEventListener("click", function(){ closeSheet(); goHome(); setTimeout(function(){ var pp = $("prompt"); if(pp) pp.focus(); }, 90); });
+    list.appendChild(nb);
     var rows = [
       { g:"work", ic:"grid",  t:isAr() ? "الرئيسية" : "Home", run:function(){ closeSheet(); goHome(); } },
       { g:"work", ic:"copy",  t:t("projects"), run:function(){ openSheet("projects"); } },
@@ -1528,6 +1554,10 @@ function openSheet(mode){
       d.addEventListener("click", r.run);
       list.appendChild(d);
     });
+    var idf = document.createElement("div");
+    idf.className = "dfoot";
+    idf.innerHTML = '<span class="dav">A</span><span class="dnm">Ali</span><span class="dtok">' + arNum(tok()) + " " + t("tok") + "</span>";
+    foot.appendChild(idf);
   }
   if(mode === "soon"){
     title.textContent = t("soon");
