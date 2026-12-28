@@ -192,7 +192,7 @@ body:not(.inws) .tabs{display:none}
  .ghome{display:grid;grid-template-columns:minmax(0,560px) minmax(0,340px);grid-template-areas:"hero side" "box side" "foot side";align-content:center;justify-content:center;column-gap:48px;row-gap:18px;padding:0 40px}
  .gh-mark{width:72px;height:72px}
  .gh-name{font-size:21px}
- .gh-side{border-inline-start:1px solid #171717;padding-inline-start:34px;padding-top:8px}
+ .gh-side{padding-top:8px}
  .gh-hero{grid-area:hero;align-items:flex-start;text-align:start;max-width:none}
  .gh-box{grid-area:box;max-width:none}
  .gh-side{grid-area:side;max-width:none;align-self:start;padding-top:6px}
@@ -2772,6 +2772,8 @@ else init();
   }
   paint(); setTimeout(paint,700); setTimeout(paint,2000);
   var lb=document.getElementById('langBtn'); if(lb) lb.addEventListener('click', function(){ setTimeout(paint,180); });
+  try{ new MutationObserver(function(){ paint(); }).observe(document.documentElement, {attributes:true, attributeFilter:['dir','lang']}); }catch(_){}
+  setInterval(paint, 1500);
 })();
 </script>
 
