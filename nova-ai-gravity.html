@@ -748,6 +748,13 @@ body.pvopen #pvPill{display:none!important}
 /* the empty avatar square next to a user message had no job */
 .row.me .av{display:none!important}
 
+/* phone: the composer row wraps instead of running off the screen */
+@media (max-width:480px){
+  .crow{flex-wrap:wrap;row-gap:6px}
+  .crow .gsp{display:none}
+  #hint{display:none}
+  #palChip{display:none}
+}
 /* the fixed composer follows the conversation when the panel is open */
 @media (min-width:901px){
   body.pvopen #pChat .compose{inset-inline-end:min(46vw,760px);inset-inline-start:0;width:auto;max-width:none;margin:0}
@@ -2006,6 +2013,22 @@ function importFile(file){
 }
 function quick(kind){
   if(busy) return;
+  if(kind === "fix"){
+    var pm = P(), mm = (pm && pm.msgs) || [], hit = null;
+    for(var i = mm.length - 1; i >= 0; i--){
+      var m = mm[i];
+      if(!m || m.role === "me") continue;
+      var tx = String(m.text || "");
+      if(/without files|بدون ملفات|error|فشل|مشكلة/i.test(tx)){ hit = m; break; }
+    }
+    if(!hit){
+      var el = $("prompt");
+      el.value = isAr() ? "إيه المشكلة اللي حصلت؟" : "What went wrong?";
+      el.focus();
+      try{ el.setSelectionRange(el.value.length, el.value.length); }catch(_){}
+      return;
+    }
+  }
   if(!fileKeys(P()).length){ toast(t("nofiles")); return; }
   var txt = kind === "explain"
     ? (isAr() ? "اشرح الكود اللي في المشروع ده: كل ملف بيعمل إيه، وأهم ٣ قرارات، وأي حاجة تستحق تعديل. من غير ما تعيد كتابة الملفات." : "Explain the code in this project: what each file does, the three decisions that matter, and anything worth changing. Do not rewrite the files.")
