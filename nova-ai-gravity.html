@@ -631,6 +631,18 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
 .gh-row .gh-kbd{order:3}
 @media (max-width:560px){.g2-hello{font-size:27px}.gh-box{border-radius:22px;padding:10px 11px 8px}}
 
+/* home at desktop: one centred column, the way the reference reads */
+@media (min-width:901px){
+  .ghome{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    max-width:720px;margin:0 auto;padding:0 24px 28px;height:calc(100dvh - 56px)}
+  .gh-hero{width:100%;display:flex;flex-direction:column;align-items:center}
+  .gh-box{width:100%;margin-top:26px}
+  .gh-side{width:100%;margin-top:26px;display:block}
+  .gh-starts,.gh-recent{width:100%}
+  .gh-foot{margin-top:18px;text-align:center;width:100%}
+  .gh-line{max-width:52ch}
+}
+
 </style>
 </head>
 <body data-view="chat">
