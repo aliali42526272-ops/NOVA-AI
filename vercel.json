@@ -10,6 +10,10 @@
     {
       "source": "/nova-ai-gravity",
       "destination": "/maintenance.html"
+    },
+    {
+      "source": "/app",
+      "destination": "/index.html"
     }
   ],
   "functions": {
