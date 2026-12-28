@@ -1,5 +1,5 @@
 /* NOVA shell cache: network first for the page so a new build always wins, cache only as the offline fallback. */
-const CACHE = "nova-shell-v2";
+const CACHE = "nova-shell-v3";
 const SHELL = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 const PAGE_KEY = new URL("./", self.location).href;
 
