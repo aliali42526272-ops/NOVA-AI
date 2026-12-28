@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex,nofollow">
+<title>NOVA Gravity — تحت الصيانة</title>
+<style>
+  :root{
+    --bg:#000;
+    --ink:#fff;
+    --silver:#acb1b8;
+    --muted:#7c828a;
+    --red:#d92d20;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+  body{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .bar{
+    background:var(--red);
+    color:#fff;
+    font-size:14px;
+    line-height:1.5;
+    font-weight:600;
+    text-align:center;
+    padding:11px 18px;
+    letter-spacing:.1px;
+    box-shadow:0 1px 0 rgba(0,0,0,.35);
+  }
+  .wrap{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:26px;
+    padding:40px 24px 64px;
+    position:relative;
+    background:
+      radial-gradient(60vmax 60vmax at 50% 38%,rgba(255,255,255,.045),rgba(255,255,255,0) 70%),
+      var(--bg);
+  }
+  .mark{
+    width:min(196px,54vw);
+    height:auto;
+    display:block;
+  }
+  .word{
+    direction:ltr;
+    unicode-bidi:isolate;
+    font-size:12px;
+    font-weight:500;
+    letter-spacing:.46em;
+    color:var(--silver);
+    text-transform:uppercase;
+    padding-inline-start:.46em;
+  }
+  .note{
+    margin:0;
+    max-width:22ch;
+    text-align:center;
+    font-size:15px;
+    line-height:1.8;
+    color:var(--muted);
+  }
+  @media (max-width:360px){
+    .bar{font-size:13px;padding:10px 14px}
+    .wrap{gap:20px;padding:32px 18px 52px}
+  }
+</style>
+</head>
+<body>
+  <div class="bar" role="status">نوفا جرافيتي تحت الصيانة، ونعود قريبًا.</div>
+  <main class="wrap">
+    <svg class="mark" viewBox="0 0 220 220" role="img" aria-label="NOVA Gravity">
+      <g fill="none" stroke="#acb1b8" stroke-width="3.2" stroke-linecap="round">
+        <ellipse cx="110" cy="110" rx="96" ry="33"/>
+        <ellipse cx="110" cy="110" rx="96" ry="33" transform="rotate(60 110 110)"/>
+        <ellipse cx="110" cy="110" rx="96" ry="33" transform="rotate(120 110 110)"/>
+      </g>
+      <circle cx="110" cy="110" r="17" fill="#ffffff"/>
+    </svg>
+    <div class="word">NOVA GRAVITY</div>
+    <p class="note">نعمل على تحسين التجربة.</p>
+  </main>
+</body>
+</html>
