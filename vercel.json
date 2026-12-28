@@ -1,11 +1,14 @@
 {
+  "redirects": [
+    {
+      "source": "/nova-ai-gravity.html",
+      "destination": "/nova-ai-gravity",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/nova-ai-gravity",
-      "destination": "/maintenance.html"
-    },
-    {
-      "source": "/nova-ai-gravity.html",
       "destination": "/maintenance.html"
     }
   ],
