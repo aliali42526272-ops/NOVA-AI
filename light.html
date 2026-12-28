@@ -38,9 +38,9 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;-web
   padding:clamp(10px,3vh,40px) clamp(16px,5vw,42px) clamp(26px,6vh,60px)}
 .mark{width:clamp(58px,10vw,76px);margin-bottom:18px}
 .mark ellipse{fill:none;stroke:#acb1b8;stroke-width:3.4;stroke-linecap:round}
-.word{text-shadow:0 0 26px rgba(255,255,255,.35);display:flex;font-size:clamp(42px,11.5vw,96px);font-weight:500;line-height:1;letter-spacing:.24em;
+.word{text-shadow:0 0 30px rgba(255,255,255,.16);display:flex;font-size:clamp(42px,11.5vw,96px);font-weight:500;line-height:1;letter-spacing:.24em;
   direction:ltr;unicode-bidi:isolate;padding-inline-start:.24em}
-h1{text-shadow:0 0 20px rgba(255,255,255,.22);margin:18px auto 0;max-width:24ch;font-size:clamp(18px,4.1vw,28px);font-weight:600;line-height:1.55}
+h1{text-shadow:0 0 22px rgba(255,255,255,.10);margin:18px auto 0;max-width:24ch;font-size:clamp(18px,4.1vw,28px);font-weight:600;line-height:1.55}
 .lede{margin:10px auto 0;max-width:36ch;font-size:clamp(13px,2.4vw,15.5px);line-height:1.9;color:var(--silver)}
 .cta{display:flex;flex-wrap:wrap;gap:11px;justify-content:center;margin-top:26px}
 .btn{display:inline-flex;align-items:center;gap:9px;border-radius:999px;padding:15px 28px;font-size:15px;font-weight:700;
@@ -57,10 +57,14 @@ h1{text-shadow:0 0 20px rgba(255,255,255,.22);margin:18px auto 0;max-width:24ch;
 /* ---- THE LIGHT: the visitor holds the only one ---- */
 .light{position:fixed;inset:0;z-index:2;pointer-events:none;
   background:
-    radial-gradient(circle 290px at var(--mx) var(--my),rgba(0,0,0,0) 0%,rgba(0,0,0,.45) 42%,rgba(0,0,0,.90) 76%,rgba(0,0,0,.97) 100%);
+    radial-gradient(circle 340px at var(--mx) var(--my),rgba(0,0,0,0) 0%,rgba(0,0,0,.06) 34%,rgba(0,0,0,.22) 68%,rgba(0,0,0,.33) 100%);
   transition:background .06s linear}
 .glow{position:fixed;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(circle 330px at var(--mx) var(--my),rgba(255,255,255,.15),rgba(255,255,255,.03) 46%,rgba(255,255,255,0) 74%)}
+  background:radial-gradient(circle 360px at var(--mx) var(--my),rgba(255,255,255,.17),rgba(255,255,255,.04) 44%,rgba(255,255,255,0) 76%)}
+.mark,.word,h1,.lede,.btn,.pcard{transition:filter .45s var(--ease),border-color .45s var(--ease),box-shadow .5s var(--ease),transform .35s var(--ease)}
+.lit{filter:brightness(1.35)}
+.pcard.lit{border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.055)}
+.btn.lit{box-shadow:0 0 0 1px rgba(255,255,255,.55),0 22px 52px -20px rgba(255,255,255,.9)}
 .hint{position:fixed;bottom:16px;left:0;right:0;text-align:center;font-size:11px;color:#4d5259;z-index:3;
   letter-spacing:.06em;transition:opacity .6s var(--ease)}
 .hint.gone{opacity:0}
@@ -119,30 +123,63 @@ h1{text-shadow:0 0 20px rgba(255,255,255,.22);margin:18px auto 0;max-width:24ch;
 (function(){
   "use strict";
   var root = document.documentElement;
-  var light = document.getElementById("light");
   var hint = document.getElementById("hint");
-  var tx = 50, ty = 40, cx = 50, cy = 40, raf = 0, moved = false;
+  var tx = 50, ty = 42, cx = 50, cy = 42, raf = 0, moved = false;
+  var drifting = true, t0 = Date.now(), idleTimer = 0;
 
   function apply(){
     root.style.setProperty("--mx", cx.toFixed(2) + "%");
     root.style.setProperty("--my", cy.toFixed(2) + "%");
   }
-  function loop(){
-    cx += (tx - cx) * 0.14; cy += (ty - cy) * 0.14;
+  function step(){
+    if(drifting){
+      var t = Date.now() - t0;
+      tx = 50 + 33 * Math.sin(t * 0.000185);
+      ty = 44 + 24 * Math.sin(t * 0.000117 + 1.2);
+    }
+    cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
     apply();
-    if(Math.abs(tx - cx) > 0.05 || Math.abs(ty - cy) > 0.05) raf = requestAnimationFrame(loop);
-    else raf = 0;
+    raf = requestAnimationFrame(step);
   }
-  function move(e){
+  function wake(){
+    if(!moved){ moved = true; hint.classList.add("gone"); }
+    drifting = false;
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){ drifting = true; t0 = Date.now() - 4000; }, 2400);
+  }
+  function point(e){
     var p = e.touches ? e.touches[0] : e;
     if(!p) return;
     tx = (p.clientX / innerWidth) * 100;
     ty = (p.clientY / innerHeight) * 100;
-    if(!moved){ moved = true; hint.classList.add("gone"); }
-    if(!raf) raf = requestAnimationFrame(loop);
+    wake();
   }
-  addEventListener("pointermove", move, {passive:true});
-  addEventListener("touchmove", move, {passive:true});
+  addEventListener("pointermove", point, {passive:true});
+  addEventListener("touchmove", point, {passive:true});
+
+  /* a finger lights what it touches, then lets it settle back */
+  function flash(el){
+    if(!el || !el.classList) return;
+    el.classList.add("lit");
+    setTimeout(function(){ el.classList.remove("lit"); }, 900);
+  }
+  function target(e){
+    var p = (e.touches && e.touches[0]) || e;
+    var el = document.elementFromPoint(p.clientX, p.clientY);
+    return el ? el.closest(".btn,.pcard,.mark,h1,.word") : null;
+  }
+  addEventListener("touchstart", function(e){
+    point(e);
+    flash(target(e));
+  }, {passive:true});
+  addEventListener("mousemove", function(e){
+    var el = target(e);
+    if(el && el !== lastLit){
+      if(lastLit) lastLit.classList.remove("lit");
+      el.classList.add("lit"); lastLit = el;
+    }
+  }, {passive:true});
+  var lastLit = null;
 
   /* dust: drawn once, no loop */
   var cv = document.getElementById("dust");
@@ -160,7 +197,9 @@ h1{text-shadow:0 0 20px rgba(255,255,255,.22);margin:18px auto 0;max-width:24ch;
       ctx.fill();
     }
   }
-  apply();
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){
+    drifting = false; cx = tx; cy = ty; apply();
+  } else { raf = requestAnimationFrame(step); }
 })();
 </script>
 </body>
