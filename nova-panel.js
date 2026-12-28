@@ -33,3 +33,5 @@
   if(document.readyState!=="loading") go(); else document.addEventListener("DOMContentLoaded",go);
   setTimeout(go,600);
 })();
+
+// build trigger 2026-12-28
