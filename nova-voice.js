@@ -107,8 +107,12 @@
 
       /* mic: dictate into the composer */
       var dictating=false, rec=null;
+      function sayNoVoice(){
+        var m = T("الصوت مش متاح في المتصفح ده","Voice is not available in this browser");
+        if(window.NOVA_APP && NOVA_APP.toast){ NOVA_APP.toast(m); } else { alert(m); }
+      }
       mic.addEventListener("click", function(){
-        if(!SR){ alert(T("المتصفح ده مش بيدعم الإدخال بالصوت.","This browser does not support voice input.")); return; }
+        if(!SR){ sayNoVoice(); return; }
         if(dictating){ try{ rec && rec.stop(); }catch(_){} return; }
         rec = new SR(); rec.lang = RTL() ? "ar-EG" : "en-US"; rec.interimResults = true; rec.continuous=false;
         rec.onstart=function(){ dictating=true; mic.classList.add("on"); mic.setAttribute("data-state", T("بيسمع","listening")); };
@@ -117,7 +121,8 @@
           promptEl.value = txt; promptEl.focus();
         };
         rec.onend=function(){ dictating=false; mic.classList.remove("on"); mic.removeAttribute("data-state"); };
-        rec.onerror=function(){ dictating=false; mic.classList.remove("on"); mic.removeAttribute("data-state"); };
+        rec.onerror=function(ev){ dictating=false; mic.classList.remove("on"); mic.removeAttribute("data-state");
+          if(ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed" || ev.error === "audio-capture")){ sayNoVoice(); } };
         try{ rec.start(); }catch(_){}
       });
 
