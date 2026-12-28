@@ -625,6 +625,7 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
 .mchip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:999px;
   border:1px solid #2A2A2A;background:#1B1B1B;color:#D6D6D6;font:inherit;font-size:11.5px;cursor:pointer;order:1}
 .mchip:hover{background:#222;color:#fff}
+#pChat .crow #modelBtn{margin-inline-end:6px}
 .mchip .mmark{width:14px;height:14px;color:#E6E6E6}
 .gh-row #homeHint{margin-inline-start:auto;order:2;font-size:10.5px;opacity:.55}
 .gh-row .gh-kbd{order:3}
@@ -2460,6 +2461,11 @@ else init();
     new MutationObserver(function(){ paintBtn(); if($('msheet') && !$('msheet').hidden) paintList(); }).observe(s0, {childList:true, attributes:true, attributeFilter:['hidden']});
     s0.addEventListener('change', function(){ paintBtn(); });
   }
+  /* the model belongs in the composer, not in the header */
+  try{
+    var mb = $('modelBtn'), crow = document.querySelector('#pChat .crow');
+    if(mb && crow && crow.firstChild) crow.insertBefore(mb, crow.firstChild);
+  }catch(e){}
   var lb = $('langBtn');
   if(lb) lb.addEventListener('click', function(){ setTimeout(function(){ paintBtn(); if($('msheet') && !$('msheet').hidden) paintList(); }, 140); });
   setTimeout(paintBtn, 400);
