@@ -1,4 +1,3 @@
-<script>
 (function(){
   var API_BASE = (location.hostname === "aliali42526272-ops.github.io") ? "https://nova-ai-wine-tau.vercel.app" : "";
   var RTL = function(){ return document.documentElement.getAttribute("dir")==="rtl"; };
@@ -284,4 +283,3 @@
     }
   });
 })();
-</script>
