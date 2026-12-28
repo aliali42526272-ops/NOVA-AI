@@ -1390,6 +1390,32 @@ html[data-theme="light"] .drawer-wrap .drawer{background:#FFFFFF !important;bord
 .gate-primary{height:46px;background:linear-gradient(180deg,#FFFFFF,#DCDCDC);color:#0A0A0A}
 .gate-alt{color:#9C9C9C}
 @media (prefers-reduced-motion:reduce){.skel i{animation:none}.chip,.composer{transition:none}}
+
+/* ===== motion pass: alive, never busy ===== */
+@media (prefers-reduced-motion:no-preference){
+  /* ambient: the aura drifts on a 48s cycle, transform only so it stays on the compositor */
+  .aura{animation:pvDrift 48s ease-in-out infinite alternate;will-change:transform}
+  @keyframes pvDrift{
+    0%{transform:translate3d(-1.2%,0,0) scale(1)}
+    50%{transform:translate3d(.8%,-1.1%,0) scale(1.035)}
+    100%{transform:translate3d(1.4%,.9%,0) scale(1.02)}
+  }
+  /* empty state arrives once, softly */
+  .suggest{animation:pvIn 700ms cubic-bezier(.22,.61,.36,1) both}
+  .suggest .chips{animation:pvIn 820ms cubic-bezier(.22,.61,.36,1) 80ms both}
+  @keyframes pvIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+  /* messages rise and settle instead of appearing */
+  .msg{animation:pvMsg 340ms cubic-bezier(.22,.61,.36,1) both}
+  @keyframes pvMsg{from{opacity:0;transform:translate3d(0,8px,0) scale(.995)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+  /* composer breathes when it has focus, and the send arrow wakes up when there is something to send */
+  .composer .icon-btn.send{transition:background .2s var(--pv-ease),color .2s var(--pv-ease),transform .2s var(--pv-ease)}
+  .composer:focus-within .icon-btn.send.ready{transform:translateX(-1px)}
+  .icon-btn.send.ready{box-shadow:0 4px 14px rgba(255,255,255,.14)}
+  /* the mic shows it is listening with a slow halo, not a strobe */
+  .icon-btn.listening{position:relative}
+  .icon-btn.listening::before{content:"";position:absolute;inset:-4px;border-radius:inherit;border:1px solid rgba(255,255,255,.5);animation:pvHalo 1.8s ease-out infinite;pointer-events:none}
+  @keyframes pvHalo{0%{opacity:.55;transform:scale(.94)}70%{opacity:0;transform:scale(1.18)}100%{opacity:0;transform:scale(1.18)}}
+}
 </style>
 <script>
 (function(){
