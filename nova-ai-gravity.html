@@ -678,6 +678,18 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
   .gh-side .gh-recent{margin-top:0}
 }
 
+/* ---- no toolbar: the mark and one menu button float, nothing else ---- */
+.ghead{position:fixed!important;top:0;left:0;right:0;height:0!important;flex:0 0 0!important;border:0!important;background:transparent!important;
+  padding:0!important;box-shadow:none!important;pointer-events:none;z-index:70;overflow:visible}
+.ghead .hbtn,.ghead .sel,.ghead .gsp{display:none!important}
+.ghead .brand{position:fixed;top:12px;inset-inline-start:14px;pointer-events:auto;min-width:0}
+.ghead .brand .bname,.ghead .brand .btag{display:none!important}
+.ghead #menuBtn{display:flex!important;position:fixed;top:10px;inset-inline-end:12px;pointer-events:auto;
+  width:36px;height:36px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.10);border-radius:10px;background:rgba(10,10,10,.55);backdrop-filter:blur(8px)}
+.ghead #menuBtn .lbl{display:none}
+/* ---- home: greeting, capsule, a few chips. nothing else ---- */
+#ghRecent,#ghFoot,.gh-recent,.gh-foot{display:none!important}
+
 </style>
 </head>
 <body data-view="chat">
@@ -1547,6 +1559,9 @@ function openSheet(mode){
       { g:"proj", ic:"plus",  t:isAr() ? "خط المشروع" : "Project font", run:function(){ openSheet("font"); } },
       { g:"proj", ic:"eye",   t:isAr() ? "ألوان المشروع" : "Project colours", run:function(){ openSheet("color"); } },
       { g:"proj", ic:"copy",  t:isAr() ? "نسخ رابط المشروع" : "Copy project link", run:function(){ closeSheet(); shareLink(); } },
+      { g:"more", ic:"eye",  t:isAr() ? "الإشعارات" : "Notifications", run:function(){ closeSheet(); var b=$("bellBtn"); if(b) b.click(); } },
+      { g:"more", ic:"clock", t:isAr() ? "الخطة والمهام" : "Plan & tasks", run:function(){ closeSheet(); var b=$("planBtn"); if(b) b.click(); } },
+      { g:"more", ic:"grid",  t:isAr() ? "اللغة: عربي" : "Language: English", run:function(){ closeSheet(); toggleLang(); openSheet("menu"); } },
       { g:"more", ic:"kb",        t:isAr() ? "الاختصارات" : "Keyboard shortcuts", run:function(){ openSheet("keys"); } },
       { g:"more", ic:"hourglass", t:t("soon"), run:function(){ openSheet("soon"); } },
       { g:"more", ic:"back",  t:t("back"), run:function(){ location.href = "./"; } }
