@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>NOVA AI</title>
+<meta name="description" content="NOVA AI — اكتب فكرتك بلغتك، ونوفا تبنيها: خطة، ملفات، ومعاينة تشتغل.">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#000;
+  --ink:#fff;
+  --silver:#acb1b8;
+  --muted:#7c828a;
+  --line:rgba(255,255,255,.10);
+  --line-2:rgba(255,255,255,.18);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+a{color:inherit;text-decoration:none}
+::selection{background:#fff;color:#000}
+
+/* ---------- the field: canvas dust + orbit rings + sheen + pointer light ---------- */
+.field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:
+  radial-gradient(120vmax 80vmax at 50% -10%,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),
+  radial-gradient(90vmax 60vmax at 50% 110%,rgba(172,177,184,.06),rgba(255,255,255,0) 65%),
+  #000}
+#dust{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ring{position:absolute;top:50%;left:50%;border:1px solid rgba(172,177,184,.13);border-radius:50%;
+  transform:translate(-50%,-50%) rotate(-18deg);will-change:transform}
+.ring.a{width:150vmax;height:44vmax;animation:spinA 220s linear infinite}
+.ring.b{width:118vmax;height:34vmax;border-color:rgba(255,255,255,.07);animation:spinB 300s linear infinite reverse}
+.ring.c{width:74vmax;height:22vmax;border-color:rgba(172,177,184,.08);animation:spinA 160s linear infinite}
+@keyframes spinA{from{transform:translate(-50%,-50%) rotate(-18deg)}to{transform:translate(-50%,-50%) rotate(342deg)}}
+@keyframes spinB{from{transform:translate(-50%,-50%) rotate(24deg)}to{transform:translate(-50%,-50%) rotate(-336deg)}}
+.sheen{position:absolute;top:-40%;left:-60%;width:60%;height:180%;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.055) 50%,rgba(255,255,255,0) 100%);
+  transform:rotate(8deg);animation:sweep 19s var(--ease) infinite}
+@keyframes sweep{0%,72%{transform:translateX(0) rotate(8deg);opacity:0}
+  76%{opacity:1}100%{transform:translateX(320%) rotate(8deg);opacity:0}}
+.spot{position:absolute;inset:-10%;opacity:.9;
+  background:radial-gradient(320px 320px at var(--mx,50%) var(--my,40%),rgba(255,255,255,.055),rgba(255,255,255,0) 70%);
+  transition:opacity .6s var(--ease)}
+.vignette{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,rgba(0,0,0,0) 40%,rgba(0,0,0,.75) 100%)}
+
+/* ---------- shell ---------- */
+.shell{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:18px clamp(16px,4vw,40px)}
+.brandline{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.28em;color:var(--silver);
+  direction:ltr;unicode-bidi:isolate;text-transform:uppercase}
+.brandline .dot{width:5px;height:5px;border-radius:50%;background:var(--silver);opacity:.8}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--silver);
+  border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.02);
+  transition:border-color .35s var(--ease),color .35s var(--ease)}
+.pill:hover{border-color:var(--line-2);color:#fff}
+.pill .rdot{width:6px;height:6px;border-radius:50%;background:#d92d20;box-shadow:0 0 0 3px rgba(217,45,32,.16)}
+
+/* ---------- hero ---------- */
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:clamp(18px,5vh,56px) clamp(18px,5vw,40px) clamp(28px,6vh,64px);gap:0}
+.mark{width:clamp(56px,11vw,78px);height:auto;display:block;margin-bottom:clamp(16px,2.6vh,24px);
+  opacity:0;transform:translateY(8px);animation:rise .9s var(--ease) .05s forwards}
+.mark .o{fill:none;stroke:var(--silver);stroke-width:3.4;stroke-linecap:round}
+@keyframes rise{to{opacity:1;transform:none}}
+.word{font-size:clamp(40px,11vw,92px);font-weight:500;line-height:1;letter-spacing:.30em;
+  direction:ltr;unicode-bidi:isolate;padding-inline-start:.30em;color:#fff;
+  opacity:0;transform:translateY(10px);animation:rise .9s var(--ease) .12s forwards}
+h1{margin:clamp(16px,2.6vh,22px) 0 0;font-size:clamp(19px,4.6vw,30px);font-weight:600;line-height:1.5;
+  opacity:0;transform:translateY(10px);animation:rise .9s var(--ease) .2s forwards}
+.lede{margin:10px 0 0;font-size:clamp(13.5px,2.5vw,16px);line-height:1.9;color:var(--silver);max-width:34ch;
+  opacity:0;transform:translateY(10px);animation:rise .9s var(--ease) .28s forwards}
+
+.cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;
+  margin-top:clamp(22px,3.4vh,30px);opacity:0;transform:translateY(10px);animation:rise .9s var(--ease) .36s forwards}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;border-radius:999px;
+  padding:15px 30px;font-size:15px;font-weight:700;cursor:pointer;border:1px solid transparent;
+  transition:transform .28s var(--ease),box-shadow .35s var(--ease),background .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease);
+  -webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.975)}
+.btn.primary{background:#fff;color:#000;box-shadow:0 10px 30px -12px rgba(255,255,255,.5)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 18px 44px -14px rgba(255,255,255,.62)}
+.btn.primary::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 70%);
+  opacity:0;transition:opacity .4s var(--ease)}
+.btn.ghost{background:rgba(255,255,255,.03);color:var(--silver);border-color:var(--line)}
+.btn.ghost:hover{color:#fff;border-color:var(--line-2);background:rgba(255,255,255,.06);transform:translateY(-2px)}
+.btn .tag{font-size:10.5px;font-weight:600;color:#ffb4ad;border:1px solid rgba(217,45,32,.45);
+  border-radius:999px;padding:2px 8px;background:rgba(217,45,32,.12)}
+.btn .arw{transition:transform .35s var(--ease)}
+.btn:hover .arw{transform:translateX(-4px)}
+
+.ticker{margin-top:18px;font-size:12.5px;color:var(--muted);min-height:20px;
+  display:flex;align-items:center;gap:8px;justify-content:center;direction:rtl}
+.ticker b{color:var(--silver);font-weight:500}
+.caret{display:inline-block;width:1px;height:13px;background:var(--silver);margin-inline-start:2px;
+  animation:blink 1.05s steps(1) infinite;vertical-align:-2px}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- what it does ---------- */
+.strip{position:relative;z-index:1;padding:0 clamp(16px,4vw,40px) clamp(40px,7vh,80px)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1040px;margin:0 auto}
+.card{position:relative;border:1px solid var(--line);border-radius:16px;padding:20px 18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+  transition:transform .4s var(--ease),border-color .4s var(--ease),background .4s var(--ease);
+  opacity:0;transform:translateY(14px)}
+.card.in{opacity:1;transform:none;transition:opacity .7s var(--ease),transform .7s var(--ease),border-color .4s var(--ease)}
+.card:hover{transform:translateY(-4px);border-color:var(--line-2);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
+.card .ic{width:26px;height:26px;margin-bottom:12px;color:var(--silver)}
+.card h2{margin:0 0 6px;font-size:14.5px;font-weight:600}
+.card p{margin:0;font-size:12.5px;line-height:1.85;color:var(--muted)}
+.foot{position:relative;z-index:1;text-align:center;font-size:11px;color:#4d5259;
+  padding:0 20px 26px;letter-spacing:.06em}
+
+/* ---------- one-time intro ---------- */
+.intro{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(0,0,0,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.intro.on{display:flex;animation:fadeIn .35s var(--ease)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{width:min(440px,100%);border:1px solid var(--line-2);border-radius:20px;padding:26px 22px 20px;
+  background:linear-gradient(180deg,#0b0b0c,#050505);box-shadow:0 40px 90px -40px rgba(0,0,0,.9);
+  animation:pop .45s var(--ease)}
+@keyframes pop{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.sheet .step{font-size:11px;letter-spacing:.2em;color:var(--muted);margin-bottom:14px}
+.sheet .glyph{width:44px;height:44px;margin-bottom:16px;color:var(--silver)}
+.sheet h3{margin:0 0 8px;font-size:19px;font-weight:600;line-height:1.5}
+.sheet p{margin:0;font-size:13.5px;line-height:1.9;color:var(--silver);min-height:76px}
+.dots{display:flex;gap:6px;margin:18px 0 16px}
+.dots i{width:18px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);transition:background .3s var(--ease),width .3s var(--ease)}
+.dots i.on{background:#fff;width:28px}
+.sheet .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.skip{background:none;border:0;color:var(--muted);font-size:13px;cursor:pointer;padding:10px 4px;
+  font-family:inherit;transition:color .3s var(--ease)}
+.skip:hover{color:#fff}
+.sheet .btn{padding:12px 24px;font-size:14px}
+
+@media (max-width:760px){
+  .cards{grid-template-columns:1fr;gap:10px}
+  .card{padding:16px 16px;border-radius:14px}
+  .card p{font-size:12.5px}
+  .topbar{padding:14px 16px}
+  .hero{padding-top:clamp(10px,3vh,30px)}
+  .btn{padding:14px 24px;font-size:14.5px}
+  .sheet{padding:22px 18px 16px;border-radius:18px}
+  .sheet p{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .mark,.word,h1,.lede,.cta,.card{opacity:1!important;transform:none!important;animation:none!important}
+  .card{transition:border-color .3s var(--ease)}
+  .ring,.sheen,.caret{animation:none!important}
+  .sheen{opacity:0}
+  .btn,.btn:hover{transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="field" aria-hidden="true">
+  <div class="ring a"></div>
+  <div class="ring b"></div>
+  <div class="ring c"></div>
+  <canvas id="dust"></canvas>
+  <div class="sheen"></div>
+  <div class="spot" id="spot"></div>
+  <div class="vignette"></div>
+</div>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brandline"><span class="dot"></span><span>NOVA AI</span></div>
+    <a class="pill" href="/nova-ai-gravity">
+      <span class="rdot"></span><span>جرافيتي تحت الصيانة</span>
+    </a>
+  </header>
+
+  <main class="hero">
+    <svg class="mark" viewBox="0 0 220 220" role="img" aria-label="NOVA">
+      <g class="o">
+        <ellipse cx="110" cy="110" rx="96" ry="33"/>
+        <ellipse cx="110" cy="110" rx="96" ry="33" transform="rotate(60 110 110)"/>
+        <ellipse cx="110" cy="110" rx="96" ry="33" transform="rotate(120 110 110)"/>
+      </g>
+      <circle cx="110" cy="110" r="17" fill="#fff"/>
+    </svg>
+    <div class="word">NOVA</div>
+    <h1>اكتب فكرتك، ونوفا تبنيها.</h1>
+    <p class="lede">من سطر واحد إلى مشروع شغال: خطة، ملفات، ومعاينة تشتغل قدامك.</p>
+
+    <div class="cta">
+      <a class="btn primary" href="/app" id="startBtn">
+        ابدأ المحادثة
+        <svg class="arw" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </a>
+      <a class="btn ghost" href="/nova-ai-gravity">
+        جرافيتي
+        <span class="tag">قيد الصيانة</span>
+      </a>
+    </div>
+
+    <div class="ticker" aria-live="off">
+      <span>جرّب:</span><b id="tw"></b><span class="caret" aria-hidden="true"></span>
+    </div>
+  </main>
+
+  <section class="strip">
+    <div class="cards">
+      <article class="card">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><circle cx="12" cy="12" r="4.2"/></svg>
+        <h2>تقولها بلغتك</h2>
+        <p>اكتب أو اتكلم بالعربي، ومن غير أي إعداد.</p>
+      </article>
+      <article class="card">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"/><path d="M4 12h10"/><path d="M4 19h7"/><path d="m17 15 3 3-3 3"/></svg>
+        <h2>تبني وتشرح</h2>
+        <p>خطة وملفات ومعاينة، وكل خطوة مشروحة.</p>
+      </article>
+      <article class="card">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7 9 18l-5-5"/></svg>
+        <h2>تعدّل وقت ما تحب</h2>
+        <p>ترجع لأي مشروع وتكمّل من حيث ما وقفت.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="foot">NOVA AI</footer>
+</div>
+
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+  <div class="sheet">
+    <div class="step"><span id="stepNo">1</span> / 3</div>
+    <svg class="glyph" id="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></svg>
+    <h3 id="introTitle"></h3>
+    <p id="introText"></p>
+    <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+    <div class="row">
+      <button class="skip" id="skip" type="button">تخطي</button>
+      <button class="btn primary" id="next" type="button">التالي</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- pointer light + parallax ---------- */
+  var spot = document.getElementById("spot"), field = document.querySelector(".field");
+  var px = 0.5, py = 0.4, tx = px, ty = py, raf = 0;
+  function onMove(e){
+    var t = e.touches ? e.touches[0] : e;
+    px = t.clientX / window.innerWidth;
+    py = t.clientY / window.innerHeight;
+    if(!raf) raf = requestAnimationFrame(paintLight);
+  }
+  function paintLight(){
+    tx += (px - tx) * 0.12; ty += (py - ty) * 0.12;
+    field.style.setProperty("--mx", (tx * 100).toFixed(2) + "%");
+    field.style.setProperty("--my", (ty * 100).toFixed(2) + "%");
+    raf = (Math.abs(px - tx) > 0.001 || Math.abs(py - ty) > 0.001) ? requestAnimationFrame(paintLight) : 0;
+  }
+  if(!reduce){
+    window.addEventListener("pointermove", onMove, {passive:true});
+    window.addEventListener("touchmove", onMove, {passive:true});
+  }
+
+  /* ---------- dust field ---------- */
+  var cv = document.getElementById("dust");
+  if(cv && cv.getContext && !reduce){
+    var ctx = cv.getContext("2d", {alpha:true});
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+    var W = 0, H = 0, pts = [], last = 0, running = true, mx = 0, my = 0;
+
+    function build(){
+      W = cv.clientWidth || window.innerWidth;
+      H = cv.clientHeight || window.innerHeight;
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(110, Math.max(36, (W * H) / 17000)));
+      pts = [];
+      for(var i = 0; i < n; i++){
+        pts.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 1.3 + 0.35,
+          vx: (Math.random() - 0.5) * 0.10,
+          vy: (Math.random() - 0.5) * 0.10,
+          a: Math.random() * 0.45 + 0.10,
+          d: Math.random() * 0.8 + 0.4
+        });
+      }
+    }
+
+    function frame(t){
+      if(!running) return;
+      requestAnimationFrame(frame);
+      if(t - last < 33) return;           /* ~30fps cap: enough for a slow drift, cheap on a phone */
+      last = t;
+      mx += (px - 0.5 - mx) * 0.05;
+      my += (py - 0.5 - my) * 0.05;
+      ctx.clearRect(0, 0, W, H);
+      for(var i = 0; i < pts.length; i++){
+        var p = pts[i];
+        p.x += p.vx; p.y += p.vy;
+        if(p.x < -6) p.x = W + 6; else if(p.x > W + 6) p.x = -6;
+        if(p.y < -6) p.y = H + 6; else if(p.y > H + 6) p.y = -6;
+        var ox = mx * 26 * p.d, oy = my * 26 * p.d;
+        ctx.beginPath();
+        ctx.arc(p.x + ox, p.y + oy, p.r, 0, 6.2832);
+        ctx.fillStyle = "rgba(255,255,255," + p.a.toFixed(3) + ")";
+        ctx.fill();
+      }
+    }
+
+    build();
+    requestAnimationFrame(frame);
+    var rt;
+    window.addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(build, 200); });
+    document.addEventListener("visibilitychange", function(){
+      running = !document.hidden;
+      if(running) requestAnimationFrame(frame);
+    });
+  }
+
+  /* ---------- prompt ticker ---------- */
+  var tw = document.getElementById("tw");
+  var lines = ["اعمل لي قائمة مهام", "اشرح لي كود غريب", "جهّز لي خطة مشروع", "لخّص لي ملف طويل"];
+  if(tw && !reduce){
+    var li = 0, ci = 0, del = false;
+    (function tick(){
+      var s = lines[li];
+      ci += del ? -1 : 1;
+      tw.textContent = s.slice(0, ci);
+      var wait = del ? 26 : 62;
+      if(!del && ci === s.length){ del = true; wait = 1500; }
+      else if(del && ci === 0){ del = false; li = (li + 1) % lines.length; wait = 320; }
+      setTimeout(tick, wait);
+    })();
+  } else if(tw){ tw.textContent = lines[0]; }
+
+  /* ---------- cards on scroll ---------- */
+  var cards = [].slice.call(document.querySelectorAll(".card"));
+  if("IntersectionObserver" in window && !reduce){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, {threshold:.2});
+    cards.forEach(function(c, i){ c.style.transitionDelay = (i * 70) + "ms"; io.observe(c); });
+  } else {
+    cards.forEach(function(c){ c.classList.add("in"); });
+  }
+
+  /* ---------- one-time intro ---------- */
+  var KEY = "nova_intro_v1";
+  var steps = [
+    {g:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12h7"/><path d="m12.5 8.5 3.5 3.5-3.5 3.5"/>',
+     t:"اكتب فكرتك في سطر", p:"قول عايز تعمل إيه بلغتك العادية، من غير أي إعداد ولا كود."},
+    {g:'<path d="M4 5h16"/><path d="M4 12h10"/><path d="M4 19h7"/><path d="m17 15 3 3-3 3"/>',
+     t:"نوفا تبني وتشرح", p:"تطلع لك خطة وملفات ومعاينة شغالة، وكل خطوة مشروحة بالعربي."},
+    {g:'<path d="M20 7 9 18l-5-5"/>',
+     t:"عدّل وارجع وقت ما تحب", p:"تقدر تكمّل من أي نقطة، ومشاريعك محفوظة عندك."}
+  ];
+  var intro = document.getElementById("intro");
+  var gEl = document.getElementById("glyph"), tEl = document.getElementById("introTitle"),
+      pEl = document.getElementById("introText"), nEl = document.getElementById("next"),
+      sEl = document.getElementById("skip"), dotsEl = document.getElementById("dots"),
+      noEl = document.getElementById("stepNo");
+  var idx = 0, open = false, lastFocus = null;
+
+  function render(){
+    var s = steps[idx];
+    gEl.innerHTML = s.g; tEl.textContent = s.t; pEl.textContent = s.p;
+    noEl.textContent = idx + 1;
+    [].forEach.call(dotsEl.children, function(d, i){ d.className = i === idx ? "on" : ""; });
+    nEl.textContent = idx === steps.length - 1 ? "ابدأ" : "التالي";
+    sEl.textContent = idx === steps.length - 1 ? "" : "تخطي";
+    sEl.style.visibility = idx === steps.length - 1 ? "hidden" : "visible";
+  }
+  function show(){ lastFocus = document.activeElement; intro.classList.add("on"); open = true; render(); nEl.focus(); }
+  function close(remember){
+    intro.classList.remove("on"); open = false;
+    if(remember){ try{ localStorage.setItem(KEY, "1"); }catch(e){} }
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  nEl.addEventListener("click", function(){ if(idx < steps.length - 1){ idx++; render(); } else { close(true); } });
+  sEl.addEventListener("click", function(){ close(true); });
+  intro.addEventListener("click", function(e){ if(e.target === intro) close(true); });
+  document.addEventListener("keydown", function(e){
+    if(!open) return;
+    if(e.key === "Escape"){ close(true); }
+    if(e.key === "Tab"){ e.preventDefault(); (document.activeElement === nEl ? sEl : nEl).focus(); }
+  });
+
+  var seen = false;
+  try{ seen = localStorage.getItem(KEY) === "1"; }catch(e){}
+  if(!seen){ setTimeout(show, 900); }
+
+  /* replay the intro from the pill, so it is never lost after the first visit */
+  document.querySelector(".pill").addEventListener("dblclick", function(e){ e.preventDefault(); idx = 0; show(); });
+})();
+</script>
+</body>
+</html>
