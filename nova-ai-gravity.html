@@ -257,7 +257,7 @@ body:not(.inws) .tabs{display:none}
 @media (max-width:900px){
  .ws{grid-template-columns:1fr;padding:0;gap:0}
  .pane{border:0;border-radius:0;display:none}
- body[data-view="chat"] #pChat,body[data-view="plan"] #pPlan,body[data-view="files"] #pPrev,body[data-view="prev"] #pPrev{display:flex}
+ body[data-view="chat"] #pChat,body[data-view="plan"] #pPlan,body[data-view="files"] #pPrev,body[data-view="prev"] #pPrev,body[data-view="projects"] #pProjects,body[data-view="artifacts"] #pArtifacts{display:flex}
  .tabs{display:flex;flex:0 0 auto;border-top:1px solid var(--line);background:#050505;padding:6px;gap:6px;position:sticky;bottom:0}
  .tabs button{flex:1;height:38px;border-radius:9px;font-size:11.5px;color:var(--mut);border:1px solid transparent}
  .tabs button.on{background:var(--s3);color:#fff;border-color:var(--line2)}
@@ -761,6 +761,38 @@ body.pvopen #pvPill{display:none!important}
   body.pvopen #pChat .compose .cbox{max-width:760px;margin-inline:auto}
 }
 
+/* ---- projects screen and artifacts screen: a list, not cards ---- */
+#pProjects,#pArtifacts{flex-direction:column;padding:0}
+.pjwrap{width:100%;max-width:660px;margin:0 auto;padding:20px 16px 0;display:flex;flex-direction:column;flex:1;min-height:0}
+.pjttl{font-size:18px;text-align:center;margin:2px 0 16px;color:#fff}
+.pjsearch{width:100%;height:40px;border-radius:10px;border:1px solid #242424;background:#0C0C0C;color:#fff;padding:0 14px;font:inherit;font-size:13px;outline:none}
+.pjsearch::placeholder{color:#6b6b6b}
+.pjsearch:focus{border-color:#3d3d3d}
+.pjlist{margin-top:8px;overflow:auto;flex:1;min-height:0}
+.pjrow{display:flex;align-items:center;gap:8px;padding:14px 2px;border-bottom:1px solid #151515;width:100%;background:none;border-inline:0;border-top:0;color:#fff;font:inherit;text-align:start;cursor:pointer}
+.pjrow:hover{background:#0c0c0c}
+.pjrow .pjname{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pjrow .pjmeta{font-size:11px;color:#6f6f6f;white-space:nowrap}
+.pjmore{width:30px;height:30px;flex:none;border:0;border-radius:8px;background:none;color:#8a8a8a;font-size:15px;cursor:pointer;line-height:1}
+.pjmore:hover{background:#161616;color:#fff}
+.pjempty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:64px 22px;text-align:center;flex:1}
+.pjempty .ic{width:56px;height:56px;border-radius:50%;border:1px solid #262626;display:grid;place-items:center;color:#9a9a9a}
+.pjempty .ic svg{width:22px;height:22px}
+.pjempty h4{margin:0;font-size:15px;font-weight:600;color:#f2f2f2}
+.pjempty p{margin:0;font-size:12.5px;color:#7a7a7a;line-height:1.75;max-width:330px}
+.pjfoot{position:sticky;bottom:0;padding:14px 0 16px;background:linear-gradient(to top,#000 62%,rgba(0,0,0,0))}
+.pjnew{width:100%;height:46px;border-radius:999px;border:0;background:#fff;color:#000;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.pjnew:hover{background:#e9e9e9}
+.pjmenu{position:fixed;z-index:90;background:#111;border:1px solid #262626;border-radius:10px;padding:6px;min-width:158px;box-shadow:0 14px 34px rgba(0,0,0,.65)}
+.pjmenu button{display:block;width:100%;text-align:start;padding:9px 11px;border:0;border-radius:7px;background:none;color:#ededed;font:inherit;font-size:12.5px;cursor:pointer}
+.pjmenu button:hover{background:#1b1b1b}
+.pjmenu button.danger{color:#ff8f8f}
+.pjrow .rname{flex:1;min-width:0}
+.pjrow .rname input{width:100%;background:#0b0b0b;border:1px solid #333;border-radius:7px;color:#fff;font:inherit;font-size:13px;padding:6px 8px;outline:none}
+/* avatar on the new-chat row, at the far end */
+.nbrow{display:flex;align-items:center;gap:10px;width:100%}
+.nbrow>button:first-child{flex:1;min-width:0}
+.nbav{width:38px;height:38px;flex:none;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-size:14px;font-weight:700;border:0;cursor:pointer}
 </style>
 </head>
 <body data-view="chat">
@@ -904,6 +936,33 @@ body.pvopen #pvPill{display:none!important}
       <div class="split" id="filesWrap" style="display:none">
         <div class="tree" id="tree"></div>
         <pre class="codeview" id="code"></pre>
+      </div>
+    </section>
+
+    <section class="pane" id="pProjects">
+      <div class="pjwrap">
+        <div class="pjttl">المشاريع</div>
+        <input class="pjsearch" id="pjSearch" type="text" placeholder="ابحث في المشاريع…" aria-label="ابحث في المشاريع">
+        <div class="pjlist" id="pjList"></div>
+        <div class="pjempty" id="pjEmpty" hidden>
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+          <h4 id="pjEmptyT">لسه مفيش مشاريع</h4>
+          <p id="pjEmptyP">أول ما تبني حاجة، المشروع هيظهر هنا وتقدر تفتحه أو تعدّل عليه.</p>
+        </div>
+        <div class="pjfoot"><button class="pjnew" id="pjNew">+ مشروع جديد</button></div>
+      </div>
+    </section>
+
+    <section class="pane" id="pArtifacts">
+      <div class="pjwrap">
+        <div class="pjttl">الملفات المنتجة</div>
+        <input class="pjsearch" id="afSearch" type="text" placeholder="ابحث في الملفات…" aria-label="ابحث في الملفات">
+        <div class="pjlist" id="afList"></div>
+        <div class="pjempty" id="afEmpty" hidden>
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg></div>
+          <h4 id="afEmptyT">لسه مفيش ملفات</h4>
+          <p id="afEmptyP">كل ملف NOVA بيكتبه هيظهر هنا، الأحدث الأول، وتقدر تفتحه في المعاينة.</p>
+        </div>
       </div>
     </section>
 
@@ -1555,6 +1614,146 @@ function finish(p, full, cost){
   paintLabels(); renderAll(); if(typeof renderHome === "function") renderHome();
 }
 
+
+/* ---- projects screen: a list of projects, one row each ---- */
+function pjFiles(p){ return Object.keys((p&&p.files)||{}).length; }
+function relTime(ms){
+  if(!ms) return "";
+  var d = Math.floor((Date.now() - ms)/1000);
+  if(d < 90) return isAr() ? "دلوقتي" : "just now";
+  if(d < 3600) return isAr() ? ("من " + Math.max(1, Math.round(d/60)) + " دقيقة") : (Math.max(1,Math.round(d/60)) + "m ago");
+  if(d < 86400) return isAr() ? ("من " + Math.round(d/3600) + " ساعة") : (Math.round(d/3600) + "h ago");
+  if(d < 172800) return isAr() ? "امبارح" : "yesterday";
+  if(d < 2592000) return isAr() ? ("من " + Math.round(d/86400) + " يوم") : (Math.round(d/86400) + "d ago");
+  try{ return new Date(ms).toLocaleDateString(isAr() ? "ar-EG" : "en-GB"); }catch(_){ return ""; }
+}
+function closePjMenu(){ var m = document.getElementById("pjMenuPop"); if(m) m.remove(); }
+function pjMenu(anchor, p){
+  closePjMenu();
+  var m = document.createElement("div"); m.className = "pjmenu"; m.id = "pjMenuPop";
+  var b1 = document.createElement("button");
+  b1.textContent = isAr() ? "إعادة تسمية" : "Rename";
+  b1.addEventListener("click", function(e){ e.stopPropagation(); closePjMenu(); pjRename(p); });
+  var b2 = document.createElement("button");
+  b2.className = "danger"; b2.textContent = isAr() ? "حذف المشروع" : "Delete project";
+  b2.addEventListener("click", function(e){ e.stopPropagation(); closePjMenu(); pjDelete(p); });
+  m.appendChild(b1); m.appendChild(b2);
+  document.body.appendChild(m);
+  var r = anchor.getBoundingClientRect();
+  m.style.top = Math.round(r.bottom + 6) + "px";
+  m.style.left = Math.round(Math.min(r.left, (window.innerWidth - 170))) + "px";
+  setTimeout(function(){ document.addEventListener("click", closePjMenu, {once:true}); }, 0);
+}
+function pjRename(p){
+  var row = document.querySelector('.pjrow[data-pid="'+p.id+'"] .rname');
+  if(!row) return;
+  var inp = document.createElement("input");
+  inp.type = "text"; inp.value = p.name; inp.maxLength = 60;
+  row.textContent = ""; row.appendChild(inp); inp.focus(); inp.select();
+  var done = false;
+  function commit(ok){
+    if(done) return; done = true;
+    var v = String(inp.value||"").trim();
+    if(ok && v){ p.name = v; saveStore(); renderAll(); }
+    renderProjectsScreen();
+  }
+  inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); commit(true); } else if(e.key === "Escape"){ commit(false); } });
+  inp.addEventListener("blur", function(){ commit(true); });
+}
+function pjDelete(p){
+  if(!window.confirm(isAr() ? ("تحذف مشروع «" + p.name + "»؟") : ("Delete \u201c" + p.name + "\u201d?"))) return;
+  store.projects = store.projects.filter(function(x){ return x.id !== p.id; });
+  if(store.active === p.id){ store.active = store.projects[0] ? store.projects[0].id : ""; curFile = ""; }
+  saveStore(); renderAll(); renderProjectsScreen();
+}
+function pjOpen(p){
+  store.active = p.id; curFile = ""; saveStore();
+  document.body.setAttribute("data-view", "chat");
+  enterWorkspace(); renderAll();
+}
+function renderProjectsScreen(){
+  var list = document.getElementById("pjList"), empty = document.getElementById("pjEmpty");
+  var q = (document.getElementById("pjSearch")||{}).value || "";
+  q = q.trim().toLowerCase();
+  if(!list) return;
+  list.textContent = "";
+  var items = (store.projects||[]).filter(function(p){ return !q || String(p.name||"").toLowerCase().indexOf(q) >= 0; });
+  var all = (store.projects||[]).length;
+  if(empty){
+    empty.hidden = !!(items.length);
+    var t0 = document.getElementById("pjEmptyT"), p0 = document.getElementById("pjEmptyP");
+    if(t0) t0.textContent = all && !items.length ? (isAr()?"مفيش نتايج":"Nothing found") : (isAr()?"لسه مفيش مشاريع":"No projects yet");
+    if(p0) p0.textContent = all && !items.length ? (isAr()?"جرّب كلمة تانية في البحث.":"Try another search word.") : (isAr()?"أول ما تبني حاجة، المشروع هيظهر هنا وتقدر تفتحه أو تعدّل عليه.":"Once you build something, the project shows up here to open or edit.");
+  }
+  items.forEach(function(p){
+    var row = document.createElement("div"); row.className = "pjrow"; row.setAttribute("data-pid", p.id);
+    var nm = document.createElement("div"); nm.className = "rname"; nm.textContent = p.name || (isAr()?"مشروع":"Project");
+    var meta = document.createElement("div"); meta.className = "pjmeta";
+    var n = pjFiles(p);
+    meta.textContent = isAr() ? (n ? (n + " ملف") : "من غير ملفات") : (n ? (n + (n===1?" file":" files")) : "no files");
+    var more = document.createElement("button"); more.className = "pjmore"; more.type = "button";
+    more.textContent = "⋯"; more.setAttribute("aria-label", isAr()?"خيارات المشروع":"Project options");
+    more.addEventListener("click", function(e){ e.stopPropagation(); pjMenu(more, p); });
+    row.appendChild(nm); row.appendChild(meta); row.appendChild(more);
+    row.addEventListener("click", function(){ pjOpen(p); });
+    list.appendChild(row);
+  });
+}
+function openProjects(){
+  closeSheet();
+  document.body.classList.add("inws");
+  document.body.setAttribute("data-view", "projects");
+  var s0 = document.getElementById("pjSearch"); if(s0) s0.value = "";
+  renderProjectsScreen();
+}
+function artifactList(){
+  var out = [];
+  (store.projects||[]).forEach(function(p){
+    var keys = Object.keys(p.files||{});
+    var when = 0;
+    if(p.versions && p.versions.length) when = p.versions[p.versions.length-1].at || 0;
+    keys.forEach(function(k){ out.push({ project:p, name:k, at:when }); });
+  });
+  out.sort(function(a,b){ return (b.at||0) - (a.at||0); });
+  return out;
+}
+function renderArtifactsScreen(){
+  var list = document.getElementById("afList"), empty = document.getElementById("afEmpty");
+  var q = ((document.getElementById("afSearch")||{}).value||"").trim().toLowerCase();
+  if(!list) return;
+  list.textContent = "";
+  var all = artifactList();
+  var items = all.filter(function(it){ return !q || it.name.toLowerCase().indexOf(q) >= 0 || String(it.project.name||"").toLowerCase().indexOf(q) >= 0; });
+  if(empty){
+    empty.hidden = !!(items.length);
+    var t0 = document.getElementById("afEmptyT"), p0 = document.getElementById("afEmptyP");
+    if(t0) t0.textContent = all.length && !items.length ? (isAr()?"مفيش نتايج":"Nothing found") : (isAr()?"لسه مفيش ملفات":"No files yet");
+    if(p0) p0.textContent = all.length && !items.length ? (isAr()?"جرّب كلمة تانية في البحث.":"Try another search word.") : (isAr()?"كل ملف NOVA بيكتبه هيظهر هنا، الأحدث الأول، وتقدر تفتحه في المعاينة.":"Every file NOVA writes shows up here, newest first, and opens in the preview.");
+  }
+  items.forEach(function(it){
+    var row = document.createElement("div"); row.className = "pjrow";
+    var nm = document.createElement("div"); nm.className = "rname";
+    nm.textContent = it.name;
+    nm.style.fontFamily = "ui-monospace,SFMono-Regular,Menlo,monospace";
+    nm.style.fontSize = "12.5px";
+    var meta = document.createElement("div"); meta.className = "pjmeta";
+    meta.textContent = (it.project.name || "") + (it.at ? (" · " + relTime(it.at)) : "");
+    row.appendChild(nm); row.appendChild(meta);
+    row.addEventListener("click", function(){
+      store.active = it.project.id; curFile = it.name; saveStore();
+      enterWorkspace(); renderAll(); setView("prev");
+    });
+    list.appendChild(row);
+  });
+}
+function openArtifacts(){
+  closeSheet();
+  document.body.classList.add("inws");
+  document.body.setAttribute("data-view", "artifacts");
+  var s0 = document.getElementById("afSearch"); if(s0) s0.value = "";
+  renderArtifactsScreen();
+}
+
 /* ---- projects / work items sheet ---- */
 function projStatus(p){ return p.status === "working" ? t("working") : p.built ? t("done") : t("idle"); }
 function openSheet(mode){
@@ -1619,10 +1818,20 @@ function openSheet(mode){
     nb.type = "button"; nb.className = "dnew";
     nb.innerHTML = "<span>+</span>" + (isAr() ? "محادثة جديدة" : "New chat");
     nb.addEventListener("click", function(){ closeSheet(); goHome(); setTimeout(function(){ var pp = $("prompt"); if(pp) pp.focus(); }, 90); });
-    list.appendChild(nb);
+    var nbrow = document.createElement("div");
+    nbrow.className = "nbrow";
+    nbrow.appendChild(nb);
+    var av = document.createElement("button");
+    av.className = "nbav"; av.type = "button";
+    av.textContent = isAr() ? "\u0639" : "A";
+    av.setAttribute("aria-label", isAr() ? "حسابك" : "Your account");
+    av.addEventListener("click", function(){ closeSheet(); openSheet("menu"); });
+    nbrow.appendChild(av);
+    list.appendChild(nbrow);
     var rows = [
       { g:"work", ic:"grid",  t:isAr() ? "الرئيسية" : "Home", run:function(){ closeSheet(); goHome(); } },
-      { g:"work", ic:"copy",  t:t("projects"), run:function(){ openSheet("projects"); } },
+      { g:"work", ic:"copy",  t:t("projects"), run:function(){ openProjects(); } },
+      { g:"work", ic:"file",  t:isAr() ? "الملفات المنتجة" : "Artifacts", run:function(){ openArtifacts(); } },
       { g:"work", ic:"file",  t:t("cmds"), run:function(){ closeSheet(); openPal(); } },
       { g:"work", ic:"branch",t:t("branch"), run:function(){ closeSheet(); fork(); } },
       { g:"work", ic:"clock", t:t("versions"), run:function(){ openSheet("versions"); } },
@@ -2301,6 +2510,11 @@ function init(){
     if(e.key === "?" && tg !== "INPUT" && tg !== "TEXTAREA" && !(e.target && e.target.isContentEditable)){ e.preventDefault(); openSheet("keys"); return; }
     if(e.key === "Escape"){ closePal(); closeSheet(); }
   });
+  try{
+    var pjs = $("pjSearch"); if(pjs) pjs.addEventListener("input", renderProjectsScreen);
+    var afs = $("afSearch"); if(afs) afs.addEventListener("input", renderArtifactsScreen);
+    var pjn = $("pjNew"); if(pjn) pjn.addEventListener("click", function(){ addProject(); document.body.setAttribute("data-view","chat"); enterWorkspace(); renderAll(); });
+  }catch(_){}
   setView("chat"); setSpace("prev");
   try{
     $("wBtn").addEventListener("click", function(){ wIdx = (wIdx + 1) % WIDTHS.length; applyWidth(); });
