@@ -738,6 +738,16 @@ body.inws .ws{display:block}
 /* the composer lines up with the conversation column */
 @media (min-width:901px){.compose{max-width:760px;margin:0 auto}}
 
+/* panel open: the conversation shrinks and stays centred in the space that is left */
+@media (min-width:901px){
+  .ws.pvopen #pChat{max-width:none;margin:0;padding-inline-end:min(46vw,760px)}
+  .ws.pvopen #msgs{max-width:760px;margin-inline:auto}
+  .ws.pvopen .compose{max-width:760px;margin-inline:auto}
+}
+body.pvopen #pvPill{display:none!important}
+/* the empty avatar square next to a user message had no job */
+.row.me .av{display:none!important}
+
 </style>
 </head>
 <body data-view="chat">
@@ -2742,7 +2752,7 @@ else init();
       x.id="pvClose"; x.className="pbtn"; x.type="button"; x.textContent="×";
       x.setAttribute("aria-label", document.documentElement.dir==="rtl" ? "إغلاق المعاينة" : "Close the preview");
       head.insertBefore(x, head.firstChild);
-      x.addEventListener("click", function(){ ws.classList.remove("pvopen"); });
+      x.addEventListener("click", function(){ ws.classList.remove("pvopen"); document.body.classList.remove("pvopen"); });
     }
     var pill=document.createElement("button");
     pill.id="pvPill"; pill.type="button";
@@ -2750,12 +2760,14 @@ else init();
     document.body.appendChild(pill);
     pill.addEventListener("click", function(){
       try{ var seg=document.querySelector("#pPrev .ph button"); if(seg) seg.click(); }catch(_){}
-      ws.classList.add("pvopen");
+      ws.classList.add("pvopen"); document.body.classList.add("pvopen");
     });
     var fr=document.getElementById("pvFrame");
     function hasSrc(){ return !!(fr && (fr.getAttribute("src")||fr.getAttribute("srcdoc"))); }
     if(fr){ new MutationObserver(function(){ if(hasSrc()) ws.classList.add("pvopen"); })
       .observe(fr,{attributes:true,attributeFilter:["src","srcdoc"]}); }
+    new MutationObserver(function(){ document.body.classList.toggle("pvopen", ws.classList.contains("pvopen")); })
+      .observe(ws,{attributes:true,attributeFilter:["class"]});
     setInterval(function(){
       var tree=document.querySelectorAll("#tree > *").length;
       pill.style.display = (document.body.classList.contains("inws") && (hasSrc()||tree>0)) ? "flex" : "none";
@@ -2803,6 +2815,16 @@ else init();
     if(onEnd){ u.onend = function(){ onEnd(); }; u.onerror = function(){ onEnd(); }; }
     synth.speak(u);
   }
+  var _fetch = window.fetch;
+  window.fetch = function(u,o){
+    try{
+      if(window.__novaCall && typeof u === "string" && u.indexOf("/api/chat") >= 0 && o && o.body){
+        var b = JSON.parse(o.body); b.model = "auto/chat:free";
+        o = Object.assign({}, o, { body: JSON.stringify(b) });
+      }
+    }catch(_){}
+    return _fetch.call(this,u,o);
+  };
   function stopSpeaking(){ try{ synth && synth.cancel(); }catch(_){} }
 
   ready(function(){
@@ -2927,6 +2949,7 @@ else init();
         var before=document.querySelectorAll("#msgs > *").length;
         promptEl.value = text + (RTL()? "\n\n[رد قصير بصيغة كلام، جملة أو جملتين]" : "\n\n[Reply briefly in spoken style, one or two sentences]");
         var t0=performance.now();
+        window.__novaCall = true;
         if(runBtn) runBtn.click();
         var iv=setInterval(function(){
           var now=document.querySelectorAll("#msgs > *").length;
@@ -2936,6 +2959,7 @@ else init();
             pending=false;
             addLine(T("نوفا: ","NOVA: ")+reply.slice(0,180));
             window.__novaLastTurnMs = Math.round(performance.now()-t0);
+            window.__novaCall = false;
             speaking=true; setState(T("بيتكلم…","Speaking…"));
             speak(reply, function(){ speaking=false; if(callOn) listen(); });
           }
