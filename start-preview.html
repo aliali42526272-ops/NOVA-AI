@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>NOVA AI</title>
-<meta name="description" content="نوفا مساعد ذكي يبني مشاريع كاملة من سطر واحد: خطة، ملفات، ومعاينة تشتغل.">
+<meta name="description" content="نوفا مساعد ذكي يبني مشاريعك من سطر واحد: خطة، ملفات، ومعاينة تشتغل.">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 :root{
@@ -85,7 +85,7 @@ a{color:inherit;text-decoration:none}
 .word span:nth-child(4){animation-delay:1.30s}
 @keyframes letterIn{to{clip-path:inset(0 0 0 0)}}
 
-h1{margin:clamp(15px,2.4vh,22px) auto 0;max-width:20ch;font-size:clamp(18px,4.3vw,29px);font-weight:600;line-height:1.55;
+h1{margin:clamp(15px,2.4vh,22px) auto 0;max-width:24ch;font-size:clamp(18px,4.1vw,28px);font-weight:600;line-height:1.55;
   opacity:0;transform:translateY(12px);animation:up .85s var(--ease) 1.5s forwards}
 .lede{margin:10px auto 0;max-width:36ch;font-size:clamp(13px,2.4vw,15.5px);line-height:1.9;color:var(--silver);
   opacity:0;transform:translateY(12px);animation:up .85s var(--ease) 1.62s forwards}
@@ -131,7 +131,7 @@ h1{margin:clamp(15px,2.4vh,22px) auto 0;max-width:20ch;font-size:clamp(18px,4.3v
 .pcard:hover{transform:translateY(-3px);border-color:var(--line-2);background:rgba(255,255,255,.055)}
 .pcard:active{transform:scale(.985)}
 .pcard .t{font-size:13px;font-weight:600;line-height:1.55;color:#fff}
-.pcard .go{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+.pcard .go{display:flex;align-items:center;justify-content:flex-start;gap:6px;font-size:11px;color:var(--muted)}
 .pcard .go svg{transition:transform .35s var(--ease)}
 .pcard:hover .go svg{transform:translateX(-3px);color:#fff}
 
@@ -229,7 +229,7 @@ h1{margin:clamp(15px,2.4vh,22px) auto 0;max-width:20ch;font-size:clamp(18px,4.3v
       <div class="word"><span>N</span><span>O</span><span>V</span><span>A</span></div>
     </div>
 
-    <h1>نوفا مساعد ذكي يبني مشاريع كاملة من سطر واحد.</h1>
+    <h1>نوفا مساعد ذكي يبني مشاريعك من سطر واحد.</h1>
     <p class="lede">اكتب فكرتك بلغتك، ونوفا تطلع لك خطة وملفات ومعاينة شغالة.</p>
 
     <div class="cta">
@@ -442,7 +442,7 @@ h1{margin:clamp(15px,2.4vh,22px) auto 0;max-width:20ch;font-size:clamp(18px,4.3v
 
   /* ---------- one-time intro ---------- */
   var steps = [
-    {g:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12h7"/><path d="m12.5 8.5 3.5 3.5-3.5 3.5"/>',
+    {g:'<circle cx="12" cy="12" r="9"/><path d="M15.5 12h-7"/><path d="m11.5 8.5-3.5 3.5 3.5 3.5"/>',
      t:"اكتب فكرتك في سطر", p:"قول عايز تعمل إيه بلغتك العادية، من غير أي إعداد ولا كود."},
     {g:'<path d="M4 5h16"/><path d="M4 12h10"/><path d="M4 19h7"/><path d="m17 15 3 3-3 3"/>',
      t:"نوفا تبني وتشرح", p:"تطلع لك خطة وملفات ومعاينة شغالة، وكل خطوة مشروحة بالعربي."},
