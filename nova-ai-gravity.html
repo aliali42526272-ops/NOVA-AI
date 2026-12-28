@@ -2753,9 +2753,9 @@ else init();
       ws.classList.add("pvopen");
     });
     var fr=document.getElementById("pvFrame");
-    function hasSrc(){ return !!(fr && fr.getAttribute("src")); }
+    function hasSrc(){ return !!(fr && (fr.getAttribute("src")||fr.getAttribute("srcdoc"))); }
     if(fr){ new MutationObserver(function(){ if(hasSrc()) ws.classList.add("pvopen"); })
-      .observe(fr,{attributes:true,attributeFilter:["src"]}); }
+      .observe(fr,{attributes:true,attributeFilter:["src","srcdoc"]}); }
     setInterval(function(){
       var tree=document.querySelectorAll("#tree > *").length;
       pill.style.display = (document.body.classList.contains("inws") && (hasSrc()||tree>0)) ? "flex" : "none";
@@ -2912,7 +2912,12 @@ else init();
         setState(T("بيسمع…","Listening…"));
         callRec.onresult=function(e){ var t=(e.results[0] && e.results[0][0].transcript||"").trim(); if(t) turn(t); };
         callRec.onend=function(){ if(callOn && !pending && !speaking) setTimeout(listen, 260); };
-        callRec.onerror=function(){ if(callOn && !pending && !speaking) setTimeout(listen, 600); };
+        callRec.onerror=function(){
+          if(!callOn || pending || speaking) return;
+          window.__novaErr=(window.__novaErr||0)+1;
+          if(window.__novaErr>=3){ setState(T("الميكروفون مش متاح","Microphone not available")); return; }
+          setTimeout(listen, 700);
+        };
         try{ callRec.start(); }catch(_){}
       }
       function turn(text){
