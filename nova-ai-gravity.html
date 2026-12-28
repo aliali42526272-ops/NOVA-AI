@@ -748,6 +748,12 @@ body.pvopen #pvPill{display:none!important}
 /* the empty avatar square next to a user message had no job */
 .row.me .av{display:none!important}
 
+/* the fixed composer follows the conversation when the panel is open */
+@media (min-width:901px){
+  body.pvopen .compose{inset-inline-end:min(46vw,760px);inset-inline-start:0;width:auto;max-width:none;margin:0}
+  body.pvopen .compose .cbox{max-width:760px;margin-inline:auto}
+}
+
 </style>
 </head>
 <body data-view="chat">
