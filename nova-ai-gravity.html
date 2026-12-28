@@ -578,16 +578,20 @@ body.notifopen #bellBtn .nbdot{background:#000;color:#fff}
    follows it in one scroll, and the composer stays where the hand is.
    ===================================================================== */
 @media (min-width:901px){
-  .ws{display:block;overflow-y:auto;overscroll-behavior:contain;padding:0;gap:0;scroll-behavior:smooth}
-  #pChat,#pPrev{border:0;border-radius:0;background:#000}
-  #pPrev{height:72vh;min-height:360px;border-bottom:1px solid var(--line)}
-  #pChat{display:flex;flex-direction:column;border-inline-end:0}
-  #pChat .pbody{overflow:visible;max-height:none;flex:0 0 auto;padding:16px clamp(16px,4vw,64px)}
-  #pChat .ph{position:sticky;top:0;z-index:8;background:#000;border-bottom:1px solid var(--line)}
-  #pChat .compose{position:sticky;bottom:0;z-index:9;background:#000;box-shadow:0 -20px 44px rgba(0,0,0,.66);padding:10px clamp(16px,4vw,64px) 14px}
+  .ws{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:0 0 196px;gap:0;scroll-behavior:smooth}
+  #pChat,#pPrev{border:0;border-radius:0;background:#000;border-inline-end:0}
+  #pPrev{order:0;height:64vh;min-height:340px;border-bottom:1px solid var(--line)}
+  #pChat{order:1;display:flex;flex-direction:column}
+  #pChat .pbody{overflow:visible;max-height:none;flex:0 0 auto;padding:18px clamp(16px,4vw,64px) 10px}
+  #pChat .ph{position:static;border-bottom:1px solid var(--line)}
   #pChat .msgs{max-width:860px;margin:0 auto;width:100%}
+  /* the composer is the one fixed thing: a command bar at the foot of the page */
+  #pChat .compose{position:fixed;inset-inline:0;bottom:0;z-index:30;background:rgba(0,0,0,.96);
+    backdrop-filter:blur(10px);border-top:1px solid var(--line2);padding:10px clamp(16px,4vw,64px) 14px;
+    box-shadow:0 -18px 44px rgba(0,0,0,.6)}
   #pChat .cbox{max-width:860px;margin:0 auto;width:100%}
-  .jump{display:inline-flex}
+  #pChat .qrow{max-width:860px;margin:0 auto 8px}
+  #pChat .mention{max-width:860px;margin:0 auto}
 }
 .jump{display:none;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid #2A2A2A;border-radius:2px;background:transparent;color:#B9B9B9;font:inherit;font-size:11px;cursor:pointer}
 .jump:hover{background:#151515;color:#fff;border-color:#3A3A3A}
