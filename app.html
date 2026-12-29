@@ -529,12 +529,12 @@ html[data-theme="light"] .vn-row{color:#3A3A3A}
 .sheet{
   position:fixed;left:10px;right:10px;bottom:112px;z-index:30;
   background:var(--surface);border:1px solid var(--line);border-radius:26px;
-  padding:8px;box-shadow:var(--shadow);
+  padding:8px;box-shadow:var(--shadow);max-height:calc(100dvh - 132px);overflow-y:auto;overscroll-behavior:contain;
   transform:translateY(16px) scale(.99);opacity:0;pointer-events:none;
   transition:opacity var(--motion),transform var(--motion);
 }
 .sheet.on{opacity:1;transform:none;pointer-events:auto}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px;position:sticky;top:0;z-index:2;background:var(--surface);border-radius:18px 18px 0 0}
 .sheet-head .h{font-size:15px;font-weight:600}
 .sheet-head .s{font-size:11px;color:var(--muted);margin-top:2px}
 .sheet-head .mark{color:#cfcfcf}
