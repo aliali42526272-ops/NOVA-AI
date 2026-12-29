@@ -1414,9 +1414,11 @@ html[data-palette="silver"]{
   --accent-soft:rgba(0,0,0,.06);--shadow:0 10px 26px rgba(20,24,28,.12);
 }
 html[data-palette="silver"] .aura{opacity:.5}
-/* theme segment holds five choices, so let it breathe and wrap when it must */
-.ss-seg{flex-wrap:wrap;gap:4px}
-.ss-seg button{white-space:nowrap}
+/* theme segment holds five choices: label on its own line, five even cells */
+.ss-seg:has(#themeSystem){width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px}
+.ss-seg:has(#themeSystem) button{white-space:nowrap;font-size:12px;padding:0 2px;min-width:0}
+.ss-row:has(#themeSystem){flex-wrap:wrap;row-gap:8px}
+@media (max-width:359px){.ss-seg:has(#themeSystem){grid-template-columns:repeat(3,1fr)}}
 /* hero line: the typed phrase used hardcoded white, invisible on pale themes */
 html[data-theme="light"] .suggest .line{color:#4A4F55}
 html[data-theme="light"] .suggest .line b,html[data-theme="light"] .suggest .line .type{color:#0A0A0A}
