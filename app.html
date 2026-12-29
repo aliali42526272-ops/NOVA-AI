@@ -534,6 +534,10 @@ html[data-theme="light"] .vn-row{color:#3A3A3A}
   transition:opacity var(--motion),transform var(--motion);
 }
 .sheet.on{opacity:1;transform:none;pointer-events:auto}
+@media (min-width:820px){
+  .sheet{left:50%;right:auto;width:min(560px,calc(100vw - 40px));transform:translateX(-50%) translateY(16px) scale(.99)}
+  .sheet.on{transform:translateX(-50%)}
+}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px;position:sticky;top:0;z-index:2;background:var(--surface);border-radius:18px 18px 0 0}
 .sheet-head .h{font-size:15px;font-weight:600}
 .sheet-head .s{font-size:11px;color:var(--muted);margin-top:2px}
