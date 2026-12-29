@@ -18,7 +18,14 @@
 <meta name="apple-mobile-web-app-title" content="NOVA AI" />
 <title>NOVA</title>
 <meta name="description" content="NOVA — مساعد ذكاء اصطناعي عربي سريع، بواجهة بسيطة وردود مفيدة." />
-<style>
+<style>/* Arabic family matches the app (Almarai), self-hosted arabic subset only */
+@font-face{font-family:"Almarai";font-style:normal;font-weight:400;font-display:swap;
+src:url("almarai-400-arabic.woff2") format("woff2");
+unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Almarai";font-style:normal;font-weight:700;font-display:swap;
+src:url("almarai-700-arabic.woff2") format("woff2");
+unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+
 :root{--mk-sh1:#3f3f3f;--mk-sh2:#ffffff;--mk-sh3:#8f8f8f;--mk-sh4:#f7f7f7;--mk-glint:#ffffff}
 
 :root{
@@ -45,7 +52,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 body{
   background:var(--bg);
   color:var(--text);
-  font-family:"IBM Plex Sans Arabic","Noto Sans Arabic","SF Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,system-ui,sans-serif;
+  font-family:"Almarai","IBM Plex Sans Arabic","Noto Sans Arabic","SF Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,system-ui,sans-serif;
   font-size:15px;
   line-height:1.6;
   height:100dvh;
