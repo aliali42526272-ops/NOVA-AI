@@ -844,6 +844,8 @@ html[data-theme="light"] .drawer-wrap .drawer{background:#FFFFFF !important;bord
   .install-card .ic-later{ height:34px; padding:0 14px; border-radius:999px; background:transparent; border:1px solid var(--line); color:var(--text); font-size:13px; cursor:pointer; font-family:inherit; }
   .install-card .ic-close{ position:absolute; inset-inline-end:8px; top:8px; width:28px; height:28px; border-radius:8px; background:transparent; border:0; color:var(--muted); cursor:pointer; font-size:18px; line-height:1; }
   html[data-theme="light"] .install-card{ box-shadow:0 18px 40px rgba(0,0,0,.12); }
+  /* the login gate carries the Android announcement; the install prompt must not cover the sign-in button */
+  body:has(#gate:not(.off)) .install-card{display:none}
 
   /* launch announcement: the Android app is out (dismissible, remembered) */
   .launch-bar{
