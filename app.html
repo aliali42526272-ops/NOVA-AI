@@ -714,13 +714,13 @@ html[data-theme="light"] .artifact:hover{border-color:#C9C9C9}
 /* ---------- alive: sweep, glint, press, depth ---------- */
 .topbar{overflow:hidden}
 .topbar::after{
-  content:"";position:absolute;top:0;bottom:0;left:0;width:85%;pointer-events:none;
+  content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;
   background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.06) 28%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.06) 72%,rgba(255,255,255,0) 100%);
   transform:translateX(-160%);
   animation:topSweep 11s cubic-bezier(.42,0,.25,1) infinite;
 }
 html[data-theme="light"] .topbar::after{
-  background:linear-gradient(100deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.045) 28%,rgba(0,0,0,.11) 50%,rgba(0,0,0,.045) 72%,rgba(0,0,0,0) 100%);
+  background:linear-gradient(100deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.02) 30%,rgba(0,0,0,.055) 50%,rgba(0,0,0,.02) 70%,rgba(0,0,0,0) 100%);
 }
 @keyframes topSweep{0%{transform:translateX(-160%)}52%{transform:translateX(260%)}100%{transform:translateX(260%)}}
 .nmark{position:relative;overflow:hidden}
