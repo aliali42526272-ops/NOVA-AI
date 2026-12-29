@@ -901,7 +901,7 @@ html[data-theme="light"] .drawer-wrap .drawer{background:#FFFFFF !important;bord
       </div>
       <div class="lb-bottom">
         <span class="lb-sub">نزّلها دلوقتي — وقريباً على iOS والكمبيوتر</span>
-        <a class="lb-get" href="https://aliali42526272-ops.github.io/NOVA-AI/nova-ai-3.4.apk" download rel="noopener">تحميل</a>
+        <a class="lb-get" href="https://aliali42526272-ops.github.io/NOVA-AI/nova-ai-3.5.apk" download rel="noopener">تحميل</a>
       </div>
     </div>
     <div class="gate-head">
@@ -944,7 +944,7 @@ html[data-theme="light"] .drawer-wrap .drawer{background:#FFFFFF !important;bord
     </div>
     <div class="lb-bottom">
       <span class="lb-sub" id="launchSub">نزّلها دلوقتي — وقريباً على iOS والكمبيوتر</span>
-      <a class="lb-get" id="launchGet" href="https://aliali42526272-ops.github.io/NOVA-AI/nova-ai-3.4.apk" download rel="noopener">تحميل</a>
+      <a class="lb-get" id="launchGet" href="https://aliali42526272-ops.github.io/NOVA-AI/nova-ai-3.5.apk" download rel="noopener">تحميل</a>
     </div>
   </div>
   <script>(function(){try{
@@ -1582,5 +1582,14 @@ html[data-palette="silver"] .suggest .line{color:#454C53}
   if(!reduce) raf=requestAnimationFrame(frame);
 })();
 </script>
+<script>(function(){try{
+  var links=document.querySelectorAll("a.lb-get");
+  if(!links.length||!window.fetch)return;
+  function set(u){if(typeof u!=="string"||!/^https?:\/\//i.test(u))return;
+    for(var i=0;i<links.length;i++){links[i].setAttribute("href",u);}}
+  fetch("version.json",{cache:"no-store",credentials:"omit"})
+    .then(function(r){return r.ok?r.json():null})
+    .then(function(d){if(d&&d.apkUrl)set(d.apkUrl)}).catch(function(){});
+}catch(e){}})();</script>
 </body>
 </html>
