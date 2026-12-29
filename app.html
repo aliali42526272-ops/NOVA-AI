@@ -622,6 +622,11 @@ html[data-theme="light"] .suggest .caret{background:#0A0A0A}
 html[data-theme="light"] .msg.bot a{color:#0A0A0A}
 html[data-theme="light"] .act{color:#6B6B6B}
 html[data-theme="light"] .act.on{color:#0A0A0A;background:rgba(0,0,0,.07)}
+/* retry after a failed send reads as a button, not as text */
+#retryBtn{border:1px solid var(--line);border-radius:999px;padding:0 14px;color:var(--text);background:var(--surface-2)}
+#retryBtn:hover{background:var(--surface-3)}
+html[data-theme="light"] #retryBtn{background:#F0F0F0;border-color:#DCDCDC;color:#0A0A0A}
+html[data-theme="light"] #retryBtn:hover{background:#E4E4E4}
 html[data-theme="light"] .hist-empty{color:#6B6B6B}
 
 /* ---------- language gate + settings screen ---------- */
