@@ -1690,19 +1690,35 @@ html[data-palette="silver"] .suggest .line{color:#454C53}
     return null;
   }
   var audio=null;
-  function stop(){
+  function bridge(){
+    try{
+      if(window.NovaShell&&typeof window.NovaShell.say==="function")return window.NovaShell;
+    }catch(e){}
+    return null;
+  }
+  function stopAudio(){
     try{if(audio){audio.pause();try{audio.currentTime=0}catch(e){}}}catch(e){}
+  }
+  function stop(){
+    stopAudio();
+    try{var b=bridge();if(b&&typeof b.stop==="function")b.stop();}catch(e){}
   }
   function play(key){
     try{
       if(!key||!LINES.hasOwnProperty(key))return false;
+      var b=bridge();
+      if(b){
+        stopAudio();
+        try{b.say(key);}catch(e){}
+        return true;
+      }
       if(!audio){
         audio=new Audio();
         audio.preload="auto";
         try{audio.setAttribute("playsinline","")}catch(e){}
         audio.addEventListener("error",function(){});
       }
-      stop();
+      stopAudio();
       audio.src="/voices/"+key+".mp3";
       var pr=audio.play();
       if(pr&&pr.catch)pr.catch(function(){});
